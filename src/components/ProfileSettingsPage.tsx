@@ -211,6 +211,11 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         playRetroBeep();
         return;
       }
+      if (!hasConfiguredRecoveryAnswer && !securityAnswer.trim()) {
+        triggerSavedMessage('Security question answer is mandatory to set your PIN.', 'error');
+        playRetroBeep();
+        return;
+      }
       playRetroClick();
       setSaving(true);
       try {
@@ -743,7 +748,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Security Recovery Question
+                  Security Recovery Question <span className="text-[#ff9000]">*</span>
                 </label>
                 <GlassSelect
                   value={securityQuestion}
@@ -755,7 +760,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
 
               <div>
                 <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Recovery Answer
+                  Recovery Answer <span className="text-[#ff9000]">*</span>
                 </label>
                 <input
                   type="password"
@@ -1129,7 +1134,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
                       <div className="w-2/3 space-y-3.5 min-w-0">
                         <div>
                           <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            Security Question
+                            Security Question <span className="text-[#ff9000]">*</span>
                           </label>
                           <GlassSelect
                             value={securityQuestion}
@@ -1141,7 +1146,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
 
                         <div>
                           <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            Recovery Answer
+                            Recovery Answer <span className="text-[#ff9000]">*</span>
                           </label>
                           <input
                             type="password"

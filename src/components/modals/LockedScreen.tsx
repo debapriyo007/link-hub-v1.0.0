@@ -1,9 +1,20 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Eye, EyeOff, Delete, ArrowLeft, KeyRound } from 'lucide-react';
+import { Eye, EyeOff, Delete, ArrowLeft } from 'lucide-react';
 import { BsPersonLock } from 'react-icons/bs';
 import { playRetroClick, playRetroBeep, playRetroUnlockChime } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
+import { GlassSelect } from '../ui/GlassSelect.tsx';
 import { ToastVariant } from '../ui/Toast.tsx';
+
+const SECURITY_QUESTIONS = [
+  'What is your signed-in account email address?',
+  'What was the name of your first pet?',
+  'What city were you born in?',
+  'What was the name of your first school?',
+  'What is your favorite childhood book or movie?',
+  "What is your mother's maiden name?",
+  'What was the make of your first car?',
+];
 
 interface LockedScreenProps {
   onUnlock: () => void;
@@ -16,7 +27,10 @@ interface LockedScreenProps {
   onReauthenticateRecovery?: (password?: string) => Promise<boolean>;
   canReauthenticatePassword?: boolean;
   canReauthenticateGoogle?: boolean;
-  onResetPin: (newPin: string | null) => Promise<void> | void;
+  onResetPin: (
+    newPin: string | null,
+    recovery?: { securityQuestion: string; securityAnswerPlain: string }
+  ) => Promise<void> | void;
   onShowToast?: (message: string, variant?: ToastVariant) => void;
 }
 
@@ -34,12 +48,21 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
   onShowToast,
 }) => {
   const [pin, setPin] = useState('');
+  const [pendingNewPin, setPendingNewPin] = useState('');
   const [showNumbers, setShowNumbers] = useState(false);
   const [pinError, setPinError] = useState(false);
   const [verifying, setVerifying] = useState(false);
-  const [mode, setMode] = useState<'unlock' | 'security-question' | 'set-new-pin'>('unlock');
+  const [mode, setMode] = useState<
+    'unlock' | 'security-question' | 'set-new-pin' | 'setup-recovery'
+  >('unlock');
   const [answerInput, setAnswerInput] = useState('');
   const [reauthPassword, setReauthPassword] = useState('');
+  const [setupQuestion, setSetupQuestion] = useState(
+    securityQuestion && SECURITY_QUESTIONS.includes(securityQuestion)
+      ? securityQuestion
+      : SECURITY_QUESTIONS[0]
+  );
+  const [setupAnswer, setSetupAnswer] = useState('');
   const [recoveryVerified, setRecoveryVerified] = useState(false);
   const [enterCycle, setEnterCycle] = useState(1);
   const [isRevealing, setIsRevealing] = useState(
@@ -122,6 +145,12 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
               setPin('');
               return;
             }
+            if (!hasSecurityAnswer) {
+              setPendingNewPin(nextPin);
+              setPin('');
+              setMode('setup-recovery');
+              return;
+            }
             playRetroUnlockChime();
             await onResetPin(nextPin);
             return;
@@ -149,8 +178,46 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
         }
       }
     },
-    [pin, verifying, mode, hasPin, recoveryVerified, onVerifyPin, onUnlock, onResetPin, onShowToast]
+    [
+      pin,
+      verifying,
+      mode,
+      hasPin,
+      hasSecurityAnswer,
+      recoveryVerified,
+      onVerifyPin,
+      onUnlock,
+      onResetPin,
+      onShowToast,
+    ]
   );
+
+  const handleCompleteRecoverySetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (verifying) return;
+    const cleanAnswer = setupAnswer.trim();
+    if (!cleanAnswer) {
+      playRetroBeep();
+      onShowToast?.('Security question answer is mandatory to set your PIN.', 'error');
+      return;
+    }
+    if (pendingNewPin.length !== 6) {
+      setMode('set-new-pin');
+      return;
+    }
+    setVerifying(true);
+    try {
+      playRetroUnlockChime();
+      await onResetPin(pendingNewPin, {
+        securityQuestion: setupQuestion,
+        securityAnswerPlain: cleanAnswer,
+      });
+      setPendingNewPin('');
+      setSetupAnswer('');
+    } finally {
+      setVerifying(false);
+    }
+  };
 
   const handleClear = useCallback(() => {
     if (verifying) return;
@@ -168,7 +235,12 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
 
   // Allow typing digits and Backspace on physical keyboard
   useEffect(() => {
-    if (mode === 'security-question' || (!hasPin && mode !== 'set-new-pin')) return;
+    if (
+      mode === 'security-question' ||
+      mode === 'setup-recovery' ||
+      (!hasPin && mode !== 'set-new-pin')
+    )
+      return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (/^[0-9]$/.test(e.key)) {
         e.preventDefault();
@@ -271,10 +343,10 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
         {/* Refined Industry-Standard Dark Glass Lock Card (Zero Blur Repaint Lag) */}
         <div
           data-lock-card="true"
-          className={`w-full rounded-2xl bg-[#121318]/96 border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col items-center text-center relative z-10 overflow-hidden ${
+          className={`w-full rounded-2xl bg-[#121318]/96 border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col items-center text-center relative z-10 overflow-visible ${
             !hasPin && mode === 'unlock'
               ? 'max-w-[360px] px-6 py-8'
-              : 'max-w-[372px] sm:max-w-[330px] px-6 py-7 sm:px-5 sm:py-6'
+              : 'max-w-[372px] sm:max-w-[340px] px-6 py-7 sm:px-5 sm:py-6'
           }`}
         >
           {/* Raw LINKHUB Site Logo */}
@@ -299,9 +371,8 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                 className="w-full space-y-3 text-left"
                 noValidate
               >
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                  <div className="text-[10px] uppercase tracking-wider font-semibold text-[#ff9000] mb-1 flex items-center gap-1.5">
-                    <KeyRound size={11} />
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <div className="text-[11px] font-semibold text-[#ff9000] mb-1">
                     <span>{hasSecurityAnswer ? 'Security Question' : 'Account Verification'}</span>
                   </div>
                   <p className="text-xs font-medium text-zinc-200">{activeQuestion}</p>
@@ -334,15 +405,9 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                 <button
                   type="submit"
                   disabled={verifying}
-                  className="w-full h-10 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] disabled:opacity-60 active:scale-[0.99] text-black font-bold text-xs uppercase tracking-wider shadow-[0_8px_20px_rgba(255,144,0,0.25)] transition-all cursor-pointer"
+                  className="w-full h-10 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] disabled:opacity-60 active:scale-[0.99] text-black font-semibold text-xs shadow-[0_8px_20px_rgba(255,144,0,0.25)] transition-all cursor-pointer"
                 >
-                  {verifying
-                    ? 'Verifying...'
-                    : hasSecurityAnswer
-                      ? 'Verify & Reset PIN'
-                      : canReauthenticateGoogle
-                        ? 'Re-authenticate with Google'
-                        : 'Verify Password & Reset PIN'}
+                  {verifying ? 'Verifying...' : 'Verify'}
                 </button>
               </form>
 
@@ -355,7 +420,71 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                 className="mt-4 text-[11px] text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowLeft size={12} />
-                <span>Back to Security PIN</span>
+                <span>Back</span>
+              </button>
+            </div>
+          ) : mode === 'setup-recovery' ? (
+            /* Mode 1B: Mandatory Security Question Setup Before Saving PIN */
+            <div className="w-full flex flex-col items-center">
+              <h1 className="font-title font-bold text-base text-white tracking-tight mb-1">
+                Recovery Question Required
+              </h1>
+              <p className="text-[11px] text-zinc-400 mb-4">
+                Set a mandatory security question in case you forget your PIN
+              </p>
+
+              <form
+                onSubmit={handleCompleteRecoverySetup}
+                className="w-full space-y-3 text-left"
+                noValidate
+              >
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                    Security Question <span className="text-[#ff9000]">*</span>
+                  </label>
+                  <GlassSelect
+                    value={setupQuestion}
+                    onChange={(val) => setSetupQuestion(val)}
+                    options={SECURITY_QUESTIONS.map((q) => ({ value: q, label: q }))}
+                    ariaLabel="Security Question"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
+                    Recovery Answer <span className="text-[#ff9000]">*</span>
+                  </label>
+                  <input
+                    type="password"
+                    value={setupAnswer}
+                    onChange={(e) => setSetupAnswer(e.target.value)}
+                    placeholder="Enter your secret recovery answer..."
+                    autoFocus
+                    className="w-full h-10 px-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-[#ff9000] text-xs text-white placeholder:text-zinc-500 outline-none transition-all"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={verifying}
+                  className="w-full h-10 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] disabled:opacity-60 active:scale-[0.99] text-black font-semibold text-xs shadow-[0_8px_20px_rgba(255,144,0,0.25)] transition-all cursor-pointer"
+                >
+                  {verifying ? 'Saving...' : 'Save PIN & Recovery'}
+                </button>
+              </form>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  setPendingNewPin('');
+                  setPin('');
+                  setMode('set-new-pin');
+                }}
+                className="mt-4 text-[11px] text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowLeft size={12} />
+                <span>Back</span>
               </button>
             </div>
           ) : hasPin || mode === 'set-new-pin' ? (
@@ -502,7 +631,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                   playRetroUnlockChime();
                   onUnlock();
                 }}
-                className="w-full h-11 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center shadow-[0_10px_24px_rgba(255,144,0,0.28)] transition-all cursor-pointer"
+                className="w-full h-11 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black font-semibold text-xs flex items-center justify-center shadow-[0_10px_24px_rgba(255,144,0,0.28)] transition-all cursor-pointer"
               >
                 <span>Unlock Vault</span>
               </button>

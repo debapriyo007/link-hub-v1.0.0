@@ -1930,25 +1930,45 @@ export default function App() {
     showToast('Vault locked!');
   };
 
-  const handleSavePin = async (newPin: string | null) => {
+  const handleSavePin = async (
+    newPin: string | null,
+    recovery?: { securityQuestion: string; securityAnswerPlain: string }
+  ) => {
     if (!userProfile) return;
+    const uid = userProfile.uid;
     const cleanPin = sanitizePin(newPin);
     const verifier = cleanPin.length === 6 ? await createSecretVerifier(cleanPin, 'vault-pin') : '';
 
-    setUserProfile((prev) =>
-      prev
-        ? {
-            ...prev,
-            pin: '',
-            pinVerifier: verifier,
-            vaultVersion: 2,
-          }
-        : null
-    );
+    let nextQuestion = userProfile.securityQuestion;
+    let nextAnswerHash = userProfile.securityAnswerHash;
+
+    if (recovery) {
+      if (recovery.securityQuestion.trim().length > 0) {
+        nextQuestion = recovery.securityQuestion.trim();
+      }
+      if (recovery.securityAnswerPlain.trim().length > 0) {
+        nextAnswerHash = await createSecretVerifier(
+          recovery.securityAnswerPlain.trim().toLowerCase(),
+          'security-answer'
+        );
+      }
+    }
+
+    const nextProfileState: UserProfile = {
+      ...userProfile,
+      pin: '',
+      pinVerifier: verifier,
+      vaultVersion: 2,
+      ...(nextQuestion !== undefined ? { securityQuestion: nextQuestion } : {}),
+      ...(nextAnswerHash !== undefined ? { securityAnswerHash: nextAnswerHash } : {}),
+    };
+
+    saveProfileExtras(uid, nextProfileState);
+    setUserProfile(nextProfileState);
 
     if (!isE2ESession) {
       try {
-        await updateDoc(doc(db, 'users', userProfile.uid), {
+        await updateDoc(doc(db, 'users', uid), {
           pin: '',
           pinVerifier: verifier,
           vaultVersion: 2,
@@ -1957,10 +1977,25 @@ export default function App() {
       } catch (error) {
         console.warn('Could not sync PIN verifier to Firestore:', error);
       }
+
+      if (recovery && (nextQuestion || nextAnswerHash)) {
+        const prefRef = doc(db, `users/${uid}/preferences`, 'default');
+        const prefPatch = sanitizePreferencesUpdate({
+          ...(nextQuestion ? { securityQuestion: nextQuestion } : {}),
+          ...(nextAnswerHash ? { securityAnswerHash: nextAnswerHash } : {}),
+        });
+        try {
+          await updateDoc(prefRef, prefPatch);
+        } catch {
+          try {
+            await setDoc(prefRef, sanitizePreferencesCreate(uid, nextProfileState));
+          } catch {}
+        }
+      }
     }
 
     if (cleanPin.length === 6) {
-      showToast('Security PIN secured!');
+      showToast('Security PIN & recovery question saved!');
     } else {
       showToast('Security PIN removed!');
     }
@@ -2410,8 +2445,8 @@ export default function App() {
           onReauthenticateRecovery={isE2ESession ? undefined : handleReauthenticateRecovery}
           canReauthenticatePassword={providerIds.includes('password')}
           canReauthenticateGoogle={providerIds.includes('google.com')}
-          onResetPin={async (newPin) => {
-            await handleSavePin(newPin);
+          onResetPin={async (newPin, recovery) => {
+            await handleSavePin(newPin, recovery);
             setIsLocked(false);
           }}
           onShowToast={showToast}
@@ -3005,6 +3040,9 @@ export default function App() {
           onClose={() => setIsPinModalOpen(false)}
           onSavePin={handleSavePin}
           hasPin={Boolean(userProfile.pinVerifier || userProfile.pin)}
+          securityQuestion={userProfile.securityQuestion}
+          hasSecurityAnswer={Boolean(userProfile.securityAnswerHash)}
+          onShowToast={showToast}
         />
       )}
 
