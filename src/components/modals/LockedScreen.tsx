@@ -16,6 +16,18 @@ const SECURITY_QUESTIONS = [
   'What was the make of your first car?',
 ];
 
+const KEYPAD_KEYS: ReadonlyArray<{ digit: string; letters: string }> = [
+  { digit: '1', letters: '' },
+  { digit: '2', letters: 'ABC' },
+  { digit: '3', letters: 'DEF' },
+  { digit: '4', letters: 'GHI' },
+  { digit: '5', letters: 'JKL' },
+  { digit: '6', letters: 'MNO' },
+  { digit: '7', letters: 'PQRS' },
+  { digit: '8', letters: 'TUV' },
+  { digit: '9', letters: 'WXYZ' },
+];
+
 interface LockedScreenProps {
   onUnlock: () => void;
   hasPin: boolean;
@@ -534,16 +546,28 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
               <span>{showNumbers ? 'Hide numbers' : 'Show numbers'}</span>
             </button>
 
-            {/* Responsive 3x4 Subtle Glass Keypad Grid */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-2 w-full max-w-[290px] sm:max-w-[240px]">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
+            {/* Responsive 3x4 Subtle Glass Keypad Grid with Phone Lock-Screen Sub-Labels */}
+            <div className="font-keypad grid grid-cols-3 gap-2.5 sm:gap-2 w-full max-w-[290px] sm:max-w-[248px]">
+              {KEYPAD_KEYS.map(({ digit, letters }) => (
                 <button
                   key={digit}
                   type="button"
                   onClick={() => handleDigit(digit)}
-                  className="h-13 sm:h-10 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:text-black active:scale-95 text-base sm:text-sm font-bold tabular-nums text-white transition-all flex items-center justify-center cursor-pointer"
+                  className="group h-14 sm:h-12 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
                 >
-                  {digit}
+                  <span className="text-[20px] sm:text-[18px] font-bold leading-none tracking-tight">
+                    {digit}
+                  </span>
+                  <span
+                    aria-hidden={!letters}
+                    className={`mt-1 pl-[0.16em] text-[10px] sm:text-[9px] font-bold uppercase tracking-[0.16em] leading-none transition-colors ${
+                      letters
+                        ? 'text-zinc-300 group-hover:text-white group-active:text-black/80'
+                        : 'opacity-0 select-none'
+                    }`}
+                  >
+                    {letters || '\u00A0'}
+                  </span>
                 </button>
               ))}
 
@@ -551,7 +575,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
               <button
                 type="button"
                 onClick={handleClear}
-                className="h-13 sm:h-10 rounded-2xl sm:rounded-xl text-xs sm:text-[11px] font-medium text-zinc-400 hover:text-white active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+                className="h-14 sm:h-12 rounded-2xl sm:rounded-xl text-xs sm:text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
               >
                 Clear
               </button>
@@ -560,9 +584,11 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
               <button
                 type="button"
                 onClick={() => handleDigit('0')}
-                className="h-13 sm:h-10 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:text-black active:scale-95 text-base sm:text-sm font-bold tabular-nums text-white transition-all flex items-center justify-center cursor-pointer"
+                className="group h-14 sm:h-12 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
               >
-                0
+                <span className="text-[20px] sm:text-[18px] font-bold leading-none tracking-tight">
+                  0
+                </span>
               </button>
 
               {/* Bottom Right: Backspace Icon */}
@@ -570,9 +596,9 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                 type="button"
                 onClick={handleDelete}
                 aria-label="Backspace"
-                className="h-13 sm:h-10 rounded-2xl sm:rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.05] active:scale-95 transition-all flex items-center justify-center cursor-pointer"
+                className="h-14 sm:h-12 rounded-2xl sm:rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors flex items-center justify-center cursor-pointer"
               >
-                <Delete className="w-[17px] h-[17px] sm:w-[15px] sm:h-[15px]" />
+                <Delete className="w-[18px] h-[18px] sm:w-[16px] sm:h-[16px]" />
               </button>
             </div>
 

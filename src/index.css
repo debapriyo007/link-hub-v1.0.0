@@ -80,6 +80,15 @@ h3,
   font-family: "JetBrains Mono", monospace;
 }
 
+.font-keypad {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "cv01" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+
 /* Signature Glassmorphism Surfaces — Optimized for 60fps Rendering */
 .glass-panel {
   background: linear-gradient(
@@ -197,18 +206,17 @@ h3,
 @keyframes lock-stage-zoom-in {
   0% {
     opacity: 0;
-    transform: scale3d(0.94, 0.94, 1);
+    transform: scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: scale3d(1, 1, 1);
+    transform: none;
   }
 }
 
 .lock-stage-zoom-in {
-  will-change: transform, opacity;
   transform-origin: center center;
-  animation: lock-stage-zoom-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: lock-stage-zoom-in 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Empty State Layered Icon Badge Animations (GPU-Composited) */
