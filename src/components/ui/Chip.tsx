@@ -16,7 +16,7 @@ export const Chip: React.FC<ChipProps> = ({
   variant = 'flat',
   color = 'default',
   size = 'md',
-  radius = 'full',
+  radius = 'md',
   startContent,
   endContent,
   onClose,

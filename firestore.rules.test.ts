@@ -213,11 +213,10 @@ function evaluateCreateCategory(
 function evaluateDeleteCategory(
   auth: AuthContext | null,
   userId: string,
-  categoryId: string,
-  existing: { isDefault: boolean }
+  categoryId: string
 ): 'ALLOWED' | 'PERMISSION_DENIED' {
   if (!isOwner(auth, userId) || !isValidId(userId) || !isValidId(categoryId)) return 'PERMISSION_DENIED';
-  return existing.isDefault === false ? 'ALLOWED' : 'PERMISSION_DENIED';
+  return 'ALLOWED';
 }
 
 function evaluateListUserCollection(
@@ -536,13 +535,17 @@ test('Category Rules: verified owner can create standard and large-envelope priv
     evaluateCreateCategory({ uid: 'user_1', email_verified: true }, 'user_1', validCat.id, false, validCat, NOW),
     'PERMISSION_DENIED'
   );
-  // Non-default category delete allowed; default category delete denied
+  // Verified owner can delete both custom and default categories; non-owners are denied
   assert.equal(
-    evaluateDeleteCategory({ uid: 'user_1', email_verified: true }, 'user_1', validCat.id, { isDefault: false }),
+    evaluateDeleteCategory({ uid: 'user_1', email_verified: true }, 'user_1', validCat.id),
     'ALLOWED'
   );
   assert.equal(
-    evaluateDeleteCategory({ uid: 'user_1', email_verified: true }, 'user_1', 'study', { isDefault: true }),
+    evaluateDeleteCategory({ uid: 'user_1', email_verified: true }, 'user_1', 'study'),
+    'ALLOWED'
+  );
+  assert.equal(
+    evaluateDeleteCategory({ uid: 'attacker_1', email_verified: true }, 'user_1', 'study'),
     'PERMISSION_DENIED'
   );
 });

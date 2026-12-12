@@ -1,28 +1,43 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import {
-  Star,
-  BookmarkPlus,
   Upload,
   Instagram,
   Github,
-  ArrowDownAZ,
-  ArrowUpAZ,
-  Flame,
+  BookmarkPlus,
   FolderOpen,
-  QrCode,
-  CircleUserRound,
 } from 'lucide-react';
 import { BsBookmarks } from 'react-icons/bs';
-import { PiLockKeyOpenFill } from 'react-icons/pi';
+import {
+  PiLockKeyOpenFill,
+  PiHouseDuotone,
+  PiStarFill,
+  PiStarDuotone,
+  PiClockCounterClockwiseDuotone,
+  PiClockDuotone,
+  PiSquaresFourDuotone,
+  PiListBulletsDuotone,
+  PiFlameDuotone,
+  PiSortAscendingDuotone,
+  PiSortDescendingDuotone,
+  PiFolderOpenDuotone,
+  PiBookmarkSimpleDuotone,
+  PiQrCodeDuotone,
+  PiUserDuotone,
+} from 'react-icons/pi';
 import { TbBookmarksOff } from 'react-icons/tb';
 import { LinkItem, Category, SortOption, UserProfile } from './types.ts';
 import { INITIAL_LINKS, INITIAL_CATEGORIES } from './data/initialData.ts';
 import {
   filterAndSortLinks,
+  formatCategoryName,
   generateUniqueCategorySlug,
   mergeCategoriesWithPendingLocal,
 } from './utils/vaultLogic.ts';
+import {
+  SIDEBAR_DEFAULT_WIDTH,
+  clampSidebarExpandedWidth,
+} from './utils/sidebarResize.ts';
 import {
   encodeCategoryForStorageAsync,
   decodeCategoryFromStorage,
@@ -96,9 +111,18 @@ import {
 } from './firebase.ts';
 
 // UI Components
+import { buildCategorySubfolders } from './utils/dashboardMetrics.ts';
+import { Sidebar, SidebarNavSection } from './components/Sidebar.tsx';
+import { CategoryIcon } from './components/CategoryIcon.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { CategoryPills } from './components/CategoryPills.tsx';
 import { LinkCard } from './components/LinkCard.tsx';
+import { PaginationBar } from './components/PaginationBar.tsx';
+import {
+  CARDS_PER_PAGE,
+  getPaginationMeta,
+  paginateItems,
+} from './utils/pagination.ts';
 import { Button } from './components/ui/Button.tsx';
 import { Chip } from './components/ui/Chip.tsx';
 import { GlassSelect } from './components/ui/GlassSelect.tsx';
@@ -162,14 +186,63 @@ export default function App() {
   const pendingLinkIdsRef = useRef<Set<string>>(new Set());
   const deletedLinkIdsRef = useRef<Set<string>>(new Set());
 
-  // UI Filter & Sort State
+  // UI Filter, Sort & Sidebar Layout State
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [sortOption, setSortOption] = useState<SortOption>('visits');
+  const [sortOption, setSortOption] = useState<SortOption>('recent');
   const [starredOnly, setStarredOnly] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('linkhub_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
+    try {
+      const stored = localStorage.getItem('linkhub_sidebar_width');
+      return stored ? clampSidebarExpandedWidth(Number(stored)) : SIDEBAR_DEFAULT_WIDTH;
+    } catch {
+      return SIDEBAR_DEFAULT_WIDTH;
+    }
+  });
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState<boolean>(false);
+  const [activeNavSection, setActiveNavSection] = useState<SidebarNavSection>('dashboard');
 
-  // Toast feedback state
+  const handleSetSidebarCollapsed = useCallback((nextCollapsed: boolean) => {
+    setIsSidebarCollapsed(nextCollapsed);
+    try {
+      localStorage.setItem('linkhub_sidebar_collapsed', String(nextCollapsed));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  const handleToggleSidebarCollapsed = useCallback(() => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('linkhub_sidebar_collapsed', String(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSidebarWidthChange = useCallback((nextWidth: number) => {
+    const clamped = clampSidebarExpandedWidth(nextWidth);
+    setSidebarWidth(clamped);
+    try {
+      localStorage.setItem('linkhub_sidebar_width', String(clamped));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, []);
+
+  // Toast feedback state & refs
   const [toast, setToast] = useState<ToastData | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -304,11 +377,17 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsCommandSearchOpen((prev) => !prev);
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          handleToggleSidebarCollapsed();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [handleToggleSidebarCollapsed]);
 
   // Automatically lock vault and wipe in-memory private category DEKs when user switches browser tabs
   useEffect(() => {
@@ -868,6 +947,23 @@ export default function App() {
           }
         });
 
+        const seedFlagKey = `linkhub_cats_seeded_${uid}`;
+        if (fetchedCategories.length > 0) {
+          try {
+            localStorage.setItem(seedFlagKey, 'true');
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+        let alreadySeeded = seededDefaultCatsUidRef.current === uid;
+        if (!alreadySeeded) {
+          try {
+            alreadySeeded = localStorage.getItem(seedFlagKey) === 'true';
+          } catch {
+            alreadySeeded = false;
+          }
+        }
+
         let defaultsToSeed: Category[] = [];
         setCategories((prev) => {
           const { mergedCategories, missingDefaults } = mergeCategoriesWithPendingLocal({
@@ -877,18 +973,24 @@ export default function App() {
             uid,
             pendingIds: pendingCategoryIdsRef.current,
             deletedIds: deletedCategoryIdsRef.current,
+            allowSeedDefaults: fetchedCategories.length === 0 && !alreadySeeded,
           });
           defaultsToSeed = missingDefaults;
           saveCachedCategories(uid, mergedCategories);
           return mergedCategories;
         });
 
-        // Seed any missing given categories to Firestore once per session (only after parent user doc exists)
+        // Seed starter categories once for a brand-new empty vault only
         if (defaultsToSeed.length > 0 && seededDefaultCatsUidRef.current !== uid) {
           void (async () => {
             const parentReady = await ensureUserDocumentExists(uid);
             if (!parentReady) return;
             seededDefaultCatsUidRef.current = uid;
+            try {
+              localStorage.setItem(seedFlagKey, 'true');
+            } catch {
+              // Ignore storage quota errors
+            }
             const batch = writeBatch(db);
             defaultsToSeed.forEach((def, idx) => {
               const catPayload = sanitizeCategoryCreate(def, uid, def.order ?? idx);
@@ -1087,6 +1189,34 @@ export default function App() {
     unlockedPrivateSlugs,
   ]);
 
+  // Home Page Pagination (9 Cards per Page)
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, activeNavSection, activeTag, starredOnly, searchQuery, sortOption]);
+
+  const paginationMeta = useMemo(
+    () => getPaginationMeta(filteredLinks.length, currentPage, CARDS_PER_PAGE),
+    [filteredLinks.length, currentPage]
+  );
+
+  useEffect(() => {
+    if (currentPage !== paginationMeta.currentPage) {
+      setCurrentPage(paginationMeta.currentPage);
+    }
+  }, [currentPage, paginationMeta.currentPage]);
+
+  const paginatedLinks = useMemo(
+    () => paginateItems(filteredLinks, paginationMeta.currentPage, CARDS_PER_PAGE),
+    [filteredLinks, paginationMeta.currentPage]
+  );
+
+  const handlePageChange = useCallback((nextPage: number) => {
+    setCurrentPage(nextPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   // Category counts & Dashboard Metrics
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -1100,11 +1230,112 @@ export default function App() {
     return publicLinks.filter((l) => l.isFavorite).length;
   }, [publicLinks]);
 
+  const subfoldersByCategory = useMemo(() => {
+    return buildCategorySubfolders(
+      categories,
+      decryptedLinks,
+      privateCategorySlugs,
+      unlockedPrivateSlugs
+    );
+  }, [categories, decryptedLinks, privateCategorySlugs, unlockedPrivateSlugs]);
+
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => c.slug === activeCategory) || null,
+    [categories, activeCategory]
+  );
+
+  const dashboardHeaderInfo = useMemo(() => {
+    if (activeCategoryObj) {
+      const catLabel = formatCategoryName(activeCategoryObj.name);
+      return {
+        title: catLabel,
+        breadcrumbLabel: catLabel,
+        subtitle:
+          activeCategoryObj.description || 'Your organized links in this category',
+        iconType: 'category' as const,
+        categoryIcon: activeCategoryObj.icon || activeCategoryObj.slug,
+      };
+    }
+    if (activeCategory === 'starred' || activeNavSection === 'starred') {
+      return {
+        title: 'Favorites',
+        breadcrumbLabel: 'Favorites',
+        subtitle: 'Your starred and priority bookmarks',
+        iconType: 'starred' as const,
+      };
+    }
+    if (activeNavSection === 'recent') {
+      return {
+        title: 'Recently Added',
+        breadcrumbLabel: 'Recently Added',
+        subtitle: 'Latest links saved to your cloud vault',
+        iconType: 'recent' as const,
+      };
+    }
+    if (activeNavSection === 'all') {
+      return {
+        title: 'All Links',
+        breadcrumbLabel: 'All Links',
+        subtitle: 'Every saved bookmark across your workspace',
+        iconType: 'all' as const,
+      };
+    }
+    return {
+      title: 'Dashboard',
+      breadcrumbLabel: 'All Links',
+      subtitle: 'Your organized collection of useful links',
+      iconType: 'dashboard' as const,
+    };
+  }, [activeCategoryObj, activeCategory, activeNavSection]);
+
+  const lockOpenPrivateCategories = useCallback(() => {
+    if (unlockedPrivateSlugs.size === 0) return;
+    clearAllActiveCategoryDeks();
+    setUnlockedPrivateSlugs(new Set());
+    setPrivateUnlockVersion((v) => v + 1);
+  }, [unlockedPrivateSlugs.size]);
+
+  const handleSelectNavSection = useCallback(
+    (section: SidebarNavSection) => {
+      lockOpenPrivateCategories();
+      setIsSettingsOpen(false);
+      setActiveNavSection(section);
+      setActiveTag(null);
+      if (section === 'dashboard') {
+        setActiveCategory('all');
+        setStarredOnly(false);
+      } else if (section === 'all') {
+        setActiveCategory('all');
+        setStarredOnly(false);
+      } else if (section === 'starred') {
+        setActiveCategory('starred');
+        setStarredOnly(false);
+      } else if (section === 'recent') {
+        setActiveCategory('all');
+        setStarredOnly(false);
+        setSortOption('recent');
+      }
+    },
+    [lockOpenPrivateCategories]
+  );
+
   const handleSelectCategoryWithGate = useCallback(
     (slug: string) => {
       playRetroClick();
-      if (slug === 'all' || slug === 'starred') {
-        setActiveCategory(slug);
+      setIsSettingsOpen(false);
+      setActiveTag(null);
+      if (slug === 'all') {
+        lockOpenPrivateCategories();
+        setActiveCategory('all');
+        setStarredOnly(false);
+        setActiveNavSection((prev) => (prev === 'dashboard' ? 'dashboard' : 'all'));
+        return;
+      }
+      if (slug === 'starred') {
+        lockOpenPrivateCategories();
+        setActiveCategory('starred');
+        setStarredOnly(false);
+        setActiveNavSection('starred');
         return;
       }
       const targetCat = categories.find((c) => c.slug === slug);
@@ -1112,7 +1343,28 @@ export default function App() {
         setPendingPrivateUnlock({ category: targetCat, action: 'select' });
         return;
       }
+      if (slug !== activeCategory) {
+        if (!targetCat?.isPrivate) {
+          lockOpenPrivateCategories();
+        }
+      }
       setActiveCategory(slug);
+      setStarredOnly(false);
+    },
+    [categories, unlockedPrivateSlugs, activeCategory, lockOpenPrivateCategories]
+  );
+
+  const handleSelectSubfolder = useCallback(
+    (categorySlug: string, tag: string) => {
+      const targetCat = categories.find((c) => c.slug === categorySlug);
+      if (targetCat?.isPrivate && !unlockedPrivateSlugs.has(categorySlug)) {
+        setPendingPrivateUnlock({ category: targetCat, action: 'select' });
+        return;
+      }
+      setIsSettingsOpen(false);
+      setActiveCategory(categorySlug);
+      setActiveTag(tag);
+      setStarredOnly(false);
     },
     [categories, unlockedPrivateSlugs]
   );
@@ -1660,10 +1912,16 @@ export default function App() {
       }
 
       if (displayCat.isPrivate) {
-        setUnlockedPrivateSlugs((prev) => new Set(prev).add(displayCat.slug));
+        // Keep newly created private category locked so entering it always requires its password
+        clearActiveCategoryDek(uid, displayCat.slug);
+        setUnlockedPrivateSlugs((prev) => {
+          if (!prev.has(displayCat.slug)) return prev;
+          const next = new Set(prev);
+          next.delete(displayCat.slug);
+          return next;
+        });
         setPrivateUnlockVersion((v) => v + 1);
-        setActiveCategory(displayCat.slug);
-        showToast('Private category created & encrypted (AES-256-GCM)!');
+        showToast('Private category created! Enter your password to open it.');
       } else {
         showToast('Category created!');
       }
@@ -1680,10 +1938,17 @@ export default function App() {
     }
     playRetroClick();
     const uid = userProfile.uid;
+    const prevCategoriesSnapshot = categories;
+    const prevLinksSnapshot = links;
     const fallbackSlug = categories.find((c) => c.id !== cat.id)?.slug || 'general';
 
     pendingCategoryIdsRef.current.delete(cat.id);
     deletedCategoryIdsRef.current.add(cat.id);
+    try {
+      localStorage.setItem(`linkhub_cats_seeded_${uid}`, 'true');
+    } catch {
+      // Ignore storage quota errors
+    }
 
     setCategories((prev) => {
       const next = prev.filter((c) => c.id !== cat.id);
@@ -1701,23 +1966,45 @@ export default function App() {
     if (activeCategory === cat.slug) {
       setActiveCategory('all');
     }
-    showToast('Category deleted!');
 
-    if (!isE2ESession) {
-      const batch = writeBatch(db);
-      batch.delete(doc(db, `users/${uid}/categories`, cat.id));
-      links
-        .filter((l) => l.categorySlug === cat.slug)
-        .forEach((l) => {
+    if (isE2ESession) {
+      showToast('Category deleted!');
+      return;
+    }
+
+    try {
+      // Delete category document directly so unrelated link migration issues can never roll back deletion
+      await deleteDoc(doc(db, `users/${uid}/categories`, cat.id));
+      showToast('Category deleted!');
+    } catch (error) {
+      deletedCategoryIdsRef.current.delete(cat.id);
+      setCategories(prevCategoriesSnapshot);
+      saveCachedCategories(uid, prevCategoriesSnapshot);
+      setLinks(prevLinksSnapshot);
+      saveCachedLinks(uid, prevLinksSnapshot);
+      logFirestoreError(error, OperationType.DELETE, `users/${uid}/categories/${cat.id}`);
+      showToast('Could not delete category. Please try again.', 'error');
+      return;
+    }
+
+    // Reassign links that belonged to the deleted category to the fallback category
+    const affectedLinks = prevLinksSnapshot.filter((l) => l.categorySlug === cat.slug);
+    if (affectedLinks.length > 0) {
+      const CHUNK_SIZE = 400;
+      for (let i = 0; i < affectedLinks.length; i += CHUNK_SIZE) {
+        const chunk = affectedLinks.slice(i, i + CHUNK_SIZE);
+        const batch = writeBatch(db);
+        chunk.forEach((l) => {
           batch.update(doc(db, `users/${uid}/links`, l.id), {
             categorySlug: fallbackSlug,
             updatedAt: serverTimestamp(),
           });
         });
-      try {
-        await batch.commit();
-      } catch (error) {
-        logFirestoreError(error, OperationType.DELETE, `users/${uid}/categories/${cat.id}`);
+        try {
+          await batch.commit();
+        } catch (error) {
+          logFirestoreError(error, OperationType.UPDATE, `users/${uid}/links`);
+        }
       }
     }
   };
@@ -2464,334 +2751,578 @@ export default function App() {
 
   // 4. Authenticated Production Cloud Vault Dashboard & Profile Settings
   return (
-    <div className="min-h-[100dvh] bg-[#0b0b0e] text-white flex flex-col font-sans transition-colors relative overflow-x-clip">
-      {/* Lightweight GPU-Composited Ambient Glow Across the Entire Site (Zero Blur Filter Repaint Lag) */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(640px circle at 20% 8%, rgba(255, 144, 0, 0.13), transparent 70%), radial-gradient(680px circle at 80% 92%, rgba(250, 99, 24, 0.1), transparent 70%)',
-        }}
-      />
+    <div className="min-h-[100dvh] vault-ambient-bg text-white flex flex-col font-sans transition-colors relative overflow-x-clip">
+      {/* Two-Column Black & Yellow Vault Shell */}
+      <div className="relative z-10 flex min-h-[100dvh] w-full">
+        {/* Persistent Collapsible Left Sidebar (Desktop) & Slide-Over Drawer (Tablet/Mobile) */}
+        <Sidebar
+          categories={categories}
+          links={searchableLinks}
+          subfoldersByCategory={subfoldersByCategory}
+          activeCategory={activeCategory}
+          activeTag={activeTag}
+          activeNavSection={activeNavSection}
+          isSettingsOpen={isSettingsOpen}
+          categoryCounts={categoryCounts}
+          totalLinksCount={publicLinks.length}
+          starredCount={starredCount}
+          unlockedPrivateSlugs={unlockedPrivateSlugs}
+          hasPin={Boolean(userProfile.pinVerifier || userProfile.pin)}
+          user={userProfile}
+          isCollapsed={isSidebarCollapsed}
+          sidebarWidth={sidebarWidth}
+          onSetCollapsed={handleSetSidebarCollapsed}
+          onResizeWidth={handleSidebarWidthChange}
+          onToggleCollapse={handleToggleSidebarCollapsed}
+          isMobileOpen={isMobileSidebarOpen}
+          onCloseMobile={() => setIsMobileSidebarOpen(false)}
+          onSelectNavSection={handleSelectNavSection}
+          onSelectCategory={handleSelectCategoryWithGate}
+          onSelectSubfolder={handleSelectSubfolder}
+          onOpenLink={handleOpenLink}
+          onNewCategory={() => {
+            setEditingCategory(null);
+            setIsCategoryModalOpen(true);
+          }}
+          onEditCategory={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'edit' });
+              return;
+            }
+            setEditingCategory(cat);
+            setIsCategoryModalOpen(true);
+          }}
+          onDeleteCategory={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'delete' });
+              return;
+            }
+            handleDeleteCategory(cat);
+          }}
+          onShareCategoryQr={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'share' });
+              return;
+            }
+            setShareCategorySlug(cat.slug);
+            setIsShareCategoryQrOpen(true);
+          }}
+          onAddLinkInCategory={(categorySlug) => {
+            setActiveCategory(categorySlug);
+            setEditingLink(null);
+            setIsAddModalOpen(true);
+          }}
+          onLockVault={handleLockVault}
+          onSetPin={() => setIsPinModalOpen(true)}
+          onOpenSettings={() => setIsSettingsOpen((prev) => !prev)}
+          onChangePhoto={handleChangeProfilePhoto}
+          onSignOut={handleSignOut}
+          onShowToast={showToast}
+        />
 
-      {/* Sticky Top Navbar with LINKHUB signature logo */}
-      <Navbar
-        onAddLink={() => {
-          setEditingLink(null);
-          setIsAddModalOpen(true);
-        }}
-        onLockVault={handleLockVault}
-        onSetPin={() => setIsPinModalOpen(true)}
-        onImport={() => setIsImportOpen(true)}
-        onExport={() => setIsExportOpen(true)}
-        onScanQr={() => setIsScanQrOpen(true)}
-        onShareCategoryQr={() => {
-          setShareCategorySlug(
-            activeCategory !== 'all' ? activeCategory : categories[0]?.slug || ''
-          );
-          setIsShareCategoryQrOpen(true);
-        }}
-        onOpenCommandSearch={() => setIsCommandSearchOpen(true)}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        hasPin={Boolean(userProfile.pinVerifier || userProfile.pin)}
-        user={userProfile}
-        onOpenSettings={() => setIsSettingsOpen((prev) => !prev)}
-        onChangePhoto={handleChangeProfilePhoto}
-        onSignOut={handleSignOut}
-        onShowToast={showToast}
-        searchInputRef={searchInputRef}
-        links={searchableLinks}
-        categories={categories}
-        onOpenLink={handleOpenLink}
-        onSelectCategory={(slug) => {
-          setIsSettingsOpen(false);
-          handleSelectCategoryWithGate(slug);
-        }}
-        onSelectTag={(tag) => {
-          setIsSettingsOpen(false);
-          handleTagClick(tag);
-        }}
-      />
-
-      {/* Mobile spacer matching the fixed mobile navbar height */}
-      <div className="h-[98px] md:hidden shrink-0" aria-hidden="true" />
-
-      {/* Main Content Area: Either Profile Settings Page or Vault Dashboard */}
-      {isSettingsOpen ? (
-        <div className="flex-1 relative z-10 pb-20 md:pb-0">
-          <ProfileSettingsPage
-            user={userProfile}
-            onClose={() => setIsSettingsOpen(false)}
-            onSaveProfile={handleSaveProfile}
-            onSavePin={handleSavePin}
+        {/* Right Workspace Column */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Sleek Workspace Top Bar */}
+          <Navbar
+            onAddLink={() => {
+              setEditingLink(null);
+              setIsAddModalOpen(true);
+            }}
             onLockVault={handleLockVault}
-            onImportClick={() => setIsImportOpen(true)}
-            onExportClick={() => setIsExportOpen(true)}
-            onScanQrClick={() => setIsScanQrOpen(true)}
-            onSignOut={handleSignOut}
-            onShowToast={showToast}
-            linksCount={publicLinks.length}
-            categoriesCount={categories.length}
-            favoritesCount={starredCount}
-          />
-        </div>
-      ) : (
-        <main className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-3.5 pb-24 md:py-6 w-full flex-1 flex flex-col gap-4 sm:gap-5 relative z-10">
-          {/* Category Pills Header & Bar */}
-          <CategoryPills
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelectCategory={handleSelectCategoryWithGate}
-            onNewCategory={() => {
-              setEditingCategory(null);
-              setIsCategoryModalOpen(true);
-            }}
-            onEditCategory={(cat) => {
-              if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
-                setPendingPrivateUnlock({ category: cat, action: 'edit' });
-                return;
-              }
-              setEditingCategory(cat);
-              setIsCategoryModalOpen(true);
-            }}
-            onDeleteCategory={(cat) => {
-              if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
-                setPendingPrivateUnlock({ category: cat, action: 'delete' });
-                return;
-              }
-              handleDeleteCategory(cat);
-            }}
-            onReorderCategories={handleReorderCategories}
-            onShareCategoryQr={(cat) => {
-              if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
-                setPendingPrivateUnlock({ category: cat, action: 'share' });
-                return;
-              }
-              setShareCategorySlug(cat.slug);
+            onSetPin={() => setIsPinModalOpen(true)}
+            onImport={() => setIsImportOpen(true)}
+            onExport={() => setIsExportOpen(true)}
+            onScanQr={() => setIsScanQrOpen(true)}
+            onShareCategoryQr={() => {
+              setShareCategorySlug(
+                activeCategory !== 'all' && activeCategory !== 'starred'
+                  ? activeCategory
+                  : categories[0]?.slug || ''
+              );
               setIsShareCategoryQrOpen(true);
             }}
-            categoryCounts={categoryCounts}
-            totalLinksCount={publicLinks.length}
-            starredCount={starredCount}
-            unlockedPrivateSlugs={unlockedPrivateSlugs}
+            onOpenCommandSearch={() => setIsCommandSearchOpen(true)}
+            onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            hasPin={Boolean(userProfile.pinVerifier || userProfile.pin)}
+            user={userProfile}
+            onOpenSettings={() => setIsSettingsOpen((prev) => !prev)}
+            onChangePhoto={handleChangeProfilePhoto}
+            onSignOut={handleSignOut}
+            onShowToast={showToast}
+            searchInputRef={searchInputRef}
+            links={searchableLinks}
+            categories={categories}
+            onOpenLink={handleOpenLink}
+            onSelectCategory={(slug) => {
+              setIsSettingsOpen(false);
+              handleSelectCategoryWithGate(slug);
+            }}
+            onSelectTag={(tag) => {
+              setIsSettingsOpen(false);
+              handleTagClick(tag);
+            }}
           />
 
-          {/* Responsive Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-[11px] sm:text-xs">
-            {/* Left: Counts and Active Filters */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <span className="font-semibold text-zinc-300">
-                <span className="hidden sm:inline">Showing </span>
-                {filteredLinks.length} of{' '}
-                {privateCategorySlugs.has(activeCategory)
-                  ? categoryCounts[activeCategory] || 0
-                  : publicLinks.length}{' '}
-                bookmark
-                {(privateCategorySlugs.has(activeCategory)
-                  ? categoryCounts[activeCategory] || 0
-                  : publicLinks.length) === 1
-                  ? ''
-                  : 's'}
-              </span>
+          {/* Main Vault Dashboard (Always Visible — Settings Opens as a Modal Overlay) */}
+          <main className="max-w-[1380px] mx-auto px-3.5 sm:px-6 lg:px-8 pt-3 pb-24 md:pt-7 md:pb-10 w-full flex-1 flex flex-col gap-3.5 md:gap-5 relative z-10">
+              {/* Desktop Dashboard Header Row (md+ Only — Small Screen Preserves Classic Mobile Layout) */}
+              <div className="hidden md:flex flex-wrap items-center justify-between gap-4 py-1">
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="text-[#ff9000] flex items-center justify-center shrink-0"
+                    >
+                      {dashboardHeaderInfo.iconType === 'category' ? (
+                        <CategoryIcon name={dashboardHeaderInfo.categoryIcon} size={26} />
+                      ) : dashboardHeaderInfo.iconType === 'starred' ? (
+                        <PiStarFill size={25} />
+                      ) : dashboardHeaderInfo.iconType === 'recent' ? (
+                        <PiClockCounterClockwiseDuotone size={27} />
+                      ) : dashboardHeaderInfo.iconType === 'all' ? (
+                        <FolderOpen size={26} strokeWidth={2.15} />
+                      ) : (
+                        <PiHouseDuotone size={27} />
+                      )}
+                    </span>
 
-              {searchQuery && (
-                <Chip
-                  size="sm"
-                  variant="flat"
-                  onClose={() => setSearchQuery('')}
-                  className="glass-input text-[#ff9000] font-semibold"
-                >
-                  Search: &quot;{searchQuery}&quot;
-                </Chip>
-              )}
+                    <h1 className="font-title font-extrabold text-[25px] sm:text-[28px] text-white uppercase tracking-[0.03em] leading-none shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playRetroClick();
+                          handleSelectNavSection('dashboard');
+                        }}
+                        className="hover:text-[#ff9000] transition-colors cursor-pointer uppercase focus:outline-none"
+                        title="Return to Dashboard"
+                      >
+                        Dashboard
+                      </button>
+                    </h1>
 
-              {activeTag && (
-                <Chip
-                  size="sm"
-                  variant="flat"
-                  onClose={() => setActiveTag(null)}
-                  className="glass-input text-zinc-300"
-                >
-                  Tag: #{activeTag}
-                </Chip>
-              )}
+                    <span
+                      aria-hidden="true"
+                      className="font-title font-light text-[24px] sm:text-[26px] text-[#ff9000]/80 leading-none select-none shrink-0"
+                    >
+                      /
+                    </span>
 
-              {starredOnly && (
-                <Chip
-                  size="sm"
-                  variant="flat"
-                  onClose={() => setStarredOnly(false)}
-                  className="bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/40 font-semibold"
-                >
-                  Favorites Only
-                </Chip>
-              )}
+                    <span className="font-title font-bold text-[19px] sm:text-[21px] text-zinc-300 uppercase tracking-[0.04em] leading-none truncate">
+                      {dashboardHeaderInfo.breadcrumbLabel}
+                    </span>
 
-              {(searchQuery || activeTag || starredOnly || activeCategory !== 'all') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setActiveTag(null);
-                    setStarredOnly(false);
-                    setActiveCategory('all');
-                  }}
-                  className="text-[11px] text-zinc-400 hover:text-white underline ml-1 cursor-pointer"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
+                    {activeTag && (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="font-title font-light text-[20px] sm:text-[22px] text-zinc-600 leading-none select-none shrink-0"
+                        >
+                          /
+                        </span>
+                        <span className="font-mono font-semibold text-[15px] sm:text-[16px] text-[#ff9000] leading-none truncate">
+                          #{activeTag}
+                        </span>
+                      </>
+                    )}
+                  </div>
 
-            {/* Right: Compact Premium Icon Filter & Sort Controls */}
-            <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-              {activeCategory !== 'all' &&
-                activeCategory !== 'starred' &&
-                privateCategorySlugs.has(activeCategory) &&
-                unlockedPrivateSlugs.has(activeCategory) && (
-                  <button
-                    type="button"
-                    onClick={() => handleLockPrivateCategory(activeCategory)}
-                    title="Lock Private Category"
-                    aria-label="Lock Private Category"
-                    className="w-8 h-8 rounded-xl flex items-center justify-center border glass-input text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08] transition-all cursor-pointer shrink-0"
+                  <p className="text-[13.5px] text-zinc-400 font-normal tracking-normal leading-snug mt-2 truncate">
+                    {dashboardHeaderInfo.subtitle}
+                  </p>
+                </div>
+
+                {/* Right: Segmented Grid/List Switcher + Sort Dropdown */}
+                <div className="flex items-center gap-2.5 shrink-0">
+                  <div
+                    role="group"
+                    aria-label="Bookmark view mode"
+                    className="inline-flex items-center p-1 rounded-lg bg-[#131317] border border-white/[0.1] gap-0.5"
                   >
-                    <PiLockKeyOpenFill size={15} />
-                  </button>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        setViewMode('grid');
+                      }}
+                      aria-label="Grid view"
+                      aria-pressed={viewMode === 'grid'}
+                      title="Grid view"
+                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                        viewMode === 'grid'
+                          ? 'bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/45'
+                          : 'text-zinc-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <PiSquaresFourDuotone size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        setViewMode('list');
+                      }}
+                      aria-label="List view"
+                      aria-pressed={viewMode === 'list'}
+                      title="List view"
+                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
+                        viewMode === 'list'
+                          ? 'bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/45'
+                          : 'text-zinc-400 hover:text-white border border-transparent'
+                      }`}
+                    >
+                      <PiListBulletsDuotone size={17} />
+                    </button>
+                  </div>
 
-              {/* Favorites Filter Icon Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  setStarredOnly(!starredOnly);
+                  <GlassSelect
+                    size="md"
+                    align="right"
+                    ariaLabel="Sort bookmarks"
+                    className="min-w-[116px]"
+                    value={sortOption}
+                    onChange={(val) => handleSortChange(val as SortOption)}
+                    options={[
+                      {
+                        value: 'recent',
+                        label: 'Newest',
+                        icon: <PiClockDuotone size={14} />,
+                      },
+                      {
+                        value: 'visits',
+                        label: 'Popular',
+                        icon: <PiFlameDuotone size={14} />,
+                      },
+                      {
+                        value: 'oldest',
+                        label: 'Oldest',
+                        icon: <PiClockCounterClockwiseDuotone size={14} />,
+                      },
+                      {
+                        value: 'alpha',
+                        label: 'Title A–Z',
+                        icon: <PiSortAscendingDuotone size={14} />,
+                      },
+                      {
+                        value: 'alpha-desc',
+                        label: 'Title Z–A',
+                        icon: <PiSortDescendingDuotone size={14} />,
+                      },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              {/* Clean Single-Row Category Filter Pills + More Toggle */}
+              <CategoryPills
+                categories={categories}
+                activeCategory={activeCategory}
+                onSelectCategory={handleSelectCategoryWithGate}
+                onNewCategory={() => {
+                  setEditingCategory(null);
+                  setIsCategoryModalOpen(true);
                 }}
-                title={starredOnly ? 'Showing Favorites Only' : 'Filter Favorites'}
-                aria-label="Filter Favorites"
-                className={`w-8 h-8 rounded-xl flex items-center justify-center border transition-all cursor-pointer shrink-0 ${
-                  starredOnly
-                    ? 'bg-[#ff9000] text-black border-[#ff9000] shadow-sm shadow-[#ff9000]/25'
-                    : 'glass-input text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08]'
-                }`}
-              >
-                <Star
-                  size={14}
-                  strokeWidth={2.2}
-                  className={starredOnly ? 'fill-black text-black' : 'text-[#ff9000]'}
-                />
-              </button>
-
-              {/* Compact Icon-Driven Sort Selector with FaFilter Icon */}
-              <GlassSelect
-                size="sm"
-                align="right"
-                ariaLabel="Sort bookmarks"
-                startIcon={
-                  <svg
-                    viewBox="0 0 512 512"
-                    fill="currentColor"
-                    width="11"
-                    height="11"
-                    aria-hidden="true"
-                    className="shrink-0"
-                  >
-                    <path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z" />
-                  </svg>
-                }
-                value={sortOption}
-                onChange={(val) => handleSortChange(val as SortOption)}
-                options={[
-                  {
-                    value: 'visits',
-                    label: 'Popular',
-                    icon: <Flame size={13} strokeWidth={2.2} />,
-                  },
-                  {
-                    value: 'recent',
-                    label: 'Newest',
-                    icon: (
-                      <svg viewBox="0 0 512 512" fill="currentColor" width="11" height="11">
-                        <path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    value: 'oldest',
-                    label: 'Oldest',
-                    icon: (
-                      <svg viewBox="0 0 512 512" fill="currentColor" width="11" height="11">
-                        <path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z" />
-                      </svg>
-                    ),
-                  },
-                  {
-                    value: 'alpha',
-                    label: 'Title A–Z',
-                    icon: <ArrowDownAZ size={13} strokeWidth={2.2} />,
-                  },
-                  {
-                    value: 'alpha-desc',
-                    label: 'Title Z–A',
-                    icon: <ArrowUpAZ size={13} strokeWidth={2.2} />,
-                  },
-                ]}
+                onEditCategory={(cat) => {
+                  if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+                    setPendingPrivateUnlock({ category: cat, action: 'edit' });
+                    return;
+                  }
+                  setEditingCategory(cat);
+                  setIsCategoryModalOpen(true);
+                }}
+                onDeleteCategory={(cat) => {
+                  if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+                    setPendingPrivateUnlock({ category: cat, action: 'delete' });
+                    return;
+                  }
+                  handleDeleteCategory(cat);
+                }}
+                onReorderCategories={handleReorderCategories}
+                onShareCategoryQr={(cat) => {
+                  if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+                    setPendingPrivateUnlock({ category: cat, action: 'share' });
+                    return;
+                  }
+                  setShareCategorySlug(cat.slug);
+                  setIsShareCategoryQrOpen(true);
+                }}
+                categoryCounts={categoryCounts}
+                totalLinksCount={publicLinks.length}
+                starredCount={starredCount}
+                unlockedPrivateSlugs={unlockedPrivateSlugs}
               />
 
-              {/* Quick Add Button (+ ADD) */}
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  setEditingLink(null);
-                  setIsAddModalOpen(true);
-                }}
-                title="Add New Link"
-                aria-label="Add New Link"
-                className="h-8 px-2.5 sm:px-3 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] text-black inline-flex items-center justify-center gap-1 sm:gap-1.5 font-bold text-[11px] sm:text-xs uppercase tracking-wider shadow-sm shadow-[#ff9000]/25 transition-all cursor-pointer shrink-0"
-              >
-                <BookmarkPlus size={15} strokeWidth={2.25} />
-                <span>ADD</span>
-              </button>
-            </div>
-          </div>
+              {/* Mobile-Only Bookmarks Sub-bar (< md): Matches Reference Screenshot */}
+              <div className="flex md:hidden flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-title text-[13px] font-semibold text-zinc-200 whitespace-nowrap">
+                    {paginationMeta.totalPages > 1
+                      ? `${paginationMeta.rangeStart}–${paginationMeta.rangeEnd}`
+                      : filteredLinks.length}{' '}
+                    of{' '}
+                    {privateCategorySlugs.has(activeCategory)
+                      ? categoryCounts[activeCategory] || 0
+                      : publicLinks.length}{' '}
+                    bookmark
+                    {(privateCategorySlugs.has(activeCategory)
+                      ? categoryCounts[activeCategory] || 0
+                      : publicLinks.length) === 1
+                      ? ''
+                      : 's'}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        setStarredOnly((prev) => !prev);
+                      }}
+                      aria-label={starredOnly ? 'Show all bookmarks' : 'Filter favorites only'}
+                      aria-pressed={starredOnly}
+                      title={starredOnly ? 'Showing favorites' : 'Filter favorites'}
+                      className={`w-9.5 h-9.5 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                        starredOnly
+                          ? 'bg-[#ff9000]/18 border-[#ff9000]/65 text-[#ff9000]'
+                          : 'bg-[#141418] hover:bg-[#1c1c22] border-white/[0.12] text-[#ff9000]'
+                      }`}
+                    >
+                      {starredOnly ? <PiStarFill size={16} /> : <PiStarDuotone size={16} />}
+                    </button>
+
+                    <GlassSelect
+                      size="sm"
+                      align="right"
+                      ariaLabel="Sort bookmarks"
+                      className="min-w-[106px]"
+                      buttonClassName="!h-9.5 !px-3 !rounded-xl !text-[12.5px] !bg-[#141418] !border-white/[0.12]"
+                      value={sortOption}
+                      onChange={(val) => handleSortChange(val as SortOption)}
+                      options={[
+                        {
+                          value: 'recent',
+                          label: 'Newest',
+                          icon: <PiClockDuotone size={14} />,
+                        },
+                        {
+                          value: 'visits',
+                          label: 'Popular',
+                          icon: <PiFlameDuotone size={14} />,
+                        },
+                        {
+                          value: 'oldest',
+                          label: 'Oldest',
+                          icon: <PiClockCounterClockwiseDuotone size={14} />,
+                        },
+                        {
+                          value: 'alpha',
+                          label: 'Title A–Z',
+                          icon: <PiSortAscendingDuotone size={14} />,
+                        },
+                        {
+                          value: 'alpha-desc',
+                          label: 'Title Z–A',
+                          icon: <PiSortDescendingDuotone size={14} />,
+                        },
+                      ]}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        setEditingLink(null);
+                        setIsAddModalOpen(true);
+                      }}
+                      aria-label="Add Bookmark"
+                      className="h-9.5 px-3.5 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black text-[12.5px] font-extrabold uppercase tracking-[0.04em] inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <BookmarkPlus size={15} strokeWidth={2.4} className="shrink-0" />
+                      <span>ADD</span>
+                    </button>
+                  </div>
+                </div>
+
+                {(searchQuery ||
+                  activeTag ||
+                  starredOnly ||
+                  (activeCategory !== 'all' &&
+                    activeCategory !== 'starred' &&
+                    privateCategorySlugs.has(activeCategory) &&
+                    unlockedPrivateSlugs.has(activeCategory))) && (
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    {searchQuery && (
+                      <Chip
+                        size="sm"
+                        variant="flat"
+                        onClose={() => setSearchQuery('')}
+                        className="glass-input text-[#ff9000] font-semibold"
+                      >
+                        Search: &quot;{searchQuery}&quot;
+                      </Chip>
+                    )}
+
+                    {activeTag && (
+                      <Chip
+                        size="sm"
+                        variant="flat"
+                        onClose={() => setActiveTag(null)}
+                        className="glass-input text-zinc-300"
+                      >
+                        Tag: #{activeTag}
+                      </Chip>
+                    )}
+
+                    {starredOnly && (
+                      <Chip
+                        size="sm"
+                        variant="flat"
+                        onClose={() => setStarredOnly(false)}
+                        className="bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/40 font-semibold"
+                      >
+                        Favorites Only
+                      </Chip>
+                    )}
+
+                    {activeCategory !== 'all' &&
+                      activeCategory !== 'starred' &&
+                      privateCategorySlugs.has(activeCategory) &&
+                      unlockedPrivateSlugs.has(activeCategory) && (
+                        <button
+                          type="button"
+                          onClick={() => handleLockPrivateCategory(activeCategory)}
+                          title="Lock Private Category"
+                          aria-label="Lock Private Category"
+                          className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                        >
+                          <PiLockKeyOpenFill size={13} />
+                          <span>Lock Category</span>
+                        </button>
+                      )}
+
+                    {(searchQuery || activeTag || starredOnly) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setActiveTag(null);
+                          setStarredOnly(false);
+                          setActiveCategory('all');
+                          setActiveNavSection('dashboard');
+                        }}
+                        className="text-[11px] text-zinc-400 hover:text-white underline ml-1 cursor-pointer"
+                      >
+                        Reset filters
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Desktop Results Count & Active Filter Chips Row (md+) */}
+              <div className="hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-medium text-zinc-400">
+                    Showing{' '}
+                    <span className="font-title font-semibold text-zinc-200">
+                      {paginationMeta.totalPages > 1
+                        ? `${paginationMeta.rangeStart}–${paginationMeta.rangeEnd}`
+                        : filteredLinks.length}
+                    </span>{' '}
+                    of{' '}
+                    <span className="font-title font-semibold text-zinc-200">
+                      {privateCategorySlugs.has(activeCategory)
+                        ? categoryCounts[activeCategory] || 0
+                        : publicLinks.length}
+                    </span>{' '}
+                    bookmark
+                    {(privateCategorySlugs.has(activeCategory)
+                      ? categoryCounts[activeCategory] || 0
+                      : publicLinks.length) === 1
+                      ? ''
+                      : 's'}
+                  </span>
+
+                  {searchQuery && (
+                    <Chip
+                      size="sm"
+                      variant="flat"
+                      onClose={() => setSearchQuery('')}
+                      className="glass-input text-[#ff9000] font-semibold"
+                    >
+                      Search: &quot;{searchQuery}&quot;
+                    </Chip>
+                  )}
+
+                  {activeTag && (
+                    <Chip
+                      size="sm"
+                      variant="flat"
+                      onClose={() => setActiveTag(null)}
+                      className="glass-input text-zinc-300"
+                    >
+                      Tag: #{activeTag}
+                    </Chip>
+                  )}
+
+                  {starredOnly && (
+                    <Chip
+                      size="sm"
+                      variant="flat"
+                      onClose={() => setStarredOnly(false)}
+                      className="bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/40 font-semibold"
+                    >
+                      Favorites Only
+                    </Chip>
+                  )}
+
+                  {(searchQuery || activeTag || starredOnly || activeCategory !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setActiveTag(null);
+                        setStarredOnly(false);
+                        setActiveCategory('all');
+                        setActiveNavSection('dashboard');
+                      }}
+                      className="text-[11px] text-zinc-400 hover:text-white underline ml-1 cursor-pointer"
+                    >
+                      Reset filters
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {activeCategory !== 'all' &&
+                    activeCategory !== 'starred' &&
+                    privateCategorySlugs.has(activeCategory) &&
+                    unlockedPrivateSlugs.has(activeCategory) && (
+                      <button
+                        type="button"
+                        onClick={() => handleLockPrivateCategory(activeCategory)}
+                        title="Lock Private Category"
+                        aria-label="Lock Private Category"
+                        className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                      >
+                        <PiLockKeyOpenFill size={13} />
+                        <span>Lock Category</span>
+                      </button>
+                    )}
+                </div>
+              </div>
 
           {/* Links Display (Card Format Only) */}
           {filteredLinks.length === 0 ? (
-            <div className="w-full glass-panel rounded-2xl p-8 sm:p-12 flex flex-col items-center justify-center text-center">
-              <div className="relative mb-5 flex items-center justify-center">
-                <div
-                  aria-hidden="true"
-                  className="empty-badge-glow pointer-events-none absolute h-24 w-24 rounded-full bg-[#ff9000]/18 blur-2xl"
-                />
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-3xl">
-                  <div
-                    aria-hidden="true"
-                    className="empty-ring-pulse pointer-events-none absolute inset-0 rounded-3xl border border-[#ff9000]/30"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl p-[1px]"
-                  >
-                    <div
-                      className="empty-orbit-sweep absolute -inset-[55%] opacity-80"
-                      style={{
-                        background:
-                          'conic-gradient(from 0deg, transparent 0deg, transparent 250deg, rgba(255, 144, 0, 0.55) 315deg, rgba(255, 195, 110, 0.8) 340deg, transparent 360deg)',
-                      }}
-                    />
-                    <div className="relative h-full w-full rounded-[23px] border border-white/[0.05] bg-[#14151b]/95" />
-                  </div>
-                  <div className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#ff9000]/25 bg-gradient-to-b from-[#1f212b] to-[#13141a] text-[#ff9000] shadow-[0_10px_24px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]">
-                    <span className="empty-icon-float inline-flex items-center justify-center">
-                      {searchQuery || activeTag || starredOnly ? (
-                        <TbBookmarksOff size={26} strokeWidth={1.75} aria-hidden="true" />
-                      ) : (
-                        <BsBookmarks size={24} aria-hidden="true" />
-                      )}
-                    </span>
-                  </div>
+            <div className="w-full glass-panel rounded-lg p-8 sm:p-12 flex flex-col items-center justify-center text-center">
+              <div className="mb-5 flex items-center justify-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#ff9000]/30 bg-[#151519] text-[#ff9000]">
+                  {searchQuery || activeTag || starredOnly ? (
+                    <TbBookmarksOff size={26} strokeWidth={1.75} aria-hidden="true" />
+                  ) : (
+                    <BsBookmarks size={24} aria-hidden="true" />
+                  )}
                 </div>
               </div>
               <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-1.5">
@@ -2820,52 +3351,63 @@ export default function App() {
                     setEditingLink(null);
                     setIsAddModalOpen(true);
                   }}
-                  startContent={<BookmarkPlus size={15} strokeWidth={2.25} />}
+                  startContent={<PiBookmarkSimpleDuotone size={16} />}
                 >
                   Add First Link
                 </Button>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4">
-              {filteredLinks.map((link) => {
-                const cat = categories.find((c) => c.slug === link.categorySlug);
-                return (
-                  <LinkCard
-                    key={link.id}
-                    link={link}
-                    category={cat}
-                    onOpen={handleOpenLink}
-                    onToggleFavorite={handleToggleFavorite}
-                    onEdit={(l) => {
-                      setEditingLink(l);
-                      setIsAddModalOpen(true);
-                    }}
-                    onDelete={handleDeleteLink}
-                    onTagClick={handleTagClick}
-                    onCopyUrl={handleCopyUrl}
-                    onShowIncognito={(targetLink) => {
-                      playRetroClick();
-                      window.postMessage(
-                        { type: 'LINKHUB_OPEN_INCOGNITO', url: targetLink.url },
-                        window.location.origin
-                      );
-                      setIncognitoLink(targetLink);
-                    }}
-                  />
-                );
-              })}
-            </div>
+            <>
+              <div
+                className={
+                  viewMode === 'list'
+                    ? 'flex flex-col gap-3'
+                    : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5'
+                }
+              >
+                {paginatedLinks.map((link) => {
+                  const cat = categories.find((c) => c.slug === link.categorySlug);
+                  return (
+                    <LinkCard
+                      key={link.id}
+                      link={link}
+                      category={cat}
+                      isPrivateCategory={Boolean(cat?.isPrivate)}
+                      viewMode={viewMode}
+                      onOpen={handleOpenLink}
+                      onToggleFavorite={handleToggleFavorite}
+                      onEdit={(l) => {
+                        setEditingLink(l);
+                        setIsAddModalOpen(true);
+                      }}
+                      onDelete={handleDeleteLink}
+                      onTagClick={handleTagClick}
+                      onCopyUrl={handleCopyUrl}
+                      onShowIncognito={(targetLink) => {
+                        playRetroClick();
+                        window.postMessage(
+                          { type: 'LINKHUB_OPEN_INCOGNITO', url: targetLink.url },
+                          window.location.origin
+                        );
+                        setIncognitoLink(targetLink);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              <PaginationBar meta={paginationMeta} onPageChange={handlePageChange} />
+            </>
           )}
         </main>
-      )}
 
       {/* =====================================================================
-          ANDROID NATIVE BOTTOM NAVIGATION BAR (Mobile < md Only)
+          CLASSIC MOBILE BOTTOM NAVIGATION BAR (Mobile < md Only)
          ===================================================================== */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0b0b0f]/95 backdrop-blur-2xl border-t border-white/[0.08] px-2 flex items-center justify-around select-none shadow-[0_-10px_30px_rgba(0,0,0,0.75)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0b0b0e] border-t border-white/[0.08] px-2 flex items-center justify-around select-none"
       >
         {/* 1. Vault Home */}
         <button
@@ -2876,13 +3418,13 @@ export default function App() {
             setStarredOnly(false);
             setActiveCategory('all');
           }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
             !isSettingsOpen && !starredOnly && activeCategory === 'all'
               ? 'text-[#ff9000]'
               : 'text-zinc-400 active:text-white'
           }`}
         >
-          <FolderOpen size={18} strokeWidth={2.1} />
+          <PiFolderOpenDuotone size={20} />
           <span className="text-[10px] font-semibold tracking-tight">Vault</span>
         </button>
 
@@ -2891,28 +3433,23 @@ export default function App() {
           type="button"
           onClick={() => {
             playRetroClick();
-            setIsSettingsOpen(false);
-            setActiveCategory('starred');
+            handleSelectCategoryWithGate('starred');
           }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
             !isSettingsOpen && (activeCategory === 'starred' || starredOnly)
               ? 'text-[#ff9000]'
               : 'text-zinc-400 active:text-white'
           }`}
         >
-          <Star
-            size={18}
-            strokeWidth={2.1}
-            className={
-              !isSettingsOpen && (activeCategory === 'starred' || starredOnly)
-                ? 'fill-[#ff9000]'
-                : ''
-            }
-          />
+          {!isSettingsOpen && (activeCategory === 'starred' || starredOnly) ? (
+            <PiStarFill size={19} />
+          ) : (
+            <PiStarDuotone size={20} />
+          )}
           <span className="text-[10px] font-semibold tracking-tight">Favorites</span>
         </button>
 
-        {/* 3. Center Elevated Add Link Action Button */}
+        {/* 3. Center Add Link Action Button (Matches Attached BookmarkPlus Icon) */}
         <button
           type="button"
           onClick={() => {
@@ -2921,9 +3458,9 @@ export default function App() {
             setIsAddModalOpen(true);
           }}
           aria-label="Add New Link"
-          className="w-11 h-11 rounded-2xl bg-[#ff9000] active:scale-95 text-black flex items-center justify-center shadow-[0_6px_20px_rgba(255,144,0,0.35)] transition-transform cursor-pointer"
+          className="w-11 h-11 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:scale-95 text-black flex items-center justify-center transition-transform cursor-pointer"
         >
-          <BookmarkPlus size={20} strokeWidth={2.25} />
+          <BookmarkPlus size={20} strokeWidth={2.3} />
         </button>
 
         {/* 4. Scan / Share Code */}
@@ -2933,9 +3470,9 @@ export default function App() {
             playRetroClick();
             setIsScanQrOpen(true);
           }}
-          className="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl text-zinc-400 active:text-white transition-colors cursor-pointer"
+          className="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg text-zinc-400 active:text-white transition-colors cursor-pointer"
         >
-          <QrCode size={18} strokeWidth={2.1} />
+          <PiQrCodeDuotone size={20} />
           <span className="text-[10px] font-semibold tracking-tight">Scan QR</span>
         </button>
 
@@ -2946,36 +3483,49 @@ export default function App() {
             playRetroClick();
             setIsSettingsOpen(!isSettingsOpen);
           }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-xl transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
             isSettingsOpen ? 'text-[#ff9000]' : 'text-zinc-400 active:text-white'
           }`}
         >
-          <CircleUserRound size={18} strokeWidth={2.1} />
+          <PiUserDuotone size={20} />
           <span className="text-[10px] font-semibold tracking-tight">Settings</span>
         </button>
       </nav>
 
-      {/* Clean Minimal LINKHUB Dark-Glass Footer (Desktop md+) */}
-      <footer className="hidden md:block mt-14 relative z-10 border-t border-white/[0.08] bg-[#09090c]/85 backdrop-blur-2xl text-zinc-400">
-        {/* Top subtle orange accent glow hairline */}
-        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#ff9000]/45 to-transparent" />
+      {/* Clean Minimal LINKHUB Black Footer (Desktop md+) */}
+      <footer className="hidden md:block mt-10 relative z-10 border-t border-white/[0.08] bg-[#0d0d10] text-zinc-400">
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6 pb-6 border-b border-white/[0.07]">
-            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 text-center sm:text-left">
-              <LinkHubLogo size="md" />
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-7 py-5">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-white/[0.07]">
+            <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
+              <LinkHubLogo size="sm" />
               <span className="hidden sm:inline text-white/15">|</span>
               <p className="font-title text-xs text-zinc-400 max-w-md">
                 Encrypted personal cloud bookmark vault built for organizing, searching, and
-                launching your mission-critical web resources from anywhere.
+                launching your web resources from anywhere.
               </p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               {[
-                { icon: Github, label: 'GitHub', href: 'https://github.com/debu-21' },
-                { icon: XBrandIcon, label: 'X', href: 'https://x.com' },
-                { icon: Instagram, label: 'Instagram', href: 'https://instagram.com' },
+                {
+                  icon: Github,
+                  label: 'GitHub',
+                  title: 'GitHub (@debapriyo007)',
+                  href: 'https://github.com/debapriyo007',
+                },
+                {
+                  icon: XBrandIcon,
+                  label: 'X',
+                  title: 'X (@Debapri28540147)',
+                  href: 'https://x.com/Debapri28540147',
+                },
+                {
+                  icon: Instagram,
+                  label: 'Instagram',
+                  title: 'Instagram (@debu_21_21)',
+                  href: 'https://www.instagram.com/debu_21_21',
+                },
               ].map((social) => {
                 const IconComponent = social.icon;
                 return (
@@ -2985,6 +3535,7 @@ export default function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.label}
+                    title={social.title}
                     className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-[#ff9000] text-zinc-300 hover:text-black border border-white/[0.08] hover:border-[#ff9000] flex items-center justify-center transition-all"
                   >
                     <IconComponent size={14} />
@@ -2994,22 +3545,24 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs text-zinc-400">
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
             <div>© 2026 LINKHUB. All rights reserved.</div>
             <div className="flex items-center gap-1.5 text-xs text-zinc-500">
               <span>Designed &amp; engineered by</span>
               <a
-                href="https://github.com/debu-21"
+                href="https://github.com/debapriyo007"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-zinc-300 hover:text-[#ff9000] transition-colors underline decoration-white/15 underline-offset-4 hover:decoration-[#ff9000]/60"
               >
-                debu-21
+                debapriyo007
               </a>
             </div>
           </div>
         </div>
       </footer>
+        </div>
+      </div>
 
       {/* Industry-Standard Glass Toast Notification */}
       <Toast
@@ -3044,6 +3597,46 @@ export default function App() {
           hasSecurityAnswer={Boolean(userProfile.securityAnswerHash)}
           onShowToast={showToast}
         />
+      )}
+
+      {isSettingsOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Settings"
+          onClick={() => setIsSettingsOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl animate-in zoom-in-95 duration-150"
+          >
+            <ProfileSettingsPage
+              user={userProfile}
+              onClose={() => setIsSettingsOpen(false)}
+              onSaveProfile={handleSaveProfile}
+              onSavePin={handleSavePin}
+              onLockVault={handleLockVault}
+              onImportClick={() => {
+                setIsSettingsOpen(false);
+                setIsImportOpen(true);
+              }}
+              onExportClick={() => {
+                setIsSettingsOpen(false);
+                setIsExportOpen(true);
+              }}
+              onScanQrClick={() => {
+                setIsSettingsOpen(false);
+                setIsScanQrOpen(true);
+              }}
+              onSignOut={handleSignOut}
+              onShowToast={showToast}
+              linksCount={publicLinks.length}
+              categoriesCount={categories.length}
+              favoritesCount={starredCount}
+            />
+          </div>
+        </div>
       )}
 
       {isImportOpen && (

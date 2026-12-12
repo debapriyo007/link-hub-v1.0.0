@@ -91,7 +91,6 @@ const CORE_STYLES: Record<
     stripColor: string;
     circleBg: string;
     iconContrast: string;
-    ambientTint: string;
     borderTint: string;
   }
 > = {
@@ -100,7 +99,6 @@ const CORE_STYLES: Record<
     stripColor: 'bg-[#47D764]',
     circleBg: 'bg-[#47D764]',
     iconContrast: 'text-[#071a0b]',
-    ambientTint: 'radial-gradient(220px circle at 0% 50%, rgba(71, 215, 100, 0.14), transparent 72%)',
     borderTint: 'border-white/[0.11]',
   },
   error: {
@@ -108,7 +106,6 @@ const CORE_STYLES: Record<
     stripColor: 'bg-[#FF355B]',
     circleBg: 'bg-[#FF355B]',
     iconContrast: 'text-white',
-    ambientTint: 'radial-gradient(220px circle at 0% 50%, rgba(255, 53, 91, 0.16), transparent 72%)',
     borderTint: 'border-[#FF355B]/25',
   },
   info: {
@@ -116,7 +113,6 @@ const CORE_STYLES: Record<
     stripColor: 'bg-[#ff9000]',
     circleBg: 'bg-[#ff9000]',
     iconContrast: 'text-black',
-    ambientTint: 'radial-gradient(220px circle at 0% 50%, rgba(255, 144, 0, 0.16), transparent 72%)',
     borderTint: 'border-[#ff9000]/25',
   },
   warning: {
@@ -124,7 +120,6 @@ const CORE_STYLES: Record<
     stripColor: 'bg-[#ff9000]',
     circleBg: 'bg-[#ff9000]',
     iconContrast: 'text-black',
-    ambientTint: 'radial-gradient(220px circle at 0% 50%, rgba(255, 144, 0, 0.16), transparent 72%)',
     borderTint: 'border-[#ff9000]/25',
   },
 };
@@ -180,19 +175,12 @@ export const Toast: React.FC<ToastProps> = ({
       className="fixed top-3 inset-x-3 sm:inset-x-auto sm:top-5 sm:right-5 z-[110] sm:w-[348px] pointer-events-none"
     >
       <div
-        className={`toast-enter pointer-events-auto relative overflow-hidden rounded-[14px] bg-gradient-to-br from-[#1b1b22]/96 via-[#131318]/95 to-[#0d0d11]/96 backdrop-blur-2xl border ${style.borderTint} shadow-[0_20px_50px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(255,255,255,0.1)] pl-4 pr-3 py-2.5 sm:pl-5 sm:pr-3.5 sm:py-3 flex items-center gap-3`}
+        className={`toast-enter pointer-events-auto relative overflow-hidden rounded-lg bg-[#131317] border ${style.borderTint} shadow-[0_16px_40px_rgba(0,0,0,0.82)] pl-4 pr-3 py-2.5 sm:pl-5 sm:pr-3.5 sm:py-3 flex items-center gap-3`}
       >
-        {/* Subtle Theme-Matched Ambient Glow */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{ background: style.ambientTint }}
-        />
-
         {/* Left Solid Colored Vertical Accent Bar */}
         <span
           aria-hidden="true"
-          className={`absolute left-0 top-0 bottom-0 w-[6px] ${style.stripColor}`}
+          className={`absolute left-0 top-0 bottom-0 w-[5px] ${style.stripColor}`}
         />
 
         {/* Solid Colored Circular Icon */}

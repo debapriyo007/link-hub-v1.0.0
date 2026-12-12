@@ -152,6 +152,21 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
       }
     }, [user.securityQuestion]);
 
+    useEffect(() => {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+      };
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    }, [onClose]);
+
     const triggerSavedMessage = (msg: string, variant: ToastVariant = 'success') => {
       onShowToast?.(msg, variant);
     };
@@ -249,7 +264,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     ];
 
     return (
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-8 font-sans w-full">
+      <div className="w-full max-w-5xl mx-auto font-sans">
         {/* Hidden shared file input for profile photo */}
         <input
           ref={fileInputRef}
@@ -260,9 +275,9 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         />
 
         {/* =====================================================================
-            MOBILE VIEW ONLY (< md): ANDROID-STYLE NATIVE SETTINGS UI
+            MOBILE VIEW ONLY (< md): ANDROID-STYLE NATIVE SETTINGS MODAL
            ===================================================================== */}
-        <div className="md:hidden w-full max-w-md mx-auto rounded-3xl bg-[#0b0b0e] border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.9)] px-5 py-5 text-white">
+        <div className="md:hidden w-full max-w-md mx-auto max-h-[88dvh] overflow-y-auto rounded-xl bg-[#0e0e12] border border-white/[0.12] shadow-[0_24px_70px_rgba(0,0,0,0.92)] px-5 py-5 text-white">
           {/* Top Bar: Back Chevron + Centered Title */}
           <div className="relative flex items-center justify-center h-10 mb-4">
             <button
@@ -796,9 +811,9 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         </div>
 
         {/* =====================================================================
-            DESKTOP VIEW (md+): TWO-COLUMN INDUSTRY-STANDARD SETTINGS LAYOUT
+            DESKTOP VIEW (md+): TWO-COLUMN SETTINGS MODAL DIALOG
            ===================================================================== */}
-        <div className="hidden md:flex w-full rounded-2xl bg-[#121216]/90 backdrop-blur-2xl border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.85)] flex-row min-h-[540px] overflow-hidden">
+        <div className="hidden md:flex w-full rounded-xl bg-[#121216] border border-white/[0.12] shadow-[0_24px_80px_rgba(0,0,0,0.92)] flex-row h-[min(650px,88dvh)] overflow-hidden">
           {/* Left Navigation Sidebar */}
           <aside className="w-60 lg:w-64 bg-[#16161b]/95 border-r border-white/[0.07] p-5 flex flex-col justify-between shrink-0">
             <div>
@@ -877,7 +892,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
           </aside>
 
           {/* Right Content Area */}
-          <div className="flex-1 p-8 flex flex-col justify-between bg-[#121216]/75 min-w-0">
+          <div className="flex-1 p-7 lg:p-8 flex flex-col justify-between bg-[#121216] min-w-0 overflow-y-auto">
             {/* TAB 1: ACCOUNT */}
             {activeSection === 'account' && (
               <form

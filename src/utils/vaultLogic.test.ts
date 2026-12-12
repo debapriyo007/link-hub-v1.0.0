@@ -363,9 +363,38 @@ test('mergeCategoriesWithPendingLocal preserves in-flight optimistic categories 
     uid: 'u1',
     pendingIds: new Set(),
     deletedIds: new Set(['cat-pending-1']),
+    allowSeedDefaults: false,
     nowMs: 13000,
   });
   assert.equal(afterDelete.mergedCategories.some((c) => c.id === 'cat-pending-1'), false);
+
+  // Deleted default categories NEVER resurrect once user has other categories
+  const afterDefaultDelete = mergeCategoriesWithPendingLocal({
+    prevCategories: [optimisticNew],
+    fetchedCategories: [optimisticNew],
+    defaultCategories: defaults,
+    uid: 'u1',
+    pendingIds: new Set(),
+    deletedIds: new Set(),
+    allowSeedDefaults: false,
+    nowMs: 14000,
+  });
+  assert.equal(afterDefaultDelete.missingDefaults.length, 0);
+  assert.equal(afterDefaultDelete.mergedCategories.some((c) => c.id === 'study'), false);
+
+  // Brand-new empty vault receives starter defaults when allowSeedDefaults is true
+  const freshVault = mergeCategoriesWithPendingLocal({
+    prevCategories: [],
+    fetchedCategories: [],
+    defaultCategories: defaults,
+    uid: 'u1',
+    pendingIds: new Set(),
+    deletedIds: new Set(),
+    allowSeedDefaults: true,
+    nowMs: 14000,
+  });
+  assert.equal(freshVault.missingDefaults.length, 1);
+  assert.equal(freshVault.mergedCategories[0].id, 'study');
 });
 
 

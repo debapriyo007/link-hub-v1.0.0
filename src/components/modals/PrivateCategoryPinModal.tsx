@@ -190,22 +190,22 @@ export const PrivateCategoryPinModal: React.FC<PrivateCategoryPinModalProps> = (
         {error && <p className="text-xs sm:text-[11px] text-red-400 font-medium mb-3.5 sm:mb-2.5">{error}</p>}
 
         {/* Responsive 3x4 Subtle Glass Keypad Grid with Phone Lock-Screen Sub-Labels */}
-        <div className="font-keypad grid grid-cols-3 gap-2.5 sm:gap-2 w-full max-w-[290px] sm:max-w-[248px]">
+        <div className="font-keypad grid grid-cols-3 gap-2.5 sm:gap-2 w-full max-w-[290px] sm:max-w-[240px]">
           {KEYPAD_KEYS.map(({ digit, letters }) => (
             <button
               key={digit}
               type="button"
               onClick={() => handleDigit(digit)}
-              className="group h-14 sm:h-12 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
+              className="group h-13 sm:h-11 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
             >
-              <span className="text-[20px] sm:text-[18px] font-bold leading-none tracking-tight">
+              <span className="text-[17px] sm:text-[15px] font-semibold leading-none tracking-tight">
                 {digit}
               </span>
               <span
                 aria-hidden={!letters}
-                className={`mt-1 pl-[0.16em] text-[10px] sm:text-[9px] font-bold uppercase tracking-[0.16em] leading-none transition-colors ${
+                className={`mt-1 pl-[0.22em] text-[7.5px] sm:text-[7px] font-medium uppercase tracking-[0.22em] leading-none transition-colors ${
                   letters
-                    ? 'text-zinc-300 group-hover:text-white group-active:text-black/80'
+                    ? 'text-white/35 group-hover:text-white/50 group-active:text-black/60'
                     : 'opacity-0 select-none'
                 }`}
               >
@@ -218,7 +218,7 @@ export const PrivateCategoryPinModal: React.FC<PrivateCategoryPinModalProps> = (
           <button
             type="button"
             onClick={handleClear}
-            className="h-14 sm:h-12 rounded-2xl sm:rounded-xl text-xs sm:text-[11px] font-semibold text-zinc-300 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+            className="h-13 sm:h-11 rounded-2xl sm:rounded-xl text-xs sm:text-[11px] font-medium text-zinc-400 hover:text-white transition-colors flex items-center justify-center cursor-pointer"
           >
             Clear
           </button>
@@ -227,9 +227,9 @@ export const PrivateCategoryPinModal: React.FC<PrivateCategoryPinModalProps> = (
           <button
             type="button"
             onClick={() => handleDigit('0')}
-            className="group h-14 sm:h-12 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
+            className="group h-13 sm:h-11 rounded-2xl sm:rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/[0.14] active:bg-[#ff9000] active:border-[#ff9000] active:text-black text-white transition-colors flex flex-col items-center justify-center cursor-pointer"
           >
-            <span className="text-[20px] sm:text-[18px] font-bold leading-none tracking-tight">
+            <span className="text-[17px] sm:text-[15px] font-semibold leading-none tracking-tight">
               0
             </span>
           </button>
@@ -239,9 +239,9 @@ export const PrivateCategoryPinModal: React.FC<PrivateCategoryPinModalProps> = (
             type="button"
             onClick={handleDelete}
             aria-label="Backspace"
-            className="h-14 sm:h-12 rounded-2xl sm:rounded-xl text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors flex items-center justify-center cursor-pointer"
+            className="h-13 sm:h-11 rounded-2xl sm:rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors flex items-center justify-center cursor-pointer"
           >
-            <Delete className="w-[18px] h-[18px] sm:w-[16px] sm:h-[16px]" />
+            <Delete className="w-[17px] h-[17px] sm:w-[15px] sm:h-[15px]" />
           </button>
         </div>
       </div>

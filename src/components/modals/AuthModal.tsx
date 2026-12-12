@@ -48,10 +48,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       size="sm"
-      className="bg-[#121212] border border-[#262626] rounded-2xl shadow-2xl overflow-hidden"
+      className="bg-[#121212] border border-[#262626] rounded-lg shadow-2xl overflow-hidden"
     >
       {/* Top Accent Bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#ff9000]/40 via-[#ff9000] to-[#ff9000]/40" />
+      <div className="h-1 w-full bg-[#ff9000]" />
 
       {/* Header with Close Button and Prominent LINKHUB Logo */}
       <div className="relative pt-6 pb-4 px-6 flex flex-col items-center text-center border-b border-[#1f1f1f] bg-[#141414]">

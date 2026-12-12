@@ -16,7 +16,7 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'solid',
   color = 'primary',
   size = 'md',
-  radius = 'xl',
+  radius = 'lg',
   isIconOnly = false,
   startContent,
   endContent,
@@ -35,7 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
   // Radius classes
   const radiusClasses = {
     full: 'rounded-full',
-    xl: 'rounded-xl',
+    xl: 'rounded-lg',
     lg: 'rounded-lg',
     md: 'rounded-md',
     none: 'rounded-none',

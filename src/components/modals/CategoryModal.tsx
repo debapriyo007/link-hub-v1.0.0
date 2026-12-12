@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Trash2, Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import {
+  PiTrashDuotone,
+  PiEyeDuotone,
+  PiEyeSlashDuotone,
+  PiShieldCheckDuotone,
+} from 'react-icons/pi';
 import { Category } from '../../types.ts';
 import { formatCategoryName, generateUniqueCategorySlug } from '../../utils/vaultLogic.ts';
 import { playRetroClick, playRetroBeep } from '../../utils/sound.ts';
@@ -257,16 +262,16 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                     aria-label={showPin ? 'Hide security code' : 'Show security code'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    {showPin ? <EyeOff size={14} /> : <Eye size={14} />}
+                    {showPin ? <PiEyeSlashDuotone size={15} /> : <PiEyeDuotone size={15} />}
                   </button>
                 </div>
                 {pinError ? (
                   <p className="text-[11px] text-red-400 font-medium">{pinError}</p>
                 ) : (
                   <p className="text-[10px] text-zinc-400 flex items-center gap-1">
-                    <ShieldCheck size={11} className="text-[#ff9000] shrink-0" />
+                    <PiShieldCheckDuotone size={12} className="text-[#ff9000] shrink-0" />
                     <span>
-                      Requires this code on a lock screen before viewing or opening its links.
+                      Displays the same normal icon, and requires this code whenever you enter it.
                     </span>
                   </p>
                 )}
@@ -295,7 +300,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                   }`}
                   aria-label={ic}
                 >
-                  <CategoryIcon name={ic} size={15} />
+                  <CategoryIcon name={ic} size={17} />
                 </button>
               ))}
             </div>
@@ -353,7 +358,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Trash2 size={13} />
+              <PiTrashDuotone size={14} />
               <span>Delete</span>
             </button>
           ) : (

@@ -162,6 +162,7 @@ export function mergeCategoriesWithPendingLocal(params: {
   uid: string;
   pendingIds?: Set<string>;
   deletedIds?: Set<string>;
+  allowSeedDefaults?: boolean;
   nowMs?: number;
 }): { mergedCategories: Category[]; missingDefaults: Category[] } {
   const {
@@ -171,6 +172,7 @@ export function mergeCategoriesWithPendingLocal(params: {
     uid,
     pendingIds,
     deletedIds,
+    allowSeedDefaults = false,
     nowMs = Date.now(),
   } = params;
 
@@ -192,11 +194,16 @@ export function mergeCategoriesWithPendingLocal(params: {
   );
   const existingById = new Set(combinedExisting.map((c) => c.id));
 
-  const missingDefaults = defaultCategories.filter((def) => {
-    if (deletedIds?.has(def.id)) return false;
-    const normSlug = (def.slug || '').toLowerCase().trim();
-    return !existingBySlug.has(normSlug) && !existingById.has(def.id);
-  });
+  // Only seed starter default categories for a genuinely new empty vault;
+  // never resurrect default categories the user intentionally deleted.
+  const shouldSeed = allowSeedDefaults && combinedExisting.length === 0;
+  const missingDefaults = shouldSeed
+    ? defaultCategories.filter((def) => {
+        if (deletedIds?.has(def.id)) return false;
+        const normSlug = (def.slug || '').toLowerCase().trim();
+        return !existingBySlug.has(normSlug) && !existingById.has(def.id);
+      })
+    : [];
 
   const mappedMissingDefaults: Category[] = missingDefaults.map((def, i) => ({
     ...def,

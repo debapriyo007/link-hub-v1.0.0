@@ -12,7 +12,7 @@ export const Card: React.FC<CardProps> = ({
   isPressable = false,
   isHoverable = true,
   shadow = 'sm',
-  radius = '2xl',
+  radius = 'lg',
   className = '',
   ...props
 }) => {
@@ -28,7 +28,7 @@ export const Card: React.FC<CardProps> = ({
     sm: 'rounded-sm',
     md: 'rounded-md',
     lg: 'rounded-lg',
-    '2xl': 'rounded-2xl',
+    '2xl': 'rounded-lg',
   }[radius];
 
   const hoverClasses = isHoverable

@@ -1,17 +1,21 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
-  Star,
-  SquarePen,
-  Trash2,
   FolderOpen,
   FolderPlus,
-  GripVertical,
-  QrCode,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   LayoutGrid,
+  GripVertical,
 } from 'lucide-react';
+import {
+  PiStarFill,
+  PiPencilSimpleDuotone,
+  PiTrashDuotone,
+  PiQrCodeDuotone,
+  PiCaretLeftBold,
+  PiCaretRightBold,
+} from 'react-icons/pi';
 import { Category } from '../types.ts';
 import { formatCategoryName } from '../utils/vaultLogic.ts';
 import { playRetroClick } from '../utils/sound.ts';
@@ -49,11 +53,62 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
   }) => {
     const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
     const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
-    const [isMobileExpanded, setIsMobileExpanded] = useState(false);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(false);
+    const [viewAllOpen, setViewAllOpen] = useState(false);
 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const viewAllRef = useRef<HTMLDivElement>(null);
     const pillRefs = useRef<Record<string, HTMLElement | null>>({});
     const prevCategoryCountRef = useRef<number>(categories.length);
+
+    useEffect(() => {
+      if (!viewAllOpen) return;
+      const handleClickOutside = (e: MouseEvent) => {
+        if (viewAllRef.current && !viewAllRef.current.contains(e.target as Node)) {
+          setViewAllOpen(false);
+        }
+      };
+      const handleEscape = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setViewAllOpen(false);
+      };
+      window.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('keydown', handleEscape);
+      return () => {
+        window.removeEventListener('mousedown', handleClickOutside);
+        window.removeEventListener('keydown', handleEscape);
+      };
+    }, [viewAllOpen]);
+
+    const updateScrollButtons = useCallback(() => {
+      const el = scrollContainerRef.current;
+      if (!el) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      setCanScrollLeft(el.scrollLeft > 2);
+      setCanScrollRight(maxScroll - el.scrollLeft > 2);
+    }, []);
+
+    useEffect(() => {
+      updateScrollButtons();
+      const el = scrollContainerRef.current;
+      if (!el) return;
+
+      const onScroll = () => updateScrollButtons();
+      el.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', updateScrollButtons);
+
+      let resizeObserver: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver(() => updateScrollButtons());
+        resizeObserver.observe(el);
+      }
+
+      return () => {
+        el.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', updateScrollButtons);
+        resizeObserver?.disconnect();
+      };
+    }, [categories.length, updateScrollButtons]);
 
     useEffect(() => {
       if (categories.length > prevCategoryCountRef.current && scrollContainerRef.current) {
@@ -65,34 +120,39 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
       prevCategoryCountRef.current = categories.length;
     }, [categories.length]);
 
-    // Smoothly center the active category pill in horizontal mode when selected
+    // Smoothly scroll active category pill into comfortable view
     useEffect(() => {
-      if (isMobileExpanded) return;
       const container = scrollContainerRef.current;
       const targetEl = pillRefs.current[activeCategory];
       if (!container || !targetEl) return;
 
       const containerRect = container.getBoundingClientRect();
       const targetRect = targetEl.getBoundingClientRect();
-      const currentScrollLeft = container.scrollLeft;
-      const targetCenterOffset =
-        targetRect.left -
-        containerRect.left +
-        currentScrollLeft -
-        containerRect.width / 2 +
-        targetRect.width / 2;
+      if (targetRect.left < containerRect.left + 12 || targetRect.right > containerRect.right - 12) {
+        const currentScrollLeft = container.scrollLeft;
+        const targetCenterOffset =
+          targetRect.left -
+          containerRect.left +
+          currentScrollLeft -
+          containerRect.width / 2 +
+          targetRect.width / 2;
 
-      container.scrollTo({
-        left: Math.max(0, targetCenterOffset),
+        container.scrollTo({
+          left: Math.max(0, targetCenterOffset),
+          behavior: 'smooth',
+        });
+      }
+    }, [activeCategory]);
+
+    const handleScrollStep = (direction: 'left' | 'right') => {
+      const el = scrollContainerRef.current;
+      if (!el) return;
+      playRetroClick();
+      const step = Math.max(220, Math.round(el.clientWidth * 0.6));
+      el.scrollBy({
+        left: direction === 'left' ? -step : step,
         behavior: 'smooth',
       });
-    }, [activeCategory, isMobileExpanded]);
-
-    const handleScroll = (direction: 'left' | 'right') => {
-      playRetroClick();
-      if (!scrollContainerRef.current) return;
-      const offset = direction === 'left' ? -240 : 240;
-      scrollContainerRef.current.scrollBy({ left: offset, behavior: 'smooth' });
     };
 
     const handleDragStart = (e: React.DragEvent<HTMLDivElement>, idx: number) => {
@@ -138,181 +198,283 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
         Boolean(unlockedPrivateSlugs?.has(activeCustomCategory.slug)));
 
     return (
-      <div className="w-full flex flex-col gap-2">
-        {/* Top Row Above Category Bar — Perfectly Aligned Header Controls */}
-        <div className="flex items-center justify-between gap-2 px-0.5 min-h-[28px]">
-          {/* Left Side: CATEGORIES (N) */}
-          <span className="inline-flex items-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-400 select-none truncate leading-none">
+      <section aria-label="Categories filter" className="w-full flex flex-col gap-2.5">
+        {/* Mobile Header Row (< md): Matches Reference Screenshot (CATEGORIES (N) + View All + NEW) */}
+        <div className="flex md:hidden items-center justify-between gap-2 w-full">
+          <h2 className="text-[12px] font-bold uppercase tracking-[0.09em] text-zinc-400 select-none">
             CATEGORIES ({categories.length})
-          </span>
+          </h2>
 
-          {/* Right Side: Mobile Expand Toggle / Desktop < > Scroll Buttons + NEW CATEGORY */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Mobile-Only: Clean Glass Pill Toggle to Expand / Collapse All Categories in a 2-Column Grid */}
+          <div className="relative flex items-center gap-2 shrink-0" ref={viewAllRef}>
             <button
               type="button"
               onClick={() => {
                 playRetroClick();
-                setIsMobileExpanded((prev) => !prev);
+                setViewAllOpen((prev) => !prev);
               }}
-              aria-expanded={isMobileExpanded}
-              aria-label={isMobileExpanded ? 'Collapse categories' : 'View all categories'}
-              className={`md:hidden inline-flex items-center justify-center gap-1.5 h-7 px-2.5 rounded-lg border text-[11px] font-semibold leading-none transition-all cursor-pointer shrink-0 ${
-                isMobileExpanded
-                  ? 'bg-[#ff9000]/15 border-[#ff9000]/45 text-[#ff9000]'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.09] text-zinc-300'
+              aria-haspopup="menu"
+              aria-expanded={viewAllOpen}
+              aria-label="View all categories"
+              className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                viewAllOpen
+                  ? 'bg-[#1c1c23] border-[#ff9000]/60 text-white'
+                  : 'bg-[#15151a] hover:bg-[#1c1c22] border-white/[0.12] text-zinc-100'
               }`}
             >
-              <LayoutGrid size={11} className="text-[#ff9000] shrink-0" />
-              <span>{isMobileExpanded ? 'Compact' : 'View All'}</span>
+              <LayoutGrid size={14} strokeWidth={2.1} className="text-[#ff9000] shrink-0" />
+              <span>View All</span>
               <ChevronDown
-                size={12}
-                className={`transition-transform duration-200 shrink-0 ${
-                  isMobileExpanded ? 'rotate-180 text-[#ff9000]' : 'text-zinc-400'
+                size={13}
+                className={`text-zinc-400 transition-transform duration-150 ${
+                  viewAllOpen ? 'rotate-180 text-[#ff9000]' : ''
                 }`}
               />
             </button>
 
-            {/* Desktop Scroll Left Button */}
             <button
               type="button"
-              onClick={() => handleScroll('left')}
-              aria-label="Scroll categories left"
+              onClick={() => {
+                playRetroClick();
+                setViewAllOpen(false);
+                onNewCategory();
+              }}
+              aria-label="New Category"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[12px] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <FolderPlus size={14.5} strokeWidth={2.2} className="shrink-0" />
+              <span>NEW</span>
+            </button>
+
+            {viewAllOpen && (
+              <div
+                role="menu"
+                aria-label="All categories"
+                className="absolute right-0 top-[calc(100%+6px)] w-56 max-w-[calc(100vw-1.75rem)] max-h-72 overflow-y-auto overscroll-contain bg-[#141418] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] rounded-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    playRetroClick();
+                    onSelectCategory('all');
+                    setViewAllOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeCategory === 'all'
+                      ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
+                      : 'text-zinc-200 hover:bg-white/[0.07]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <FolderOpen size={14} className="text-[#ff9000] shrink-0" />
+                    <span className="truncate">All Links</span>
+                  </span>
+                  <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                    {totalLinksCount}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    playRetroClick();
+                    onSelectCategory('starred');
+                    setViewAllOpen(false);
+                  }}
+                  className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    activeCategory === 'starred'
+                      ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
+                      : 'text-zinc-200 hover:bg-white/[0.07]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <PiStarFill size={14} className="text-[#ff9000] shrink-0" />
+                    <span className="truncate">Favorites</span>
+                  </span>
+                  <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                    {starredCount}
+                  </span>
+                </button>
+
+                {categories.length > 0 && <div className="my-1 border-t border-white/[0.08]" />}
+
+                {categories.map((cat) => {
+                  const isActive = activeCategory === cat.slug;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        playRetroClick();
+                        onSelectCategory(cat.slug);
+                        setViewAllOpen(false);
+                      }}
+                      className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
+                          : 'text-zinc-200 hover:bg-white/[0.07]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <CategoryIcon
+                          name={cat.icon || cat.slug}
+                          size={14}
+                          className="text-[#ff9000] shrink-0"
+                        />
+                        <span className="truncate">{formatCategoryName(cat.name)}</span>
+                      </span>
+                      <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                        {categoryCounts[cat.slug] || 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Header Row (md+): CATEGORIES (N) + Scroll Arrows + NEW CATEGORY */}
+        <div className="hidden md:flex items-center justify-between gap-2 w-full">
+          <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] text-zinc-400 select-none">
+            CATEGORIES ({categories.length})
+          </h2>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleScrollStep('left')}
+              disabled={!canScrollLeft}
               title="Scroll left"
-              className="hidden md:flex w-8 h-8 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-400 hover:text-white items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label="Scroll left"
+              className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
+                canScrollLeft
+                  ? 'bg-[#16161b] border-white/[0.14] text-zinc-100 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
+                  : 'bg-[#121216] border-white/[0.08] text-zinc-600 cursor-default'
+              }`}
             >
               <ChevronLeft size={15} strokeWidth={2.2} />
             </button>
 
-            {/* Desktop Scroll Right Button */}
             <button
               type="button"
-              onClick={() => handleScroll('right')}
-              aria-label="Scroll categories right"
+              onClick={() => handleScrollStep('right')}
+              disabled={!canScrollRight}
               title="Scroll right"
-              className="hidden md:flex w-8 h-8 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-400 hover:text-white items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label="Scroll right"
+              className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
+                canScrollRight
+                  ? 'bg-[#16161b] border-white/[0.14] text-zinc-100 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
+                  : 'bg-[#121216] border-white/[0.08] text-zinc-600 cursor-default'
+              }`}
             >
               <ChevronRight size={15} strokeWidth={2.2} />
             </button>
 
-            {/* New Category Button with FolderPlus Icon */}
             <button
               type="button"
-              onClick={onNewCategory}
-              className="inline-flex items-center justify-center gap-1.5 h-7 sm:h-8 px-2.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase tracking-wider leading-none text-[#ff9000] hover:text-[#ffa31a] bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/15 border border-[#ff9000]/25 transition-colors cursor-pointer shrink-0"
+              onClick={() => {
+                playRetroClick();
+                onNewCategory();
+              }}
+              aria-label="New Category"
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-8 sm:h-8.5 px-2.5 sm:px-3.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FolderPlus size={13} strokeWidth={2.2} className="sm:w-3.5 sm:h-3.5 shrink-0" />
-              <span className="hidden xs:inline sm:inline">NEW CATEGORY</span>
-              <span className="xs:hidden sm:hidden">NEW</span>
+              <FolderPlus size={14} strokeWidth={2.1} className="shrink-0" />
+              <span>NEW CATEGORY</span>
             </button>
           </div>
         </div>
 
-        {/* Category Pills Bar (Clean Glass Card — Expands into a uniform 2-column grid on mobile) */}
-        <div className="glass-card rounded-xl sm:rounded-2xl px-2.5 sm:px-3.5">
+        {/* Bordered Horizontal Scrollable Categories Tray */}
+        <div className="w-full rounded-2xl md:rounded-xl bg-[#111115]/72 backdrop-blur-md border border-white/[0.1] md:border-white/[0.09] p-2">
           <div
             ref={scrollContainerRef}
-            className={`w-full py-2.5 ${
-              isMobileExpanded
-                ? 'overflow-visible md:overflow-x-auto md:no-scrollbar md:touch-pan-x'
-                : 'overflow-x-auto no-scrollbar touch-pan-x'
-            }`}
+            className="w-full overflow-x-auto no-scrollbar touch-pan-x"
           >
-            <div
-              className={
-                isMobileExpanded
-                  ? 'grid grid-cols-2 gap-2 w-full md:flex md:flex-nowrap md:items-center md:gap-2 md:min-w-max'
-                  : 'flex items-center gap-1.5 sm:gap-2 min-w-max'
-              }
-            >
+            <div className="flex items-center gap-2 min-w-max">
               {/* All Links Tab */}
               <button
                 ref={(el) => {
                   pillRefs.current['all'] = el;
                 }}
                 type="button"
-                onClick={() => {
-                  onSelectCategory('all');
-                  if (isMobileExpanded) setIsMobileExpanded(false);
-                }}
-                className={`flex items-center justify-between gap-2 px-3 h-9 md:h-auto md:py-1.5 rounded-xl md:rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-150 cursor-pointer border ${
-                  isMobileExpanded ? 'w-full md:w-auto' : ''
-                } ${
+                onClick={() => onSelectCategory('all')}
+                className={`inline-flex items-center justify-between gap-2.5 h-10.5 md:h-10 px-3.5 rounded-xl md:rounded-lg text-[13px] transition-all duration-150 cursor-pointer border shrink-0 ${
                   activeCategory === 'all'
-                    ? 'bg-[#ff9000] text-black border-[#ff9000] font-bold shadow-sm shadow-[#ff9000]/25'
-                    : 'glass-input text-zinc-300 hover:bg-white/[0.08]'
+                    ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black border-[#ff9000] font-bold'
+                    : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <span className="w-4 h-4 flex items-center justify-center shrink-0">
-                    <FolderOpen
-                      size={13}
-                      className={activeCategory === 'all' ? 'text-black' : 'text-[#ff9000]'}
-                    />
-                  </span>
-                  <span className="truncate">All Links</span>
+                  <FolderOpen
+                    size={18}
+                    strokeWidth={2.1}
+                    className={
+                      activeCategory === 'all'
+                        ? 'text-black shrink-0'
+                        : 'text-[#ff9000] shrink-0'
+                    }
+                  />
+                  <span className="whitespace-nowrap">All Links</span>
                 </span>
                 <span
-                  className={`min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                  className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'all'
                       ? 'bg-black/20 text-black'
-                      : 'bg-black/40 text-zinc-400'
+                      : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
                   }`}
                 >
                   {totalLinksCount}
                 </span>
               </button>
 
-              {/* Starred / Favorites Tab */}
+              {/* Favorites Tab */}
               <button
                 ref={(el) => {
                   pillRefs.current['starred'] = el;
                 }}
                 type="button"
-                onClick={() => {
-                  onSelectCategory('starred');
-                  if (isMobileExpanded) setIsMobileExpanded(false);
-                }}
-                className={`flex items-center justify-between gap-2 px-3 h-9 md:h-auto md:py-1.5 rounded-xl md:rounded-lg text-[11px] sm:text-xs font-medium transition-all duration-150 cursor-pointer border ${
-                  isMobileExpanded ? 'w-full md:w-auto' : ''
-                } ${
+                onClick={() => onSelectCategory('starred')}
+                className={`inline-flex items-center justify-between gap-2.5 h-10.5 md:h-10 px-3.5 rounded-xl md:rounded-lg text-[13px] transition-all duration-150 cursor-pointer border shrink-0 ${
                   activeCategory === 'starred'
-                    ? 'bg-[#ff9000] text-black border-[#ff9000] font-bold shadow-sm shadow-[#ff9000]/25'
-                    : 'glass-input text-zinc-300 hover:bg-white/[0.08]'
+                    ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black border-[#ff9000] font-bold'
+                    : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <span className="w-4 h-4 flex items-center justify-center shrink-0">
-                    <Star
-                      size={13}
-                      className={
-                        activeCategory === 'starred'
-                          ? 'text-black fill-black'
-                          : 'text-[#ff9000] fill-[#ff9000]'
-                      }
-                    />
-                  </span>
-                  <span className="truncate">Favorites</span>
+                  <PiStarFill
+                    size={17}
+                    className={
+                      activeCategory === 'starred'
+                        ? 'text-black shrink-0'
+                        : 'text-[#ff9000] shrink-0'
+                    }
+                  />
+                  <span className="whitespace-nowrap">Favorites</span>
                 </span>
                 <span
-                  className={`min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                  className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'starred'
                       ? 'bg-black/20 text-black'
-                      : 'bg-black/40 text-zinc-400'
+                      : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
                   }`}
                 >
                   {starredCount}
                 </span>
               </button>
 
-              {/* Divider (Hidden in 2-column mobile grid so rows stay strictly aligned) */}
-              <div
-                className={`w-[1px] h-5 bg-white/[0.1] mx-0.5 sm:mx-1 ${
-                  isMobileExpanded ? 'hidden md:block' : ''
-                }`}
-              />
+              {/* Hairline Divider before Custom Categories */}
+              {categories.length > 0 && (
+                <div
+                  aria-hidden="true"
+                  className="w-px h-5 bg-white/[0.12] mx-1 shrink-0"
+                />
+              )}
 
-              {/* Category Pills */}
+              {/* Custom Category Pills */}
               {categories.map((cat, idx) => {
                 const isActive = activeCategory === cat.slug;
                 const count = categoryCounts[cat.slug] || 0;
@@ -333,63 +495,52 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                     onDragOver={(e) => handleDragOver(e, idx)}
                     onDrop={(e) => handleDrop(e, idx)}
                     onDragEnd={handleDragEnd}
-                    className={`group flex items-center rounded-xl md:rounded-lg transition-all duration-150 border select-none ${
-                      isMobileExpanded ? 'w-full md:w-auto h-9 md:h-auto' : 'h-9 md:h-auto'
-                    } ${isDragging ? 'opacity-45 scale-95 border-[#ff9000]' : ''} ${
+                    className={`group inline-flex items-center h-10.5 md:h-10 rounded-xl md:rounded-lg transition-all duration-150 border select-none shrink-0 ${
+                      isDragging ? 'opacity-45 scale-95 border-[#ff9000]' : ''
+                    } ${
                       isDragOver
                         ? 'ring-2 ring-[#ff9000] border-[#ff9000] scale-[1.03] bg-[#ff9000]/15'
                         : isActive
-                          ? 'bg-[#ff9000] text-black border-[#ff9000] font-bold shadow-sm shadow-[#ff9000]/20'
-                          : 'glass-input text-zinc-300 hover:bg-white/[0.08]'
+                          ? 'bg-[#ff9000] text-black border-[#ff9000] font-bold'
+                          : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
                     }`}
                   >
-                    {/* Desktop-Only Drag Grip Handle */}
-                    <span
-                      className={`hidden md:inline-flex pl-2 pr-0.5 cursor-grab active:cursor-grabbing transition-opacity ${
-                        isActive
-                          ? 'text-black/60 hover:text-black'
-                          : 'text-zinc-500 group-hover:text-zinc-300'
-                      }`}
-                      title="Drag to reorder"
-                    >
-                      <GripVertical size={12} />
-                    </span>
-
                     <button
                       type="button"
-                      onClick={() => {
-                        onSelectCategory(cat.slug);
-                        if (isMobileExpanded) setIsMobileExpanded(false);
-                      }}
-                      className={`flex items-center justify-between gap-2 px-3 md:pl-1 md:pr-2.5 md:group-hover:pr-1.5 h-full md:py-1.5 text-[11px] sm:text-xs font-medium cursor-pointer ${
-                        isMobileExpanded ? 'w-full md:w-auto' : ''
-                      }`}
+                      onClick={() => onSelectCategory(cat.slug)}
+                      className="flex items-center justify-between gap-2.5 pl-3 md:pl-2.5 pr-3 md:group-hover:pr-1.5 h-full text-[13px] cursor-pointer"
                     >
                       <span className="flex items-center gap-2 min-w-0">
-                        <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                        <GripVertical
+                          size={13}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                          className={`hidden md:inline-block shrink-0 cursor-grab active:cursor-grabbing ${
+                            isActive ? 'text-black/50' : 'text-zinc-600 group-hover:text-zinc-400'
+                          }`}
+                        />
+                        <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
                           <CategoryIcon
                             name={cat.icon || cat.slug}
-                            size={13}
+                            size={18}
                             className={isActive ? 'text-black' : 'text-[#ff9000]'}
                           />
                         </span>
-                        <span className="truncate max-w-[125px] sm:max-w-[140px] font-medium text-[11px] sm:text-xs">
-                          {displayCatName}
-                        </span>
+                        <span className="whitespace-nowrap">{displayCatName}</span>
                       </span>
                       <span
-                        className={`min-w-[22px] h-5 px-1.5 rounded-full text-[10px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                        className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
                           isActive
                             ? 'bg-black/20 text-black'
-                            : 'bg-black/40 text-zinc-400'
+                            : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
                         }`}
                       >
                         {count}
                       </span>
                     </button>
 
-                    {/* Desktop Hover-Only Category Actions: Barcode/QR, Edit (SquarePen), Delete */}
-                    <div className="hidden md:group-hover:flex items-center gap-0.5 pr-1.5 animate-in fade-in duration-100">
+                    {/* Desktop Hover Actions */}
+                    <div className="hidden md:group-hover:flex items-center gap-0.5 pr-2 animate-in fade-in duration-100">
                       {(!isPrivate || isPrivateUnlocked) && (
                         <button
                           type="button"
@@ -400,12 +551,12 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                           className={`p-1 rounded-md transition-colors cursor-pointer ${
                             isActive
                               ? 'text-black/80 hover:bg-black/15 hover:text-black'
-                              : 'text-zinc-400 hover:bg-white/[0.08] hover:text-[#ff9000]'
+                              : 'text-zinc-400 hover:bg-white/[0.1] hover:text-[#ff9000]'
                           }`}
                           title={`Share "${cat.name}" via QR or Code`}
                           aria-label={`Share ${cat.name} QR`}
                         >
-                          <QrCode size={12} />
+                          <PiQrCodeDuotone size={13} />
                         </button>
                       )}
                       <button
@@ -417,12 +568,12 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         className={`p-1 rounded-md transition-colors cursor-pointer ${
                           isActive
                             ? 'text-black/80 hover:bg-black/15 hover:text-black'
-                            : 'text-zinc-400 hover:bg-white/[0.08] hover:text-white'
+                            : 'text-zinc-400 hover:bg-white/[0.1] hover:text-white'
                         }`}
                         title={`Edit "${cat.name}"`}
                         aria-label={`Edit ${cat.name}`}
                       >
-                        <SquarePen size={12} strokeWidth={2.2} />
+                        <PiPencilSimpleDuotone size={13} />
                       </button>
                       <button
                         type="button"
@@ -438,114 +589,106 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         title={`Delete "${cat.name}"`}
                         aria-label={`Delete ${cat.name}`}
                       >
-                        <Trash2 size={12} />
+                        <PiTrashDuotone size={13} />
                       </button>
                     </div>
                   </div>
                 );
               })}
-
-              {/* Desktop Drag Hint */}
-              {categories.length > 1 && (
-                <span className="hidden lg:inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 ml-2 select-none">
-                  <GripVertical size={11} className="text-zinc-600" />
-                  Drag to reorder
-                </span>
-              )}
             </div>
           </div>
-
-          {/* Mobile-Only Sleek Integrated Active Category Controls Bar (< md) */}
-          {activeCustomCategory && (
-            <div className="md:hidden flex items-center justify-between gap-2 py-2 border-t border-white/[0.07]">
-              <div className="flex items-center gap-2 min-w-0 pl-0.5">
-                <span className="w-4 h-4 flex items-center justify-center shrink-0">
-                  <CategoryIcon
-                    name={activeCustomCategory.icon || activeCustomCategory.slug}
-                    size={13}
-                    className="text-[#ff9000]"
-                  />
-                </span>
-                <span className="text-[11px] font-semibold text-zinc-200 truncate">
-                  {formatCategoryName(activeCustomCategory.name)}
-                </span>
-                <span className="text-[10px] font-mono text-zinc-500 shrink-0">
-                  ({activeCustomIndex + 1}/{categories.length})
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={activeCustomIndex <= 0}
-                  onClick={() => {
-                    if (activeCustomIndex > 0) {
-                      playRetroClick();
-                      onReorderCategories(activeCustomIndex, activeCustomIndex - 1);
-                    }
-                  }}
-                  aria-label="Move category left"
-                  className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronLeft size={13} />
-                </button>
-                <button
-                  type="button"
-                  disabled={activeCustomIndex >= categories.length - 1}
-                  onClick={() => {
-                    if (activeCustomIndex < categories.length - 1) {
-                      playRetroClick();
-                      onReorderCategories(activeCustomIndex, activeCustomIndex + 1);
-                    }
-                  }}
-                  aria-label="Move category right"
-                  className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <ChevronRight size={13} />
-                </button>
-
-                {isActivePrivateUnlocked && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playRetroClick();
-                      onShareCategoryQr(activeCustomCategory);
-                    }}
-                    aria-label={`Share ${activeCustomCategory.name} QR`}
-                    className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
-                  >
-                    <QrCode size={12} />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onEditCategory(activeCustomCategory);
-                  }}
-                  aria-label={`Edit ${activeCustomCategory.name}`}
-                  className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <SquarePen size={12} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onDeleteCategory(activeCustomCategory);
-                  }}
-                  aria-label={`Delete ${activeCustomCategory.name}`}
-                  className="w-7 h-7 rounded-lg glass-input text-zinc-400 active:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
-            </div>
-          )}
         </div>
-      </div>
+
+        {/* Mobile-Only Active Category Controls Bar (< md) */}
+        {activeCustomCategory && (
+          <div className="md:hidden glass-card rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-4 h-4 flex items-center justify-center shrink-0">
+                <CategoryIcon
+                  name={activeCustomCategory.icon || activeCustomCategory.slug}
+                  size={13}
+                  className="text-[#ff9000]"
+                />
+              </span>
+              <span className="text-[11px] font-semibold text-zinc-200 truncate">
+                {formatCategoryName(activeCustomCategory.name)}
+              </span>
+              <span className="text-[10px] font-mono text-zinc-500 shrink-0">
+                ({activeCustomIndex + 1}/{categories.length})
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={activeCustomIndex <= 0}
+                onClick={() => {
+                  if (activeCustomIndex > 0) {
+                    playRetroClick();
+                    onReorderCategories(activeCustomIndex, activeCustomIndex - 1);
+                  }
+                }}
+                aria-label="Move category left"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PiCaretLeftBold size={13} />
+              </button>
+              <button
+                type="button"
+                disabled={activeCustomIndex >= categories.length - 1}
+                onClick={() => {
+                  if (activeCustomIndex < categories.length - 1) {
+                    playRetroClick();
+                    onReorderCategories(activeCustomIndex, activeCustomIndex + 1);
+                  }
+                }}
+                aria-label="Move category right"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PiCaretRightBold size={13} />
+              </button>
+
+              {isActivePrivateUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroClick();
+                    onShareCategoryQr(activeCustomCategory);
+                  }}
+                  aria-label={`Share ${activeCustomCategory.name} QR`}
+                  className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <PiQrCodeDuotone size={13} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onEditCategory(activeCustomCategory);
+                }}
+                aria-label={`Edit ${activeCustomCategory.name}`}
+                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PiPencilSimpleDuotone size={13} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onDeleteCategory(activeCustomCategory);
+                }}
+                aria-label={`Delete ${activeCustomCategory.name}`}
+                className="w-7 h-7 rounded-lg glass-input text-zinc-400 active:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <PiTrashDuotone size={13} />
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
     );
   }
 );

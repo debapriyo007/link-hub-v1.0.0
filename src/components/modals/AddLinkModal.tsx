@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { Loader2 } from 'lucide-react';
 import {
-  Link as LinkIcon,
-  Bookmark,
-  Star,
-  Image as ImageIcon,
-  Sparkles,
-  Loader2,
-} from 'lucide-react';
+  PiLinkSimpleDuotone,
+  PiBookmarkSimpleDuotone,
+  PiStarFill,
+  PiSparkleDuotone,
+} from 'react-icons/pi';
 import { LinkItem, Category } from '../../types.ts';
 import { getSecurityHeaders, sanitizeHttpUrl } from '../../firebase.ts';
 import {
@@ -46,8 +45,6 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   const [tags, setTags] = useState<string[]>([]);
   const [currentTag, setCurrentTag] = useState('');
   const [isFavorite, setIsFavorite] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
-  const [showImageInput, setShowImageInput] = useState(false);
   const [error, setError] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
 
@@ -59,8 +56,6 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       setDescription(initialLink.description || '');
       setTags(initialLink.tags || []);
       setIsFavorite(initialLink.isFavorite || false);
-      setImageUrl(initialLink.imageUrl || '');
-      setShowImageInput(Boolean(initialLink.imageUrl));
     } else {
       setUrl('');
       setTitle('');
@@ -72,8 +67,6 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       setDescription('');
       setTags([]);
       setIsFavorite(false);
-      setImageUrl('');
-      setShowImageInput(false);
     }
     setCurrentTag('');
     setError('');
@@ -83,8 +76,9 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   if (!isOpen) return null;
 
   const handleUrlBlur = () => {
-    if (url.trim() && !title.trim()) {
-      const normalized = normalizeUrl(url);
+    if (!url.trim()) return;
+    const normalized = normalizeUrl(url);
+    if (!title.trim()) {
       const domain = extractDomain(normalized);
       const parts = domain.split('.');
       const cleanName = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : domain;
@@ -188,10 +182,6 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       return;
     }
 
-    const rawImg = imageUrl.trim();
-    const safeImageUrl =
-      rawImg && /^https?:\/\//i.test(rawImg) ? sanitizeHttpUrl(rawImg, '', 2048) : '';
-
     const cleanTitle = title.trim() || extractDomain(cleanUrl) || cleanUrl;
     const pendingTag = currentTag.trim().toLowerCase().replace(/^#/, '');
     const finalTags =
@@ -214,7 +204,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       description: description.trim(),
       tags: finalTags,
       isFavorite,
-      imageUrl: safeImageUrl,
+      imageUrl: '',
       faviconUrl: resolvedFaviconUrl,
     });
     onClose();
@@ -245,7 +235,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
               required
               autoFocus
               errorMessage={error}
-              startContent={<LinkIcon size={14} className="text-[#ff9000]" />}
+              startContent={<PiLinkSimpleDuotone size={15} className="text-[#ff9000]" />}
               isClearable
               onClear={() => setUrl('')}
               endContent={
@@ -264,7 +254,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                   {isAiGenerating ? (
                     <Loader2 size={11} className="animate-spin" />
                   ) : (
-                    <Sparkles size={11} strokeWidth={2.4} />
+                    <PiSparkleDuotone size={12} />
                   )}
                   <span>{isAiGenerating ? 'AI...' : 'AI'}</span>
                 </button>
@@ -277,7 +267,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
               placeholder="Enter bookmark title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              startContent={<Bookmark size={14} className="text-zinc-400" />}
+              startContent={<PiBookmarkSimpleDuotone size={15} className="text-zinc-400" />}
             />
           </div>
 
@@ -372,8 +362,8 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
             </div>
           </div>
 
-          {/* Options: Favorite & Custom Preview Image */}
-          <div className="pt-2 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          {/* Options: Favorite */}
+          <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2.5">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -382,32 +372,10 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                 className="w-4 h-4 rounded text-[#ff9000] focus:ring-[#ff9000] accent-[#ff9000]"
               />
               <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Star size={13} className="text-[#ff9000] fill-[#ff9000]" />
+                <PiStarFill size={14} className="text-[#ff9000]" />
                 Mark as Favorite
               </span>
             </label>
-
-            {!showImageInput ? (
-              <button
-                type="button"
-                onClick={() => setShowImageInput(true)}
-                className="text-left sm:text-right text-xs text-[#ff9000] hover:underline font-medium cursor-pointer"
-              >
-                + Add custom preview image URL
-              </button>
-            ) : (
-              <div className="w-full sm:max-w-xs">
-                <Input
-                  size="sm"
-                  placeholder="https://images.unsplash.com/..."
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  startContent={<ImageIcon size={14} className="text-zinc-500" />}
-                  isClearable
-                  onClear={() => setImageUrl('')}
-                />
-              </div>
-            )}
           </div>
         </ModalBody>
 
@@ -423,3 +391,4 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
     </Modal>
   );
 };
+

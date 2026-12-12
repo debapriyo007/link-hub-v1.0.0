@@ -50,7 +50,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${sizeClasses} rounded-2xl bg-[#111216]/95 backdrop-blur-2xl border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.09)] overflow-hidden z-10 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90dvh] ${className}`}
+        className={`relative w-full ${sizeClasses} rounded-lg bg-[#121215] border border-white/[0.1] shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden z-10 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90dvh] ${className}`}
       >
         {children}
       </div>

@@ -230,38 +230,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#0b0b0e] text-white flex flex-col justify-center font-sans selection:bg-[#ff9000] selection:text-black relative overflow-x-hidden">
-      {/* Lightweight GPU-Composited Ambient Glow (Zero Blur Filter Lag) */}
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(620px circle at 25% 12%, rgba(255, 144, 0, 0.14), transparent 70%), radial-gradient(680px circle at 78% 88%, rgba(255, 144, 0, 0.1), transparent 70%)',
-        }}
-      />
-
-      {/* Main Centered Split Layout — No Outer Box or Border Around It */}
+    <div className="min-h-[100dvh] bg-[#09090b] text-white flex flex-col justify-center font-sans selection:bg-[#ff9000] selection:text-black relative overflow-x-hidden">
+      {/* Main Centered Split Layout */}
       <main className="flex-1 flex items-center justify-center px-4 sm:px-8 lg:px-12 py-6 sm:py-10 relative z-10">
         <div className="w-full max-w-[1060px] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative">
           {/* Left Panel: Hidden on Phone/Mobile Screens, Visible on Desktop (lg+) */}
-          <div className="hidden lg:flex lg:col-span-6 rounded-[32px] bg-gradient-to-b from-[#ff8800] via-[#ff9000] to-[#f59e0b] relative overflow-hidden flex-col justify-between pt-11 px-10 pb-0 min-h-[600px]">
-            {/* Subtle Speckled Texture Overlay */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-[0.12]"
-              style={{
-                backgroundImage:
-                  'radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), radial-gradient(rgba(0,0,0,0.25) 1px, transparent 1px)',
-                backgroundSize: '20px 20px',
-                backgroundPosition: '0 0, 10px 10px',
-              }}
-            />
-            {/* Soft Bottom Warm Highlight */}
-            <div
-              className="pointer-events-none absolute bottom-0 inset-x-0 h-56 opacity-50"
-              style={{
-                background: 'linear-gradient(to top, rgba(255,235,205,0.45), transparent)',
-              }}
-            />
+          <div className="hidden lg:flex lg:col-span-6 rounded-lg bg-[#ff9000] relative overflow-hidden flex-col justify-between pt-11 px-10 pb-0 min-h-[600px]">
 
             {/* Top Headline & Subtitle */}
             <div className="relative z-10 max-w-[390px]">

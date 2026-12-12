@@ -109,17 +109,9 @@ export const EmailVerificationScreen: React.FC<EmailVerificationScreenProps> = (
 
   return (
     <div className="min-h-[100dvh] bg-[#09090b] text-white flex items-center justify-center p-4 sm:p-6 relative overflow-hidden font-sans selection:bg-[#ff9000] selection:text-black">
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            'radial-gradient(640px circle at 50% 36%, rgba(255, 144, 0, 0.11), transparent 72%)',
-        }}
-      />
-
       <section
         aria-label="Email link verification"
-        className="w-full max-w-[420px] rounded-[28px] bg-[#121318]/92 border border-white/[0.08] shadow-[0_32px_90px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.06)] px-7 sm:px-9 py-9 relative z-10"
+        className="w-full max-w-[420px] rounded-lg bg-[#121215] border border-white/[0.08] shadow-[0_24px_64px_rgba(0,0,0,0.85)] px-7 sm:px-9 py-9 relative z-10"
       >
         <div className="flex justify-center mb-7">
           <LinkHubLogo size="md" />

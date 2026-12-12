@@ -30,11 +30,17 @@ import {
   type SharesRepository,
 } from './sharesStore.ts';
 
+import {
+  extractThumbnailFromHtml,
+  getDirectPlatformThumbnail,
+} from '../src/utils/thumbnailUtils.ts';
+
 interface SmartMetadataResult {
   title: string;
   description: string;
   tags: string[];
   suggestedCategorySlug?: string;
+  imageUrl?: string;
 }
 
 const KNOWN_DOMAINS: Record<
@@ -259,6 +265,11 @@ export function createApiApp(options: CreateApiAppOptions = {}) {
     maxRequests: 12,
     keyPrefix: 'auth-cleanup',
   });
+  const thumbnailLimiter = createSlidingWindowRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 45,
+    keyPrefix: 'link-thumb',
+  });
   const cleanupUnverifiedAuthUser =
     options.cleanupUnverifiedAuthUser || cleanupUnverifiedPasswordUserByEmail;
 
@@ -338,11 +349,12 @@ export function createApiApp(options: CreateApiAppOptions = {}) {
       const fallback = buildSmartFallbackMetadata(targetUrl, categorySlugs);
       let scrapedTitle = '';
       let scrapedDesc = '';
+      let scrapedImageUrl = getDirectPlatformThumbnail(targetUrl.toString());
 
       try {
         const fetched = await safeFetchExternalText(targetUrl.toString(), {
           timeoutMs: 2800,
-          maxBytes: 32_000,
+          maxBytes: 64_000,
           lookupFn: options.lookupFn,
           fetchImpl: options.fetchImpl,
         });
@@ -357,6 +369,16 @@ export function createApiApp(options: CreateApiAppOptions = {}) {
             );
           scrapedTitle = titleMatch?.[1] ? decodeEntities(titleMatch[1]).slice(0, 95) : '';
           scrapedDesc = descMatch?.[1] ? decodeEntities(descMatch[1]).slice(0, 220) : '';
+          if (!scrapedImageUrl) {
+            const rawThumb = extractThumbnailFromHtml(fetched.bodyText, fetched.finalUrl);
+            if (rawThumb) {
+              try {
+                scrapedImageUrl = validateExternalUrl(rawThumb).toString();
+              } catch {
+                scrapedImageUrl = '';
+              }
+            }
+          }
         }
       } catch (err) {
         if (err instanceof SsrfValidationError && err.statusCode === 403) {
@@ -368,6 +390,7 @@ export function createApiApp(options: CreateApiAppOptions = {}) {
 
       if (scrapedTitle.length > 2) fallback.title = scrapedTitle;
       if (scrapedDesc.length > 8) fallback.description = scrapedDesc;
+      if (scrapedImageUrl) fallback.imageUrl = scrapedImageUrl;
 
       const apiKey = process.env.GEMINI_API_KEY;
       const hasValidGeminiKey =
@@ -436,6 +459,7 @@ ${scrapedDesc ? `Detected Meta Description: ${scrapedDesc}` : ''}`;
                 parsed.suggestedCategorySlug && categorySlugs.includes(parsed.suggestedCategorySlug)
                   ? parsed.suggestedCategorySlug
                   : fallback.suggestedCategorySlug,
+              imageUrl: fallback.imageUrl || '',
               source: 'gemini',
             });
             return;
@@ -447,8 +471,75 @@ ${scrapedDesc ? `Detected Meta Description: ${scrapedDesc}` : ''}`;
 
       res.json({
         ...fallback,
+        imageUrl: fallback.imageUrl || '',
         source: 'smart-analyzer',
       });
+    }
+  );
+
+  // =========================================================================
+  // 1b. Authenticated, SSRF-Protected Automatic Thumbnail Resolver
+  // =========================================================================
+  app.post(
+    '/api/links/thumbnail',
+    requireAuth,
+    checkAppCheck,
+    thumbnailLimiter,
+    async (req: ApiRequest, res: Response) => {
+      const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+      if (!rawUrl) {
+        res.status(400).json({ error: 'A valid URL is required.' });
+        return;
+      }
+
+      const normalizedInput = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      let targetUrl: URL;
+      try {
+        targetUrl = validateExternalUrl(normalizedInput);
+      } catch (err) {
+        const ssrfErr = err instanceof SsrfValidationError ? err : null;
+        res.status(ssrfErr?.statusCode || 400).json({
+          error: ssrfErr?.message || 'Only public HTTP and HTTPS URLs are permitted.',
+        });
+        return;
+      }
+
+      // Fast path for deterministic platforms (YouTube videos, GitHub repos)
+      const directThumb = getDirectPlatformThumbnail(targetUrl.toString());
+      if (directThumb) {
+        res.json({ imageUrl: directThumb, source: 'platform' });
+        return;
+      }
+
+      try {
+        const fetched = await safeFetchExternalText(targetUrl.toString(), {
+          timeoutMs: 3200,
+          maxBytes: 80_000,
+          maxRedirects: 3,
+          lookupFn: options.lookupFn,
+          fetchImpl: options.fetchImpl,
+        });
+
+        if (fetched.ok) {
+          const extracted = extractThumbnailFromHtml(fetched.bodyText, fetched.finalUrl);
+          if (extracted) {
+            try {
+              const safeImageUrl = validateExternalUrl(extracted).toString();
+              res.json({ imageUrl: safeImageUrl, source: 'opengraph' });
+              return;
+            } catch {
+              // Blocked private/local og:image host — fall through cleanly
+            }
+          }
+        }
+      } catch (err) {
+        if (err instanceof SsrfValidationError && err.statusCode === 403) {
+          res.status(403).json({ error: err.message });
+          return;
+        }
+      }
+
+      res.json({ imageUrl: '', source: 'none' });
     }
   );
 

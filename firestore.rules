@@ -365,8 +365,7 @@ service cloud.firestore {
 
         allow delete: if isOwner(userId)
           && isValidId(userId)
-          && isValidId(categoryId)
-          && existing().isDefault == false;
+          && isValidId(categoryId);
       }
 
       // =======================================================================

@@ -17,6 +17,7 @@ interface GlassSelectProps {
   startIcon?: React.ReactNode;
   size?: 'sm' | 'md';
   className?: string;
+  buttonClassName?: string;
   align?: 'left' | 'right';
   direction?: 'down' | 'up';
 }
@@ -30,6 +31,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
   startIcon,
   size = 'md',
   className = '',
+  buttonClassName = '',
   align = 'left',
   direction = 'down',
 }) => {
@@ -69,13 +71,13 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
           playRetroClick();
           setOpen((prev) => !prev);
         }}
-        className={`w-full flex items-center justify-between gap-2 rounded-xl glass-input backdrop-blur-xl transition-all cursor-pointer text-left ${
-          size === 'sm' ? 'h-8 px-2.5 text-[11px]' : 'h-10 px-3.5 text-xs'
+        className={`w-full flex items-center justify-between gap-2 rounded-lg glass-input transition-all cursor-pointer text-left ${
+          size === 'sm' ? 'h-8 px-2.5 text-[11px]' : 'h-10 px-3 text-xs'
         } ${
           open
-            ? 'border-[#ff9000]/60 bg-white/[0.09] ring-2 ring-[#ff9000]/20 text-white'
-            : 'hover:bg-white/[0.08] text-zinc-100'
-        }`}
+            ? 'border-[#ff9000]/70 bg-[#18181d] ring-1 ring-[#ff9000]/30 text-white'
+            : 'hover:bg-[#1a1a20] text-zinc-100'
+        } ${buttonClassName}`}
       >
         <div className="flex items-center gap-1.5 min-w-0 truncate">
           {(selectedOption?.icon || startIcon) && (
@@ -112,7 +114,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             size === 'sm'
               ? 'min-w-[165px] w-max max-w-[calc(100vw-1.5rem)] sm:max-w-xs'
               : 'w-full min-w-[200px] max-w-full'
-          } bg-[#15151c]/95 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.88)] rounded-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-60 overflow-y-auto overscroll-contain`}
+          } bg-[#141418] border border-white/12 shadow-[0_18px_48px_rgba(0,0,0,0.88)] rounded-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-60 overflow-y-auto overscroll-contain`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
