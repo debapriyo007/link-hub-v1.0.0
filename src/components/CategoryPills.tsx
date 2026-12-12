@@ -12,10 +12,11 @@ import {
   PiStarFill,
   PiPencilSimpleDuotone,
   PiTrashDuotone,
-  PiQrCodeDuotone,
   PiCaretLeftBold,
   PiCaretRightBold,
 } from 'react-icons/pi';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { FileAddIcon, QrCodeIcon } from '@hugeicons/core-free-icons';
 import { Category } from '../types.ts';
 import { formatCategoryName } from '../utils/vaultLogic.ts';
 import { playRetroClick } from '../utils/sound.ts';
@@ -201,7 +202,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
       <section aria-label="Categories filter" className="w-full flex flex-col gap-2.5">
         {/* Mobile Header Row (< md): Matches Reference Screenshot (CATEGORIES (N) + View All + NEW) */}
         <div className="flex md:hidden items-center justify-between gap-2 w-full">
-          <h2 className="text-[12px] font-bold uppercase tracking-[0.09em] text-zinc-400 select-none">
+          <h2 className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400 select-none">
             CATEGORIES ({categories.length})
           </h2>
 
@@ -338,7 +339,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
 
         {/* Desktop Header Row (md+): CATEGORIES (N) + Scroll Arrows + NEW CATEGORY */}
         <div className="hidden md:flex items-center justify-between gap-2 w-full">
-          <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] text-zinc-400 select-none">
+          <h2 className="font-mono text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.13em] text-zinc-400 select-none">
             CATEGORIES ({categories.length})
           </h2>
 
@@ -380,9 +381,10 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                 onNewCategory();
               }}
               aria-label="New Category"
-              className="inline-flex items-center gap-1.5 sm:gap-2 h-8 sm:h-8.5 px-2.5 sm:px-3.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              title="New Category"
+              className="font-title inline-flex items-center gap-1.5 h-8 sm:h-8.5 px-3 sm:px-3.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.07em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <FolderPlus size={14} strokeWidth={2.1} className="shrink-0" />
+              <HugeiconsIcon icon={FileAddIcon} size={15} strokeWidth={2} className="shrink-0" />
               <span>NEW CATEGORY</span>
             </button>
           </div>
@@ -421,7 +423,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   <span className="whitespace-nowrap">All Links</span>
                 </span>
                 <span
-                  className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                  className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'all'
                       ? 'bg-black/20 text-black'
                       : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
@@ -456,7 +458,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   <span className="whitespace-nowrap">Favorites</span>
                 </span>
                 <span
-                  className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                  className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'starred'
                       ? 'bg-black/20 text-black'
                       : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
@@ -529,7 +531,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         <span className="whitespace-nowrap">{displayCatName}</span>
                       </span>
                       <span
-                        className={`font-title min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-bold leading-none inline-flex items-center justify-center shrink-0 ${
+                        className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                           isActive
                             ? 'bg-black/20 text-black'
                             : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
@@ -556,7 +558,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                           title={`Share "${cat.name}" via QR or Code`}
                           aria-label={`Share ${cat.name} QR`}
                         >
-                          <PiQrCodeDuotone size={13} />
+                          <HugeiconsIcon icon={QrCodeIcon} size={13.5} strokeWidth={1.85} />
                         </button>
                       )}
                       <button
@@ -658,7 +660,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   aria-label={`Share ${activeCustomCategory.name} QR`}
                   className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
                 >
-                  <PiQrCodeDuotone size={13} />
+                  <HugeiconsIcon icon={QrCodeIcon} size={13.5} strokeWidth={1.85} />
                 </button>
               )}
 

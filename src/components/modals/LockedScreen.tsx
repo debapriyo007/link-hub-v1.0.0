@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Eye, EyeOff, Delete, ArrowLeft } from 'lucide-react';
-import { BsPersonLock } from 'react-icons/bs';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { LockSync01Icon } from '@hugeicons/core-free-icons';
 import { playRetroClick, playRetroBeep, playRetroUnlockChime } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
 import { GlassSelect } from '../ui/GlassSelect.tsx';
@@ -602,9 +603,8 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                   setPin('');
                   setMode('unlock');
                 }}
-                className="mt-4 text-[11px] text-zinc-300 hover:text-white flex items-center gap-1 transition-colors cursor-pointer mx-auto"
+                className="mt-4 text-[11px] text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer mx-auto"
               >
-                <ArrowLeft size={12} />
                 <span>Cancel</span>
               </button>
             ) : (
@@ -625,12 +625,13 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
         ) : (
           /* Mode 3: Session Locked without a PIN set */
           <div className="w-full flex flex-col items-center">
-            {/* Clean Minimalist Person Lock Icon */}
+            {/* Clean Phosphor Duotone Vault Lock Icon */}
             <div className="my-3 flex items-center justify-center">
-              <BsPersonLock
-                size={42}
-                aria-hidden="true"
-                className="text-[#ff9000] drop-shadow-[0_0_18px_rgba(255,144,0,0.35)]"
+              <HugeiconsIcon
+                icon={LockSync01Icon}
+                size={46}
+                strokeWidth={1.85}
+                className="text-[#ff9000] drop-shadow-[0_0_18px_rgba(255,144,0,0.32)]"
               />
             </div>
 
@@ -662,7 +663,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
                 }}
                 className="w-full h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium flex items-center justify-center transition-colors cursor-pointer"
               >
-                <span>Set 6-Digit Security PIN</span>
+                <span>Set PIN</span>
               </button>
             </div>
           </div>

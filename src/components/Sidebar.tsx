@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { FolderOpen } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AddCircleIcon, QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
   PiHouseDuotone,
   PiStarFill,
@@ -9,7 +11,6 @@ import {
   PiArrowUpRightBold,
   PiGlobeHemisphereWestDuotone,
   PiGearSixDuotone,
-  PiQrCodeDuotone,
   PiPencilSimpleDuotone,
   PiTrashDuotone,
   PiXBold,
@@ -469,7 +470,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
 
                 {!compact && item.count !== undefined && (
                   <span
-                    className={`font-title min-w-[22px] h-5 px-1.5 rounded-md text-[11.5px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
+                    className={`font-mono min-w-[22px] h-5 px-1.5 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center shrink-0 ${
                       isActive
                         ? 'bg-[#ff9000]/20 text-[#ff9000]'
                         : 'text-zinc-400'
@@ -494,7 +495,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
         >
           {!compact ? (
             <div className="flex items-center justify-between px-2 mb-2 shrink-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-zinc-500">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
                 Categories
               </span>
               <button
@@ -632,7 +633,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                             title="Share via QR"
                             className="w-5 h-5 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
                           >
-                            <PiQrCodeDuotone size={12} />
+                            <HugeiconsIcon icon={QrCodeIcon} size={12.5} strokeWidth={1.85} />
                           </button>
                         )}
                         <button
@@ -665,7 +666,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                         </button>
                       </div>
 
-                      <span className="group-hover:hidden font-title min-w-[22px] h-5 px-1.5 mr-1 rounded-md text-[11.5px] font-semibold leading-none inline-flex items-center justify-center text-zinc-400">
+                      <span className="group-hover:hidden font-mono min-w-[22px] h-5 px-1.5 mr-1 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center text-zinc-400">
                         {count}
                       </span>
                     </div>
@@ -717,10 +718,15 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                               onAddLinkInCategory(cat.slug);
                               if (isDrawer) onCloseMobile();
                             }}
-                            className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[11.5px] text-zinc-500 hover:text-[#ff9000] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                            className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[10.5px] text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
                           >
-                            <PiPlusBold size={10.5} className="text-[#ff9000] shrink-0" />
-                            <span className="truncate">Add link</span>
+                            <HugeiconsIcon
+                              icon={AddCircleIcon}
+                              size={14}
+                              strokeWidth={1.9}
+                              className="text-[#ff9000] shrink-0"
+                            />
+                            <span className="truncate leading-none">New Link</span>
                           </button>
                         )}
                       </div>

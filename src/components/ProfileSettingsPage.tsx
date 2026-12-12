@@ -1,22 +1,26 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
-  BellRing,
-  ShieldCheck,
-  CircleUserRound,
-  SlidersHorizontal,
-  X,
-  FileUp,
-  HardDriveDownload,
-  LogOut,
-  ImagePlus,
-  QrCode,
-  LockKeyhole,
-  Volume2,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
-  SquarePen,
-} from 'lucide-react';
+  Settings02Icon,
+  UserCircleIcon,
+  ShieldKeyIcon,
+  SecurityCheckIcon,
+  PreferenceHorizontalIcon,
+  Notification03Icon,
+  Cancel01Icon,
+  CloudUploadIcon,
+  CloudDownloadIcon,
+  Logout01Icon,
+  Camera01Icon,
+  QrCodeIcon,
+  LockSync01Icon,
+  VolumeHighIcon,
+  SparklesIcon,
+  ArrowRight01Icon,
+  EyeIcon,
+  ViewOffSlashIcon,
+  Key01Icon,
+} from '@hugeicons/core-free-icons';
 import { UserProfile } from '../types.ts';
 import { playRetroClick, playRetroBeep } from '../utils/sound.ts';
 import { compressAvatarFile } from '../utils/avatarUtils.ts';
@@ -43,7 +47,6 @@ interface ProfileSettingsPageProps {
 }
 
 type SettingsSection = 'account' | 'security' | 'tools' | 'notifications';
-type MobileSubView = null | 'account' | 'security';
 
 const TIMEZONES = [
   { value: 'IST (GMT+05:30)', label: 'India Standard Time — Kolkata (GMT+05:30)' },
@@ -69,6 +72,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
   ({
     user,
     linksCount,
+    favoritesCount,
     categoriesCount,
     onSaveProfile,
     onSavePin,
@@ -81,7 +85,6 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     onClose,
   }) => {
     const [activeSection, setActiveSection] = useState<SettingsSection>('account');
-    const [mobileSubView, setMobileSubView] = useState<MobileSubView>(null);
 
     // Parse default first & last name from displayName
     const nameParts = (user.displayName || 'LINKHUB User').trim().split(/\s+/);
@@ -98,6 +101,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     const hasConfiguredPin = Boolean(user.pinVerifier || user.pin);
     const hasConfiguredRecoveryAnswer = Boolean(user.securityAnswerHash);
     const [pinInput, setPinInput] = useState('');
+    const [showPinInput, setShowPinInput] = useState(false);
+    const [showRecoveryAnswer, setShowRecoveryAnswer] = useState(false);
     const initialQuestion =
       user.securityQuestion && SECURITY_QUESTIONS.includes(user.securityQuestion)
         ? user.securityQuestion
@@ -105,7 +110,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     const [securityQuestion, setSecurityQuestion] = useState(initialQuestion);
     const [securityAnswer, setSecurityAnswer] = useState('');
 
-    // Notification / Preference toggles
+    // Preference toggles
     const [soundEffects, setSoundEffects] = useState(user.soundEnabled !== false);
     const [autoLockOnTabSwitch, setAutoLockOnTabSwitch] = useState(
       (user.autoLockMinutes ?? 1) > 0
@@ -255,16 +260,594 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     };
 
     const fullName = `${firstName} ${lastName}`.trim() || user.displayName || 'LINKHUB User';
+    const initials =
+      fullName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p.charAt(0).toUpperCase())
+        .join('') || 'LH';
 
-    const navItems: { id: SettingsSection; label: string; icon: React.ElementType }[] = [
-      { id: 'account', label: 'Account', icon: CircleUserRound },
-      { id: 'security', label: 'Security & PIN', icon: ShieldCheck },
-      { id: 'tools', label: 'Vault Tools', icon: SlidersHorizontal },
-      { id: 'notifications', label: 'Notifications', icon: BellRing },
+    const navItems: {
+      id: SettingsSection;
+      label: string;
+      subtitle: string;
+      icon: IconSvgElement;
+    }[] = [
+      {
+        id: 'account',
+        label: 'Account',
+        subtitle: 'Manage your profile identity, photo, and regional timezone.',
+        icon: UserCircleIcon,
+      },
+      {
+        id: 'security',
+        label: 'Security',
+        subtitle: 'Configure your 6-digit vault passcode and recovery question.',
+        icon: ShieldKeyIcon,
+      },
+      {
+        id: 'tools',
+        label: 'Vault Tools',
+        subtitle: 'Import bookmarks, export backups, scan share codes, or lock your session.',
+        icon: PreferenceHorizontalIcon,
+      },
+      {
+        id: 'notifications',
+        label: 'Preferences',
+        subtitle: 'Customize auto-lock protection, sound feedback, and save animations.',
+        icon: Notification03Icon,
+      },
     ];
 
+    const activeMeta = navItems.find((item) => item.id === activeSection) || navItems[0];
+
+    const renderToggleSwitch = (checked: boolean, onToggle: () => void, label: string) => (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => {
+          playRetroClick();
+          onToggle();
+        }}
+        className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 cursor-pointer shrink-0 ${
+          checked
+            ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
+            : 'bg-zinc-800 border border-white/[0.1]'
+        }`}
+      >
+        <div
+          className={`w-5 h-5 rounded-full transition-transform duration-200 ${
+            checked ? 'translate-x-5 bg-black' : 'translate-x-0 bg-zinc-400'
+          }`}
+        />
+      </button>
+    );
+
+    const renderContentBody = () => {
+      if (activeSection === 'account') {
+        return (
+          <form
+            onSubmit={handleSaveAccount}
+            className="flex-1 flex flex-col min-h-0 overflow-hidden"
+            noValidate
+          >
+            <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4">
+              {/* Card 1: Profile Photo */}
+              <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Update profile photo"
+                    aria-label="Update profile photo"
+                    className="relative group rounded-xl shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
+                  >
+                    {photoURL ? (
+                      <img
+                        src={photoURL}
+                        alt={fullName}
+                        className="w-14 h-14 rounded-xl object-cover border border-white/[0.14]"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-14 h-14 rounded-xl bg-[#ff9000] text-black flex items-center justify-center font-title font-bold text-lg">
+                        {initials}
+                      </div>
+                    )}
+                    <span className="absolute inset-0 rounded-xl bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                      <HugeiconsIcon icon={Camera01Icon} size={18} strokeWidth={1.9} />
+                    </span>
+                  </button>
+
+                  <div className="min-w-0">
+                    <h3 className="font-title text-[14px] font-bold text-white leading-snug">
+                      Profile Photo
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                      Shown across your workspace sidebar and synced devices.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 h-9 px-3.5 rounded-lg bg-[#1c1c23] hover:bg-[#24242d] border border-white/[0.1] hover:border-[#ff9000]/45 text-xs font-semibold text-white transition-colors cursor-pointer"
+                  >
+                    <HugeiconsIcon
+                      icon={Camera01Icon}
+                      size={15}
+                      strokeWidth={1.9}
+                      className="text-[#ff9000]"
+                    />
+                    <span>Change Photo</span>
+                  </button>
+                  {photoURL && (
+                    <button
+                      type="button"
+                      onClick={handleRemovePhoto}
+                      className="h-9 px-3 rounded-lg bg-white/[0.03] hover:bg-red-500/12 border border-white/[0.08] hover:border-red-500/25 text-xs font-medium text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Card 2: Personal Information & Timezone */}
+              <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4.5 sm:p-5 space-y-4">
+                <div>
+                  <h3 className="font-title text-[14px] font-bold text-white leading-snug">
+                    Personal Details
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Update your display name, primary email, and local timezone.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="settings-first-name"
+                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                    >
+                      First Name
+                    </label>
+                    <input
+                      id="settings-first-name"
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="w-full h-10 px-3.5 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[13px] text-white placeholder:text-zinc-500 outline-none transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="settings-last-name"
+                      className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                    >
+                      Last Name
+                    </label>
+                    <input
+                      id="settings-last-name"
+                      type="text"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="w-full h-10 px-3.5 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[13px] text-white placeholder:text-zinc-500 outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="settings-email"
+                    className="block text-xs font-semibold text-zinc-300 mb-1.5"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="settings-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full h-10 px-3.5 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[13px] text-white placeholder:text-zinc-500 outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                    Regional Timezone
+                  </label>
+                  <GlassSelect
+                    value={timezone}
+                    onChange={(val) => setTimezone(val)}
+                    options={TIMEZONES}
+                    ariaLabel="Timezone"
+                    direction="up"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                onClick={handleSaveAccount}
+                disabled={saving}
+                className="font-title h-9 px-5 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black font-bold text-xs transition-all cursor-pointer"
+              >
+                {saving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </form>
+        );
+      }
+
+      if (activeSection === 'security') {
+        return (
+          <form
+            onSubmit={handleSaveSecurity}
+            className="flex-1 flex flex-col min-h-0 overflow-hidden"
+            noValidate
+          >
+            <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-4">
+              {/* Card 1: 6-Digit Vault Passcode */}
+              <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4.5 sm:p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 text-[#ff9000] inline-flex items-center justify-center shrink-0">
+                    <HugeiconsIcon icon={Key01Icon} size={20} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-title text-[14px] font-bold text-white leading-snug">
+                      6-Digit Vault Passcode
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                      {hasConfiguredPin
+                        ? 'Your passcode is active. Enter a new 6-digit code below to update it.'
+                        : 'Set a 6-digit numeric passcode to lock your bookmark vault.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                  <div className="relative flex-1 min-w-0">
+                    <input
+                      type={showPinInput ? 'text' : 'password'}
+                      inputMode="numeric"
+                      maxLength={6}
+                      value={pinInput}
+                      onChange={(e) =>
+                        setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder={
+                        hasConfiguredPin
+                          ? 'Enter new 6-digit PIN to replace'
+                          : 'Enter 6-digit numeric PIN'
+                      }
+                      className="w-full h-10 pl-3.5 pr-10 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[13px] text-white font-mono tracking-[0.22em] placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 outline-none transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPinInput((v) => !v)}
+                      aria-label={showPinInput ? 'Hide PIN' : 'Show PIN'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      <HugeiconsIcon
+                        icon={showPinInput ? ViewOffSlashIcon : EyeIcon}
+                        size={16}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {hasConfiguredPin && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          playRetroClick();
+                          setPinInput('');
+                          await onSavePin(null);
+                        }}
+                        className="h-10 px-3.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold transition-colors cursor-pointer"
+                      >
+                        Remove PIN
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        onLockVault();
+                      }}
+                      className="inline-flex items-center gap-2 h-10 px-3.5 rounded-lg bg-[#1c1c23] hover:bg-[#24242d] border border-white/[0.1] hover:border-[#ff9000]/45 text-xs font-semibold text-zinc-200 hover:text-[#ff9000] transition-colors cursor-pointer"
+                    >
+                      <HugeiconsIcon icon={LockSync01Icon} size={15} strokeWidth={1.9} />
+                      <span>Lock Vault</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: PIN Recovery Challenge */}
+              <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4.5 sm:p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 text-[#ff9000] inline-flex items-center justify-center shrink-0">
+                    <HugeiconsIcon icon={SecurityCheckIcon} size={20} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-title text-[14px] font-bold text-white leading-snug">
+                      Recovery Security Question
+                    </h3>
+                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                      {hasConfiguredRecoveryAnswer
+                        ? 'Your recovery challenge is saved. Choose a new question or answer anytime.'
+                        : 'Used to verify your identity if you ever forget your vault passcode.'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      Security Question <span className="text-[#ff9000]">*</span>
+                    </label>
+                    <GlassSelect
+                      value={securityQuestion}
+                      onChange={(val) => setSecurityQuestion(val)}
+                      options={SECURITY_QUESTIONS.map((q) => ({ value: q, label: q }))}
+                      ariaLabel="Recovery security question"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                      Recovery Answer <span className="text-[#ff9000]">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showRecoveryAnswer ? 'text' : 'password'}
+                        value={securityAnswer}
+                        onChange={(e) => setSecurityAnswer(e.target.value)}
+                        placeholder={
+                          hasConfiguredRecoveryAnswer
+                            ? 'Enter a new answer to replace your saved one'
+                            : 'Enter your secret recovery answer'
+                        }
+                        className="w-full h-10 pl-3.5 pr-10 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[13px] text-white placeholder:text-zinc-500 outline-none transition-colors"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRecoveryAnswer((v) => !v)}
+                        aria-label={showRecoveryAnswer ? 'Hide answer' : 'Show answer'}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        <HugeiconsIcon
+                          icon={showRecoveryAnswer ? ViewOffSlashIcon : EyeIcon}
+                          size={16}
+                        />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                onClick={handleSaveSecurity}
+                disabled={saving}
+                className="font-title h-9 px-5 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black font-bold text-xs transition-all cursor-pointer"
+              >
+                {saving ? 'Saving...' : 'Save Security'}
+              </button>
+            </div>
+          </form>
+        );
+      }
+
+      if (activeSection === 'tools') {
+        const tools = [
+          {
+            title: 'Import Bookmarks',
+            desc: 'Bring in HTML or JSON bookmark files from Chrome, Safari, Brave, Arc, or Edge.',
+            icon: CloudUploadIcon,
+            actionLabel: 'Import Bookmarks',
+            onClick: () => {
+              playRetroClick();
+              onImportClick();
+            },
+          },
+          {
+            title: 'Export Vault Backup',
+            desc: `Download all ${linksCount} links and ${categoriesCount} categories as a portable backup file.`,
+            icon: CloudDownloadIcon,
+            actionLabel: 'Export Backup',
+            onClick: () => {
+              playRetroClick();
+              onExportClick();
+            },
+          },
+          ...(onScanQrClick
+            ? [
+                {
+                  title: 'Scan or Enter Share Code',
+                  desc: 'Import a shared bookmark collection using a QR image or transfer code.',
+                  icon: QrCodeIcon,
+                  actionLabel: 'Open Scanner',
+                  onClick: () => {
+                    playRetroClick();
+                    onScanQrClick();
+                  },
+                },
+              ]
+            : []),
+          {
+            title: 'Lock Vault Session',
+            desc: 'Immediately engage the vault lock screen on this browser window.',
+            icon: LockSync01Icon,
+            actionLabel: 'Lock Vault Now',
+            onClick: () => {
+              playRetroClick();
+              onLockVault();
+            },
+          },
+        ];
+
+        return (
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {tools.map((tool) => (
+                  <button
+                    key={tool.title}
+                    type="button"
+                    onClick={tool.onClick}
+                    className="group text-left rounded-xl bg-[#15151a]/80 hover:bg-[#191920] border border-white/[0.09] hover:border-[#ff9000]/45 p-4.5 sm:p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer"
+                  >
+                    <div className="space-y-2.5">
+                      <span className="text-[#ff9000] inline-flex items-center justify-center">
+                        <HugeiconsIcon icon={tool.icon} size={22} strokeWidth={1.85} />
+                      </span>
+                      <div>
+                        <div className="font-title text-[14px] font-bold text-white group-hover:text-[#ff9000] transition-colors leading-snug">
+                          {tool.title}
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                          {tool.desc}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold text-zinc-200 group-hover:text-[#ff9000] transition-colors">
+                      <span>{tool.actionLabel}</span>
+                      <HugeiconsIcon
+                        icon={ArrowRight01Icon}
+                        size={15}
+                        strokeWidth={2}
+                        className="transition-transform group-hover:translate-x-0.5"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center justify-end shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-3">
+            {[
+              {
+                title: 'Auto-Lock When Switching Tabs',
+                desc: 'Automatically lock your vault session whenever you leave or switch to another browser tab.',
+                icon: SecurityCheckIcon,
+                checked: autoLockOnTabSwitch,
+                onChange: () => {
+                  const next = !autoLockOnTabSwitch;
+                  setAutoLockOnTabSwitch(next);
+                  void onSaveProfile({ autoLockMinutes: next ? 1 : 0 });
+                },
+              },
+              {
+                title: 'Tactile Sound Effects',
+                desc: 'Play crisp subtle click feedback when unlocking the vault or interacting with controls.',
+                icon: VolumeHighIcon,
+                checked: soundEffects,
+                onChange: () => {
+                  const next = !soundEffects;
+                  setSoundEffects(next);
+                  void onSaveProfile({ soundEnabled: next });
+                },
+              },
+              {
+                title: 'Celebration Confetti',
+                desc: 'Show a subtle amber confetti burst when saving new bookmarks or importing collections.',
+                icon: SparklesIcon,
+                checked: confettiOnSave,
+                onChange: () => {
+                  const next = !confettiOnSave;
+                  setConfettiOnSave(next);
+                  void onSaveProfile({ confettiEnabled: next });
+                },
+              },
+            ].map((item) => (
+              <div
+                key={item.title}
+                className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4.5 flex items-center justify-between gap-5"
+              >
+                <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                  <span
+                    className={`mt-0.5 inline-flex items-center justify-center shrink-0 transition-colors ${
+                      item.checked ? 'text-[#ff9000]' : 'text-zinc-500'
+                    }`}
+                  >
+                    <HugeiconsIcon icon={item.icon} size={20} strokeWidth={1.85} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-title text-[14px] font-bold text-white leading-snug">
+                      {item.title}
+                    </div>
+                    <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+
+                {renderToggleSwitch(item.checked, item.onChange, item.title)}
+              </div>
+            ))}
+          </div>
+
+          <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center justify-end shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      );
+    };
+
     return (
-      <div className="w-full max-w-5xl mx-auto font-sans">
+      <div className="w-full max-w-[940px] mx-auto font-sans">
         {/* Hidden shared file input for profile photo */}
         <input
           ref={fileInputRef}
@@ -274,1223 +857,250 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
           className="hidden"
         />
 
-        {/* =====================================================================
-            MOBILE VIEW ONLY (< md): ANDROID-STYLE NATIVE SETTINGS MODAL
-           ===================================================================== */}
-        <div className="md:hidden w-full max-w-md mx-auto max-h-[88dvh] overflow-y-auto rounded-xl bg-[#0e0e12] border border-white/[0.12] shadow-[0_24px_70px_rgba(0,0,0,0.92)] px-5 py-5 text-white">
-          {/* Top Bar: Back Chevron + Centered Title */}
-          <div className="relative flex items-center justify-center h-10 mb-4">
-            <button
-              type="button"
-              onClick={() => {
-                playRetroClick();
-                if (mobileSubView !== null) {
-                  setMobileSubView(null);
-                } else {
-                  onClose();
-                }
-              }}
-              aria-label={mobileSubView ? 'Back to settings' : 'Close settings'}
-              className="absolute left-0 w-9 h-9 rounded-full flex items-center justify-center text-zinc-200 hover:text-white hover:bg-white/[0.06] active:scale-95 transition-all cursor-pointer"
-            >
-              <ChevronLeft size={22} strokeWidth={2} />
-            </button>
-            <h1 className="font-title text-lg font-bold tracking-tight text-white">
-              {mobileSubView === 'account'
-                ? 'Edit Profile'
-                : mobileSubView === 'security'
-                  ? 'Security & PIN'
-                  : 'Settings'}
-            </h1>
-          </div>
-
-          {/* MAIN ANDROID SETTINGS MENU */}
-          {mobileSubView === null && (
-            <div className="flex flex-col">
-              {/* Centered Profile Avatar + Name + Edit Icon + Email */}
-              <div className="flex flex-col items-center text-center pt-1 pb-5">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Tap to change profile photo"
-                  className="relative group rounded-full p-0.5 border border-white/15 hover:border-[#ff9000] transition-colors cursor-pointer"
-                >
-                  {photoURL ? (
-                    <img
-                      src={photoURL}
-                      alt={fullName}
-                      className="w-20 h-20 rounded-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 rounded-full bg-[#ff9000]/15 text-[#ff9000] flex items-center justify-center font-bold text-2xl">
-                      {fullName.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-                </button>
-
-                <div className="mt-3.5 flex items-center justify-center gap-2">
-                  <span className="font-title text-lg font-bold text-white tracking-tight">
-                    {fullName}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playRetroClick();
-                      setMobileSubView('account');
-                    }}
-                    aria-label="Edit profile"
-                    className="p-1 rounded-md text-zinc-400 hover:text-[#ff9000] transition-colors cursor-pointer"
-                  >
-                    <SquarePen size={14} strokeWidth={2.2} />
-                  </button>
-                </div>
-
-                <p className="text-xs text-zinc-500 mt-0.5 truncate max-w-[240px]">
-                  {email || 'No email set'}
-                </p>
-              </div>
-
-              {/* Section 1: General (Account & Security) */}
-              <div className="flex items-center gap-3 mt-2 mb-1.5">
-                <span className="text-xs font-medium text-zinc-400 shrink-0">General</span>
-                <div className="h-[1px] flex-1 bg-white/[0.12]" />
-              </div>
-
-              <div className="flex flex-col">
-                {/* Account Details Row */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    setMobileSubView('account');
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <CircleUserRound size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">Account</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-zinc-400 truncate max-w-[110px]">
-                      {timezone.split(' ')[0]}
-                    </span>
-                    <ChevronRight size={18} className="text-zinc-400" />
-                  </div>
-                </button>
-
-                {/* Security & PIN Row */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    setMobileSubView('security');
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <ShieldCheck size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">Security & PIN</span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-zinc-400">
-                      {hasConfiguredPin ? 'PIN Active' : 'Not Set'}
-                    </span>
-                    <ChevronRight size={18} className="text-zinc-400" />
-                  </div>
-                </button>
-
-                {/* Lock Vault Session Row */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onLockVault();
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <LockKeyhole size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Lock Vault Session
-                    </span>
-                  </div>
-                  <ChevronRight size={18} className="text-zinc-400 shrink-0" />
-                </button>
-
-                {/* Auto-Lock Toggle Row */}
-                <div className="w-full py-3.5 flex items-center justify-between gap-3 px-1">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <BellRing size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Auto-Lock on Tab Switch
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={autoLockOnTabSwitch}
-                    onClick={() => {
-                      playRetroClick();
-                      const next = !autoLockOnTabSwitch;
-                      setAutoLockOnTabSwitch(next);
-                      void onSaveProfile({ autoLockMinutes: next ? 1 : 0 });
-                    }}
-                    aria-label="Auto-Lock on Tab Switch"
-                    className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                      autoLockOnTabSwitch
-                        ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
-                        : 'bg-zinc-700'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-full transition-transform ${
-                        autoLockOnTabSwitch
-                          ? 'translate-x-5 bg-black'
-                          : 'translate-x-0 bg-zinc-300'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Sound Effects Toggle Row */}
-                <div className="w-full py-3.5 flex items-center justify-between gap-3 px-1">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <Volume2 size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Sound Effects
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={soundEffects}
-                    onClick={() => {
-                      playRetroClick();
-                      const next = !soundEffects;
-                      setSoundEffects(next);
-                      void onSaveProfile({ soundEnabled: next });
-                    }}
-                    aria-label="Sound Effects"
-                    className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                      soundEffects
-                        ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
-                        : 'bg-zinc-700'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-full transition-transform ${
-                        soundEffects
-                          ? 'translate-x-5 bg-black'
-                          : 'translate-x-0 bg-zinc-300'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {/* Confetti Toggle Row */}
-                <div className="w-full py-3.5 flex items-center justify-between gap-3 px-1">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <Sparkles size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Celebration Confetti
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={confettiOnSave}
-                    onClick={() => {
-                      playRetroClick();
-                      const next = !confettiOnSave;
-                      setConfettiOnSave(next);
-                      void onSaveProfile({ confettiEnabled: next });
-                    }}
-                    aria-label="Celebration Confetti"
-                    className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                      confettiOnSave
-                        ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
-                        : 'bg-zinc-700'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-full transition-transform ${
-                        confettiOnSave
-                          ? 'translate-x-5 bg-black'
-                          : 'translate-x-0 bg-zinc-300'
-                      }`}
-                    />
-                  </button>
-                </div>
-              </div>
-
-              {/* Section 2: Vault Tools */}
-              <div className="flex items-center gap-3 mt-4 mb-1.5">
-                <span className="text-xs font-medium text-zinc-400 shrink-0">Vault Tools</span>
-                <div className="h-[1px] flex-1 bg-white/[0.12]" />
-              </div>
-
-              <div className="flex flex-col">
-                {onScanQrClick && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playRetroClick();
-                      onScanQrClick();
-                    }}
-                    className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <QrCode size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                      <span className="text-sm font-semibold text-white truncate">
-                        Scan / Enter Share Code
-                      </span>
-                    </div>
-                    <ChevronRight size={18} className="text-zinc-400 shrink-0" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onImportClick();
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <FileUp size={19} strokeWidth={2} className="text-zinc-200 shrink-0" />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Import Bookmarks
-                    </span>
-                  </div>
-                  <ChevronRight size={18} className="text-zinc-400 shrink-0" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onExportClick();
-                  }}
-                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-xl px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <HardDriveDownload
-                      size={19}
-                      strokeWidth={2}
-                      className="text-zinc-200 shrink-0"
-                    />
-                    <span className="text-sm font-semibold text-white truncate">
-                      Export Backup
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-zinc-400">{linksCount} links</span>
-                    <ChevronRight size={18} className="text-zinc-400" />
-                  </div>
-                </button>
-
-                {/* Clean Industry-Standard Sign Out Row */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    onSignOut();
-                  }}
-                  className="group w-full mt-1.5 pt-3.5 pb-2 border-t border-white/[0.08] flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] rounded-lg px-1 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <LogOut
-                      size={19}
-                      strokeWidth={2}
-                      className="text-zinc-400 group-hover:text-white transition-colors shrink-0"
-                    />
-                    <span className="text-sm font-semibold text-zinc-200 group-hover:text-white transition-colors">
-                      Sign out
-                    </span>
-                  </div>
-                  <ChevronRight size={18} className="text-zinc-500 group-hover:text-zinc-300 shrink-0" />
-                </button>
+        {/* =================================================================
+            MOBILE / COMPACT VIEWPORT SHEET (< md)
+           ================================================================= */}
+        <div className="md:hidden w-full rounded-xl bg-[#121215] border border-white/[0.1] shadow-[0_24px_64px_rgba(0,0,0,0.9)] flex flex-col max-h-[88dvh] overflow-hidden">
+          <div className="px-4 py-3.5 border-b border-white/[0.07] bg-[#0c0c10] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="text-[#ff9000] inline-flex items-center justify-center shrink-0">
+                <HugeiconsIcon icon={Settings02Icon} size={20} strokeWidth={1.9} />
+              </span>
+              <div className="min-w-0">
+                <h1 className="font-title text-[15px] font-bold text-white leading-tight truncate">
+                  Settings
+                </h1>
+                <p className="text-[11px] text-zinc-400 truncate">{fullName}</p>
               </div>
             </div>
-          )}
 
-          {/* MOBILE SUB-VIEW 1: EDIT ACCOUNT DETAILS */}
-          {mobileSubView === 'account' && (
-            <form onSubmit={handleSaveAccount} className="space-y-4 pt-1" noValidate>
-              <div className="flex items-center gap-3.5 pb-3 border-b border-white/[0.08]">
-                {photoURL ? (
-                  <img
-                    src={photoURL}
-                    alt={fullName}
-                    className="w-14 h-14 rounded-full object-cover border border-white/15 shrink-0"
-                    referrerPolicy="no-referrer"
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onSignOut();
+                }}
+                aria-label="Sign out"
+                title="Sign out"
+                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <HugeiconsIcon icon={Logout01Icon} size={17} strokeWidth={1.9} />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onClose();
+                }}
+                aria-label="Close settings"
+                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile Section Tabs */}
+          <nav
+            aria-label="Mobile settings sections"
+            className="px-3 py-2 border-b border-white/[0.07] bg-[#0f0f13] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"
+          >
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    playRetroClick();
+                    setActiveSection(item.id);
+                  }}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+                    isActive
+                      ? 'bg-[#1a1a22] border-[#ff9000]/45 text-white font-semibold'
+                      : 'bg-transparent border-transparent text-zinc-400 hover:text-zinc-200'
+                  }`}
+                >
+                  <HugeiconsIcon
+                    icon={item.icon}
+                    size={15}
+                    strokeWidth={1.9}
+                    className={isActive ? 'text-[#ff9000]' : 'text-zinc-500'}
                   />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-[#ff9000]/15 text-[#ff9000] flex items-center justify-center font-bold text-lg shrink-0">
-                    {fullName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-title">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {renderContentBody()}
+        </div>
+
+        {/* =================================================================
+            DESKTOP TWO-PANE SETTINGS MODAL (>= md)
+           ================================================================= */}
+        <div className="hidden md:flex w-full h-[640px] max-h-[88dvh] rounded-xl bg-[#121215] border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.92)] overflow-hidden">
+          {/* LEFT SIDEBAR */}
+          <aside className="w-[264px] bg-[#0c0c10] border-r border-white/[0.07] flex flex-col shrink-0">
+            {/* Sidebar Header */}
+            <div className="px-5 pt-5 pb-4 border-b border-white/[0.07]">
+              <div className="flex items-center gap-2.5">
+                <span className="text-[#ff9000] inline-flex items-center justify-center shrink-0">
+                  <HugeiconsIcon icon={Settings02Icon} size={22} strokeWidth={1.9} />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="font-title text-[16px] font-bold text-white tracking-tight leading-tight">
+                    Settings
+                  </h1>
+                  <p className="text-[11px] text-zinc-500 truncate mt-0.5">
+                    Workspace & vault controls
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Compact Identity & Vault Metrics Card */}
+            <div className="px-4 pt-4 pb-3">
+              <div className="rounded-xl bg-[#15151a]/85 border border-white/[0.08] p-3.5 space-y-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#18181f] border border-white/[0.1] text-xs font-medium text-white cursor-pointer"
+                    title="Update profile photo"
+                    aria-label="Update profile photo"
+                    className="relative group rounded-lg shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
                   >
-                    <ImagePlus size={13} className="text-[#ff9000]" />
-                    <span>Upload photo</span>
+                    {photoURL ? (
+                      <img
+                        src={photoURL}
+                        alt={fullName}
+                        className="w-10 h-10 rounded-lg object-cover border border-white/[0.14]"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-lg bg-[#ff9000] text-black flex items-center justify-center font-title font-bold text-sm">
+                        {initials}
+                      </div>
+                    )}
+                    <span className="absolute inset-0 rounded-lg bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity">
+                      <HugeiconsIcon icon={Camera01Icon} size={14} strokeWidth={2} />
+                    </span>
                   </button>
-                  {photoURL && (
-                    <button
-                      type="button"
-                      onClick={handleRemovePhoto}
-                      className="px-2 py-1.5 text-xs text-zinc-400 hover:text-red-400 cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
+                  <div className="min-w-0">
+                    <div className="font-title text-[13px] font-bold text-white truncate leading-snug">
+                      {fullName}
+                    </div>
+                    <div className="text-[11px] text-zinc-400 truncate mt-0.5">
+                      {email || 'Personal Vault'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 divide-x divide-white/[0.07] pt-2.5 border-t border-white/[0.07] text-center">
+                  <div className="px-1">
+                    <div className="font-mono text-[13px] font-bold text-white leading-tight">
+                      {linksCount}
+                    </div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">Links</div>
+                  </div>
+                  <div className="px-1">
+                    <div className="font-mono text-[13px] font-bold text-white leading-tight">
+                      {categoriesCount}
+                    </div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">Categories</div>
+                  </div>
+                  <div className="px-1">
+                    <div className="font-mono text-[13px] font-bold text-[#ff9000] leading-tight">
+                      {favoritesCount}
+                    </div>
+                    <div className="text-[10px] text-zinc-500 mt-0.5">Favorites</div>
+                  </div>
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                    First name
-                  </label>
-                  <input
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="First name"
-                    className="w-full h-10 px-3 rounded-xl bg-[#16161d] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                    Last name
-                  </label>
-                  <input
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Last name"
-                    className="w-full h-10 px-3 rounded-xl bg-[#16161d] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Email address
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full h-10 px-3 rounded-xl bg-[#16161d] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">Timezone</label>
-                <GlassSelect
-                  value={timezone}
-                  onChange={(val) => setTimezone(val)}
-                  options={TIMEZONES}
-                  ariaLabel="Timezone"
-                  direction="up"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setMobileSubView(null)}
-                  className="flex-1 h-10 rounded-xl bg-[#18181f] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer"
-                >
-                  Back
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex-1 h-10 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs cursor-pointer"
-                >
-                  {saving ? 'Saving...' : 'Save changes'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* MOBILE SUB-VIEW 2: SECURITY & PIN */}
-          {mobileSubView === 'security' && (
-            <form onSubmit={handleSaveSecurity} className="space-y-4 pt-1" noValidate>
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  6-Digit Security PIN
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="password"
-                    maxLength={6}
-                    value={pinInput}
-                    onChange={(e) => {
-                      setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6));
-                    }}
-                    placeholder={
-                      hasConfiguredPin
-                        ? 'PIN active — enter new 6-digit PIN to change'
-                        : 'Enter 6-digit numeric PIN'
-                    }
-                    className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-[#16161d] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white tracking-widest outline-none"
-                  />
-                  {hasConfiguredPin && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        playRetroClick();
-                        setPinInput('');
-                        await onSavePin(null);
-                      }}
-                      className="h-10 px-3 rounded-xl bg-[#18181f] border border-white/[0.1] text-xs text-red-400 font-medium shrink-0 cursor-pointer"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Security Recovery Question <span className="text-[#ff9000]">*</span>
-                </label>
-                <GlassSelect
-                  value={securityQuestion}
-                  onChange={(val) => setSecurityQuestion(val)}
-                  options={SECURITY_QUESTIONS.map((q) => ({ value: q, label: q }))}
-                  ariaLabel="Recovery security question"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-                  Recovery Answer <span className="text-[#ff9000]">*</span>
-                </label>
-                <input
-                  type="password"
-                  value={securityAnswer}
-                  onChange={(e) => setSecurityAnswer(e.target.value)}
-                  placeholder={
-                    hasConfiguredRecoveryAnswer
-                      ? 'Recovery answer configured (enter new answer to update)'
-                      : 'Enter a secret recovery answer'
-                  }
-                  className="w-full h-10 px-3 rounded-xl bg-[#16161d] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setMobileSubView(null)}
-                  className="flex-1 h-10 rounded-xl bg-[#18181f] border border-white/[0.1] text-xs font-semibold text-white cursor-pointer"
-                >
-                  Back
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="flex-1 h-10 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs cursor-pointer"
-                >
-                  {saving ? 'Saving...' : 'Save security'}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        {/* =====================================================================
-            DESKTOP VIEW (md+): TWO-COLUMN SETTINGS MODAL DIALOG
-           ===================================================================== */}
-        <div className="hidden md:flex w-full rounded-xl bg-[#121216] border border-white/[0.12] shadow-[0_24px_80px_rgba(0,0,0,0.92)] flex-row h-[min(650px,88dvh)] overflow-hidden">
-          {/* Left Navigation Sidebar */}
-          <aside className="w-60 lg:w-64 bg-[#16161b]/95 border-r border-white/[0.07] p-5 flex flex-col justify-between shrink-0">
-            <div>
-              <div className="mb-6 px-2">
-                <h2 className="font-title text-base font-bold text-white tracking-tight">
-                  Settings
-                </h2>
-                <p className="text-[11px] text-zinc-500 mt-0.5">Manage your workspace</p>
-              </div>
-
-              <nav className="flex flex-col gap-1.5">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = activeSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        playRetroClick();
-                        setActiveSection(item.id);
-                      }}
-                      className={`group relative flex items-center gap-3 px-2.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer w-full min-w-0 ${
-                        isActive
-                          ? 'bg-white/[0.08] text-white font-semibold'
-                          : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]'
-                      }`}
-                    >
-                      {isActive && (
-                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#ff9000]" />
-                      )}
-                      <span
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-                          isActive
-                            ? 'bg-[#ff9000]/15 text-[#ff9000] border border-[#ff9000]/30'
-                            : 'bg-white/[0.03] text-zinc-400 border border-white/[0.07] group-hover:text-zinc-200 group-hover:bg-white/[0.06]'
-                        }`}
-                      >
-                        <Icon size={13} strokeWidth={2.2} />
-                      </span>
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
             </div>
 
-            {/* Bottom User Profile & Sign Out */}
-            <div className="flex mt-6 pt-4 border-t border-white/[0.07] items-center gap-3">
-              <div className="shrink-0">
-                {photoURL ? (
-                  <img
-                    src={photoURL}
-                    alt={fullName}
-                    className="w-9 h-9 rounded-lg object-cover border border-white/15"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="w-9 h-9 rounded-lg bg-[#ff9000]/15 border border-[#ff9000]/35 text-[#ff9000] flex items-center justify-center font-bold text-sm">
-                    {fullName.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-xs font-semibold text-white truncate">{fullName}</div>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 mt-0.5 text-[11px] font-medium text-zinc-400 hover:text-[#ff9000] transition-colors cursor-pointer"
-                >
-                  <LogOut size={12} strokeWidth={2.2} className="shrink-0" />
-                  <span>Sign out</span>
-                </button>
-              </div>
+            {/* Sidebar Vertical Navigation */}
+            <nav
+              aria-label="Settings sections"
+              className="flex-1 overflow-y-auto px-3 py-1 space-y-1"
+            >
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      playRetroClick();
+                      setActiveSection(item.id);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#17171e] border-white/[0.09] text-white shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                        : 'bg-transparent border-transparent text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.035]'
+                    }`}
+                  >
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#ff9000]"
+                      />
+                    )}
+                    <span
+                      className={`inline-flex items-center justify-center shrink-0 transition-colors ${
+                        isActive ? 'text-[#ff9000]' : 'text-zinc-500'
+                      }`}
+                    >
+                      <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.9} />
+                    </span>
+                    <span className="font-title text-[13px] font-semibold truncate">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Sidebar Bottom Sign Out */}
+            <div className="p-3.5 border-t border-white/[0.07]">
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onSignOut();
+                }}
+                className="w-full h-9.5 px-3 rounded-lg bg-white/[0.025] hover:bg-red-500/10 border border-white/[0.07] hover:border-red-500/25 flex items-center gap-2.5 text-xs font-semibold text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
+              >
+                <HugeiconsIcon icon={Logout01Icon} size={16} strokeWidth={1.9} />
+                <span>Sign Out</span>
+              </button>
             </div>
           </aside>
 
-          {/* Right Content Area */}
-          <div className="flex-1 p-7 lg:p-8 flex flex-col justify-between bg-[#121216] min-w-0 overflow-y-auto">
-            {/* TAB 1: ACCOUNT */}
-            {activeSection === 'account' && (
-              <form
-                onSubmit={handleSaveAccount}
-                className="flex-1 flex flex-col justify-between"
-                noValidate
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.08]">
-                    <div className="min-w-0">
-                      <h1 className="font-title text-lg font-bold text-white tracking-tight">
-                        Account
-                      </h1>
-                      <p className="text-xs text-zinc-400 mt-1">
-                        Update your profile photo, personal details, and regional preferences.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      aria-label="Close settings"
-                      className="text-zinc-500 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-white/[0.07]">
-                    {/* Row 1: Profile Photo */}
-                    <div className="py-6 flex items-center justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">
-                          Profile photo
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Displayed on your account badge in the navigation bar.
-                        </p>
-                      </div>
-                      <div className="w-2/3 flex items-center gap-4 flex-wrap">
-                        {photoURL ? (
-                          <img
-                            src={photoURL}
-                            alt={fullName}
-                            className="w-14 h-14 rounded-xl object-cover border border-white/15 shrink-0"
-                            referrerPolicy="no-referrer"
-                          />
-                        ) : (
-                          <div className="w-14 h-14 rounded-xl bg-[#ff9000]/15 border border-[#ff9000]/35 text-[#ff9000] flex items-center justify-center font-bold text-lg shrink-0">
-                            {fullName.charAt(0).toUpperCase()}
-                          </div>
-                        )}
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-white transition-colors cursor-pointer"
-                          >
-                            <ImagePlus size={14} strokeWidth={2.2} className="text-[#ff9000]" />
-                            <span>Upload photo</span>
-                          </button>
-                          {photoURL && (
-                            <button
-                              type="button"
-                              onClick={handleRemovePhoto}
-                              className="px-2.5 py-2 rounded-lg text-xs text-zinc-400 hover:text-red-400 transition-colors cursor-pointer"
-                            >
-                              Remove
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 2: Full Name */}
-                    <div className="py-6 flex items-start justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">Full name</div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Your primary display name across your bookmark vault.
-                        </p>
-                      </div>
-                      <div className="w-2/3 grid grid-cols-2 gap-3.5">
-                        <div>
-                          <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            First name
-                          </label>
-                          <input
-                            type="text"
-                            value={firstName}
-                            onChange={(e) => setFirstName(e.target.value)}
-                            placeholder="First name"
-                            className="w-full h-10 px-3.5 rounded-lg bg-[#18181f] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none transition-colors"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            Last name
-                          </label>
-                          <input
-                            type="text"
-                            value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
-                            placeholder="Last name"
-                            className="w-full h-10 px-3.5 rounded-lg bg-[#18181f] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none transition-colors"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 3: Email Address */}
-                    <div className="py-6 flex items-center justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">
-                          Email address
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Account email used for cloud vault synchronization.
-                        </p>
-                      </div>
-                      <div className="w-2/3">
-                        <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="you@example.com"
-                          className="w-full h-10 px-3.5 rounded-lg bg-[#18181f] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 4: Timezone */}
-                    <div className="py-6 flex items-center justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">Timezone</div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Used for bookmark timestamps and activity logs.
-                        </p>
-                      </div>
-                      <div className="w-2/3 relative min-w-0">
-                        <GlassSelect
-                          value={timezone}
-                          onChange={(val) => setTimezone(val)}
-                          options={TIMEZONES}
-                          ariaLabel="Timezone"
-                          direction="up"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer Action Bar */}
-                <div className="pt-5 border-t border-white/[0.08] flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-white transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
-                  <button
-                    type="submit"
-                    onClick={handleSaveAccount}
-                    disabled={saving}
-                    className="px-4 py-2 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs transition-all cursor-pointer"
-                  >
-                    {saving ? 'Saving...' : 'Save changes'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* TAB 2: SECURITY & PIN */}
-            {activeSection === 'security' && (
-              <form
-                onSubmit={handleSaveSecurity}
-                className="flex-1 flex flex-col justify-between"
-                noValidate
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.08]">
-                    <div className="min-w-0">
-                      <h1 className="font-title text-lg font-bold text-white tracking-tight">
-                        Security & PIN
-                      </h1>
-                      <p className="text-xs text-zinc-400 mt-1">
-                        Manage your 6-digit vault passcode and security recovery question.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      aria-label="Close settings"
-                      className="text-zinc-500 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-white/[0.07]">
-                    {/* Row 1: 6-Digit PIN */}
-                    <div className="py-6 flex items-start justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">
-                          6-Digit Security PIN
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Required to unlock your vault when switching browser tabs.
-                        </p>
-                      </div>
-                      <div className="w-2/3 space-y-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <input
-                            type="password"
-                            maxLength={6}
-                            value={pinInput}
-                            onChange={(e) => {
-                              setPinInput(e.target.value.replace(/\D/g, '').slice(0, 6));
-                            }}
-                            placeholder={
-                              hasConfiguredPin
-                                ? 'PIN active — enter new 6-digit PIN to change'
-                                : 'Enter 6-digit numeric PIN'
-                            }
-                            className="flex-1 min-w-0 h-10 px-3.5 rounded-lg bg-[#18181f] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white tracking-widest outline-none transition-colors"
-                          />
-                          {hasConfiguredPin && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                playRetroClick();
-                                setPinInput('');
-                                await onSavePin(null);
-                              }}
-                              className="h-10 px-3.5 rounded-lg bg-[#18181f] hover:bg-red-500/15 border border-white/[0.1] text-zinc-300 hover:text-red-400 text-xs font-medium transition-colors cursor-pointer shrink-0"
-                            >
-                              Remove PIN
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 2: PIN Recovery Question Dropdown */}
-                    <div className="py-6 flex items-start justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">
-                          PIN Recovery Question
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Select a security question to reset your PIN if you forget it.
-                        </p>
-                      </div>
-                      <div className="w-2/3 space-y-3.5 min-w-0">
-                        <div>
-                          <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            Security Question <span className="text-[#ff9000]">*</span>
-                          </label>
-                          <GlassSelect
-                            value={securityQuestion}
-                            onChange={(val) => setSecurityQuestion(val)}
-                            options={SECURITY_QUESTIONS.map((q) => ({ value: q, label: q }))}
-                            ariaLabel="Recovery security question"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-medium text-zinc-400 mb-1.5">
-                            Recovery Answer <span className="text-[#ff9000]">*</span>
-                          </label>
-                          <input
-                            type="password"
-                            value={securityAnswer}
-                            onChange={(e) => setSecurityAnswer(e.target.value)}
-                            placeholder={
-                              hasConfiguredRecoveryAnswer
-                                ? 'Recovery answer configured (enter new answer to update)'
-                                : 'Enter a secret recovery answer'
-                            }
-                            className="w-full h-10 px-3.5 rounded-lg bg-[#18181f] border border-white/[0.09] focus:border-[#ff9000] text-xs text-white outline-none transition-colors"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Row 3: Immediate Session Lock */}
-                    <div className="py-6 flex items-center justify-between gap-4">
-                      <div className="w-1/3">
-                        <div className="font-title text-xs font-semibold text-white">
-                          Lock Vault Session
-                        </div>
-                        <p className="text-[11px] text-zinc-400 mt-0.5">
-                          Immediately lock the vault screen on this device.
-                        </p>
-                      </div>
-                      <div className="w-2/3">
-                        <button
-                          type="button"
-                          onClick={onLockVault}
-                          className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-semibold text-white transition-colors cursor-pointer"
-                        >
-                          <LockKeyhole size={14} strokeWidth={2.2} className="text-[#ff9000]" />
-                          <span>Lock Vault Now</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-5 border-t border-white/[0.08] flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-white transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
-                  <button
-                    type="submit"
-                    onClick={handleSaveSecurity}
-                    disabled={saving}
-                    className="px-4 py-2 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs transition-all cursor-pointer"
-                  >
-                    {saving ? 'Saving...' : 'Save security settings'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* TAB 3: VAULT TOOLS */}
-            {activeSection === 'tools' && (
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.08]">
-                    <div className="min-w-0">
-                      <h1 className="font-title text-lg font-bold text-white tracking-tight">
-                        Vault Tools
-                      </h1>
-                      <p className="text-xs text-zinc-400 mt-1">
-                        Import bookmarks, export vault backups, and manage session security.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      aria-label="Close settings"
-                      className="text-zinc-500 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-white/[0.07]">
-                    {onScanQrClick && (
-                      <div className="py-5 flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                            <QrCode size={16} strokeWidth={2.2} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="font-title text-xs font-semibold text-white">
-                              Scan / Enter Share Code
-                            </div>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">
-                              Import a shared category collection via QR image or share code.
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={onScanQrClick}
-                          className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-                        >
-                          Scan / Enter Code
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="py-5 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                          <FileUp size={16} strokeWidth={2.2} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-title text-xs font-semibold text-white">
-                            Import Bookmarks
-                          </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">
-                            Import HTML or JSON bookmark files from Chrome, Safari, Brave, or Edge.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onImportClick}
-                        className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs transition-all cursor-pointer shrink-0"
-                      >
-                        Import Bookmarks
-                      </button>
-                    </div>
-
-                    <div className="py-5 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                          <HardDriveDownload size={16} strokeWidth={2.2} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-title text-xs font-semibold text-white">
-                            Export Backup
-                          </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">
-                            Download all {linksCount} bookmarks and {categoriesCount} categories as
-                            a backup file.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onExportClick}
-                        className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-                      >
-                        Export Backup
-                      </button>
-                    </div>
-
-                    <div className="py-5 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                          <ShieldCheck size={16} strokeWidth={2.2} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-title text-xs font-semibold text-white">
-                            {hasConfiguredPin ? 'Change Security PIN' : 'Set Security PIN'}
-                          </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">
-                            Configure your 6-digit PIN and security recovery question.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playRetroClick();
-                          setActiveSection('security');
-                        }}
-                        className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-                      >
-                        {hasConfiguredPin ? 'Change Security PIN' : 'Set Security PIN'}
-                      </button>
-                    </div>
-
-                    <div className="py-5 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                          <LockKeyhole size={16} strokeWidth={2.2} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="font-title text-xs font-semibold text-white">
-                            Lock Vault Session
-                          </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">
-                            Lock your active session immediately and require PIN authentication.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={onLockVault}
-                        className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-                      >
-                        Lock Vault Session
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-5 border-t border-white/[0.08] flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-white transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
+          {/* RIGHT CONTENT WORKSPACE */}
+          <section className="flex-1 flex flex-col min-w-0 bg-[#111115]">
+            {/* Content Top Header */}
+            <header className="px-6 py-4.5 border-b border-white/[0.07] bg-[#121216] flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[#ff9000] inline-flex items-center justify-center shrink-0">
+                  <HugeiconsIcon icon={activeMeta.icon} size={22} strokeWidth={1.85} />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-title text-[16px] font-bold text-white tracking-tight leading-tight truncate">
+                    {activeMeta.label}
+                  </h2>
+                  <p className="text-xs text-zinc-400 mt-0.5 truncate">
+                    {activeMeta.subtitle}
+                  </p>
                 </div>
               </div>
-            )}
+            </header>
 
-            {/* TAB 4: NOTIFICATIONS & PREFERENCES */}
-            {activeSection === 'notifications' && (
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/[0.08]">
-                    <div className="min-w-0">
-                      <h1 className="font-title text-lg font-bold text-white tracking-tight">
-                        Notifications
-                      </h1>
-                      <p className="text-xs text-zinc-400 mt-1">
-                        Configure automatic tab lock, tactile sound effects, and visual feedback.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={onClose}
-                      aria-label="Close settings"
-                      className="text-zinc-500 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-white/[0.07]">
-                    {[
-                      {
-                        title: 'Auto-Lock When Switching Tabs',
-                        desc: 'Automatically lock your active vault session whenever you switch to another browser tab.',
-                        icon: LockKeyhole,
-                        checked: autoLockOnTabSwitch,
-                        onChange: () => {
-                          const next = !autoLockOnTabSwitch;
-                          setAutoLockOnTabSwitch(next);
-                          void onSaveProfile({ autoLockMinutes: next ? 1 : 0 });
-                        },
-                      },
-                      {
-                        title: 'Tactile Sound Effects',
-                        desc: 'Play subtle audio clicks when unlocking the vault or interacting with controls.',
-                        icon: Volume2,
-                        checked: soundEffects,
-                        onChange: () => {
-                          const next = !soundEffects;
-                          setSoundEffects(next);
-                          void onSaveProfile({ soundEnabled: next });
-                        },
-                      },
-                      {
-                        title: 'Celebration Confetti',
-                        desc: 'Show subtle confetti when saving new bookmarks or importing collections.',
-                        icon: Sparkles,
-                        checked: confettiOnSave,
-                        onChange: () => {
-                          const next = !confettiOnSave;
-                          setConfettiOnSave(next);
-                          void onSaveProfile({ confettiEnabled: next });
-                        },
-                      },
-                    ].map((item) => {
-                      const ItemIcon = item.icon;
-                      return (
-                        <div
-                          key={item.title}
-                          className="py-5 flex items-center justify-between gap-6"
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                            <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#ff9000] flex items-center justify-center shrink-0">
-                              <ItemIcon size={16} strokeWidth={2.2} />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="font-title text-xs font-semibold text-white">
-                                {item.title}
-                              </div>
-                              <div className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
-                                {item.desc}
-                              </div>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={item.onChange}
-                            aria-label={item.title}
-                            className={`w-10 h-5.5 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                              item.checked ? 'bg-[#ff9000]' : 'bg-zinc-700'
-                            }`}
-                          >
-                            <div
-                              className={`w-4.5 h-4.5 rounded-full bg-black transition-transform ${
-                                item.checked ? 'translate-x-4.5' : 'translate-x-0'
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="pt-5 border-t border-white/[0.08] flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 rounded-lg bg-[#18181f] hover:bg-white/[0.08] border border-white/[0.1] text-xs font-medium text-white transition-colors cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+            {renderContentBody()}
+          </section>
         </div>
       </div>
     );

@@ -8,6 +8,8 @@ import {
   FolderOpen,
 } from 'lucide-react';
 import { BsBookmarks } from 'react-icons/bs';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
   PiLockKeyOpenFill,
   PiHouseDuotone,
@@ -22,7 +24,6 @@ import {
   PiSortDescendingDuotone,
   PiFolderOpenDuotone,
   PiBookmarkSimpleDuotone,
-  PiQrCodeDuotone,
   PiUserDuotone,
 } from 'react-icons/pi';
 import { TbBookmarksOff } from 'react-icons/tb';
@@ -3472,7 +3473,7 @@ export default function App() {
           }}
           className="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg text-zinc-400 active:text-white transition-colors cursor-pointer"
         >
-          <PiQrCodeDuotone size={20} />
+          <HugeiconsIcon icon={QrCodeIcon} size={20} strokeWidth={1.85} />
           <span className="text-[10px] font-semibold tracking-tight">Scan QR</span>
         </button>
 

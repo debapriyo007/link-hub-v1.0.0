@@ -23,35 +23,25 @@ export const PaginationBar: React.FC<PaginationBarProps> = React.memo(
     return (
       <nav
         aria-label="Bookmarks pagination"
-        className="w-full pt-3 mt-1 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-white/[0.08]"
+        className="w-full pt-5 mt-2 flex flex-col items-center justify-center gap-2.5 border-t border-white/[0.08]"
       >
-        <p className="text-[12.5px] font-medium text-zinc-400 select-none">
-          Showing{' '}
-          <span className="font-title font-semibold text-zinc-200">
-            {meta.rangeStart}–{meta.rangeEnd}
-          </span>{' '}
-          of{' '}
-          <span className="font-title font-semibold text-zinc-200">
-            {meta.totalItems}
-          </span>{' '}
-          bookmarks
-        </p>
-
-        <div className="inline-flex items-center gap-1.5 flex-wrap justify-center">
+        <div className="inline-flex items-center gap-1 p-1.5 rounded-xl bg-[#121216]/85 backdrop-blur-md border border-white/[0.1] shadow-[0_10px_28px_rgba(0,0,0,0.45)] max-w-full overflow-x-auto no-scrollbar">
           <button
             type="button"
             disabled={!meta.hasPrev}
             onClick={() => handleSelect(meta.currentPage - 1)}
             aria-label="Previous page"
-            className={`h-9 px-3 rounded-lg border text-[12.5px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 ${
+            className={`font-sans h-9 px-3 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1 transition-all duration-150 shrink-0 ${
               meta.hasPrev
-                ? 'bg-[#141418]/85 border-white/[0.12] text-zinc-200 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
-                : 'bg-[#111115]/55 border-white/[0.06] text-zinc-600 cursor-not-allowed'
+                ? 'text-zinc-300 hover:text-white hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer'
+                : 'text-zinc-600 cursor-not-allowed'
             }`}
           >
             <ChevronLeft size={15} strokeWidth={2.2} className="shrink-0" />
             <span>Prev</span>
           </button>
+
+          <span aria-hidden="true" className="w-px h-5 bg-white/[0.09] mx-0.5 shrink-0" />
 
           <div className="inline-flex items-center gap-1">
             {pageTokens.map((token, idx) => {
@@ -60,7 +50,7 @@ export const PaginationBar: React.FC<PaginationBarProps> = React.memo(
                   <span
                     key={`ellipsis-${idx}`}
                     aria-hidden="true"
-                    className="w-8 h-9 inline-flex items-center justify-center text-xs font-semibold text-zinc-500 select-none"
+                    className="w-8 h-9 inline-flex items-center justify-center font-mono text-xs text-zinc-500 select-none"
                   >
                     …
                   </span>
@@ -75,10 +65,10 @@ export const PaginationBar: React.FC<PaginationBarProps> = React.memo(
                   onClick={() => handleSelect(token)}
                   aria-label={`Page ${token}`}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`font-title min-w-[36px] h-9 px-2.5 rounded-lg border text-[13px] font-semibold inline-flex items-center justify-center transition-colors shrink-0 ${
+                  className={`font-mono min-w-[36px] h-9 px-2.5 rounded-lg text-[13px] inline-flex items-center justify-center transition-all duration-150 shrink-0 ${
                     isCurrent
-                      ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold cursor-default'
-                      : 'bg-[#141418]/85 border-white/[0.11] text-zinc-300 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
+                      ? 'bg-[#ff9000] text-black font-bold shadow-[0_4px_14px_rgba(255,144,0,0.28)] cursor-default'
+                      : 'text-zinc-300 font-medium hover:text-white hover:bg-white/[0.08] active:scale-[0.96] cursor-pointer'
                   }`}
                 >
                   {token}
@@ -87,21 +77,40 @@ export const PaginationBar: React.FC<PaginationBarProps> = React.memo(
             })}
           </div>
 
+          <span aria-hidden="true" className="w-px h-5 bg-white/[0.09] mx-0.5 shrink-0" />
+
           <button
             type="button"
             disabled={!meta.hasNext}
             onClick={() => handleSelect(meta.currentPage + 1)}
             aria-label="Next page"
-            className={`h-9 px-3 rounded-lg border text-[12.5px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 ${
+            className={`font-sans h-9 px-3 rounded-lg text-[12.5px] font-medium inline-flex items-center gap-1 transition-all duration-150 shrink-0 ${
               meta.hasNext
-                ? 'bg-[#141418]/85 border-white/[0.12] text-zinc-200 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
-                : 'bg-[#111115]/55 border-white/[0.06] text-zinc-600 cursor-not-allowed'
+                ? 'text-zinc-300 hover:text-white hover:bg-white/[0.07] active:scale-[0.97] cursor-pointer'
+                : 'text-zinc-600 cursor-not-allowed'
             }`}
           >
             <span>Next</span>
             <ChevronRight size={15} strokeWidth={2.2} className="shrink-0" />
           </button>
         </div>
+
+        <p className="font-mono text-[11.5px] text-zinc-500 tracking-[0.02em] select-none text-center">
+          Showing{' '}
+          <span className="font-semibold text-zinc-300">
+            {meta.rangeStart}–{meta.rangeEnd}
+          </span>{' '}
+          of{' '}
+          <span className="font-semibold text-zinc-300">{meta.totalItems}</span>{' '}
+          bookmarks
+          <span className="mx-2 text-zinc-600" aria-hidden="true">
+            •
+          </span>
+          Page{' '}
+          <span className="font-semibold text-zinc-300">{meta.currentPage}</span>{' '}
+          of{' '}
+          <span className="font-semibold text-zinc-300">{meta.totalPages}</span>
+        </p>
       </nav>
     );
   }

@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { BookmarkPlus } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
   PiMagnifyingGlassBold,
   PiFadersHorizontalDuotone,
@@ -16,7 +18,6 @@ import {
   PiListBold,
   PiScanDuotone,
   PiLockKeyDuotone,
-  PiQrCodeDuotone,
   PiKeyDuotone,
   PiUploadSimpleDuotone,
   PiDownloadSimpleDuotone,
@@ -89,6 +90,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [hasScrollMorphed, setHasScrollMorphed] = useState(false);
 
     const toolsMenuRef = useRef<HTMLDivElement>(null);
     const mobileToolsMenuRef = useRef<HTMLDivElement>(null);
@@ -100,6 +103,22 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     useEffect(() => {
       setAvatarFailed(false);
     }, [user.photoURL]);
+
+    useEffect(() => {
+      const handleScroll = () => {
+        const y = window.scrollY;
+        setIsScrolled((prev) => {
+          const next = prev ? y > 16 : y > 48;
+          if (next !== prev) {
+            setHasScrollMorphed(true);
+          }
+          return next;
+        });
+      };
+      handleScroll();
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     useEffect(() => {
       const handleClickOutside = (e: MouseEvent) => {
@@ -304,8 +323,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               }}
               className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <PiQrCodeDuotone
+              <HugeiconsIcon
+                icon={QrCodeIcon}
                 size={16}
+                strokeWidth={1.85}
                 className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
               />
               <span>Share QR</span>
@@ -571,7 +592,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     };
 
     return (
-      <header className="sticky top-0 md:top-3 z-30 w-full bg-[#09090b]/80 backdrop-blur-md md:bg-transparent md:backdrop-blur-none border-b border-white/[0.08] md:border-b-0 md:px-5 lg:px-8">
+      <header
+        data-scrolled={isScrolled ? 'true' : 'false'}
+        className={`sticky top-0 z-30 w-full md:px-7 lg:px-10 md:pt-5 md:pb-2 transition-colors duration-300 ${
+          isScrolled
+            ? 'bg-[#09090b]/84 backdrop-blur-xl md:bg-transparent md:backdrop-blur-none border-b border-white/[0.08] md:border-b-0'
+            : 'bg-[#09090b]/80 backdrop-blur-md md:bg-transparent md:backdrop-blur-none border-b border-white/[0.08] md:border-b-0'
+        }`}
+      >
         {/* Shared Hidden Avatar File Input */}
         <input
           ref={avatarInputRef}
@@ -679,10 +707,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
         </div>
 
         {/* ===================================================================
-            TABLET & DESKTOP TOP BAR (md+): Pure Solid Black & Yellow, Crisp Corners
+            TABLET & DESKTOP TOP BAR (md+): Crisp Square at Top -> Top-to-Bottom Animated Pill on Scroll
            =================================================================== */}
-        <div className="hidden md:flex items-center justify-between gap-4 px-3.5 py-2.5 max-w-[1380px] mx-auto w-full rounded-lg bg-[#101013]/78 backdrop-blur-md border border-white/[0.08]">
-          {/* Left: Tablet Menu Trigger + Crisp Search Input */}
+        <div
+          className={`hidden md:flex items-center justify-between gap-4 mx-auto w-full transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isScrolled
+              ? 'navbar-morph-to-pill max-w-[940px] px-5 py-2.5 rounded-[32px] bg-[#121216]/76 backdrop-blur-2xl backdrop-saturate-150 border border-white/[0.16] shadow-[0_16px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]'
+              : `${hasScrollMorphed ? 'navbar-morph-to-square ' : ''}max-w-[1380px] px-4 py-2.5 rounded-[8px] bg-[#101013]/78 backdrop-blur-md border border-white/[0.08] shadow-none`
+          }`}
+        >
+          {/* Left: Tablet Menu Trigger + Morphing Search Input */}
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             {onOpenMobileSidebar && (
               <button
@@ -692,7 +726,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   onOpenMobileSidebar();
                 }}
                 aria-label="Open navigation menu"
-                className="lg:hidden w-9.5 h-9.5 rounded-lg text-zinc-200 hover:text-[#ff9000] hover:bg-white/[0.06] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                className={`lg:hidden w-9.5 h-9.5 text-zinc-200 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center shrink-0 cursor-pointer transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
+                }`}
               >
                 <PiListBold size={19} />
               </button>
@@ -706,7 +742,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               ref={desktopSearchWrapperRef}
               className="relative flex-1 max-w-[540px] min-w-[200px]"
             >
-              <div className="relative flex items-center gap-2.5 w-full h-10 px-3.5 rounded-lg bg-[#16161a] hover:bg-[#1a1a1f] border border-white/[0.09] focus-within:border-[#ff9000] transition-colors">
+              <div
+                className={`relative flex items-center gap-2.5 w-full h-10 border border-white/[0.09] focus-within:border-[#ff9000] transition-[border-radius,padding,background-color,border-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  isScrolled
+                    ? 'px-4 rounded-[20px] bg-white/[0.05] hover:bg-white/[0.075] focus-within:bg-[#16161b]/90'
+                    : 'px-3.5 rounded-[8px] bg-[#16161a] hover:bg-[#1a1a1f]'
+                }`}
+              >
                 <PiMagnifyingGlassBold size={15} className="text-zinc-400 shrink-0" />
                 <input
                   ref={searchInputRef}
@@ -728,7 +770,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                       onSearchChange('');
                       setSuggestionsOpen(false);
                     }}
-                    className="text-zinc-400 hover:text-white p-1 rounded-md shrink-0 cursor-pointer"
+                    className={`text-zinc-400 hover:text-white p-1 shrink-0 cursor-pointer transition-[border-radius,color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isScrolled ? 'rounded-[12px]' : 'rounded-[6px]'
+                    }`}
                     aria-label="Clear search"
                   >
                     <PiXBold size={13} />
@@ -742,11 +786,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     }}
                     title="Open Spotlight Search (⌘ + K)"
                     aria-label="Open Spotlight Search"
-                    className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-[#ff9000] transition-colors cursor-pointer"
+                    className={`font-mono shrink-0 inline-flex items-center gap-1 py-0.5 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-[#ff9000] transition-[border-radius,padding,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                      isScrolled ? 'px-2.5 rounded-[12px]' : 'px-2 rounded-[6px]'
+                    }`}
                   >
                     <PiCommandBold size={10} className="shrink-0" />
                     <span>+</span>
-                    <span className="font-mono font-semibold">K</span>
+                    <span className="font-semibold">K</span>
                   </button>
                 )}
               </div>
@@ -755,7 +801,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
             </div>
           </div>
 
-          {/* Right: Clean Unboxed Utility Icons + Solid Yellow Add Link CTA with BookmarkPlus Icon */}
+          {/* Right: Clean Unboxed Utility Icons + Morphing Add Link CTA */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -765,7 +811,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               }}
               aria-label="Scan or enter share code"
               title="Scan QR / Share Code"
-              className="w-9.5 h-9.5 rounded-lg text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className={`w-9.5 h-9.5 text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 ${
+                isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
+              }`}
             >
               <PiScanDuotone size={19} />
             </button>
@@ -780,7 +828,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 aria-label="Vault Tools"
                 aria-expanded={toolsOpen}
                 title="Vault Tools (Import, Export, Share QR, PIN)"
-                className={`w-9.5 h-9.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+                className={`w-9.5 h-9.5 flex items-center justify-center transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 ${
+                  isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
+                } ${
                   toolsOpen
                     ? 'bg-[#ff9000]/16 text-[#ff9000]'
                     : 'text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07]'
@@ -798,7 +848,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 playRetroClick();
                 onAddLink();
               }}
-              className="h-9.5 px-4 ml-1 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black text-[13px] font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className={`font-title h-9.5 ml-1 bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black text-[13.5px] font-bold tracking-[-0.01em] inline-flex items-center gap-2 transition-[border-radius,padding,background-color,box-shadow,transform] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap shrink-0 ${
+                isScrolled
+                  ? 'px-5 rounded-[19px] shadow-[0_6px_18px_rgba(255,144,0,0.22)]'
+                  : 'px-4 rounded-[8px] shadow-none'
+              }`}
             >
               <BookmarkPlus size={17} strokeWidth={2.3} />
               <span>Add Link</span>
