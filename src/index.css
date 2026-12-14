@@ -1,10 +1,22 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Apply Bricolage Grotesque strictly to numerical digits (0-9) everywhere across mobile & desktop */
+@font-face {
+  font-family: "Bricolage Numerals";
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9K6as8bTXq_nANBjzKo3IeZx8z6up5BeSl9D4dj_x9PpZBMlGIInE.woff2") format("woff2");
+  unicode-range: U+0030-0039;
+}
+
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "DM Sans", ui-sans-serif, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Bricolage Numerals", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Numerals", "Bricolage Grotesque", "DM Sans", ui-sans-serif, sans-serif;
+  --font-mono: "Bricolage Numerals", "JetBrains Mono", ui-monospace, monospace;
 }
 
 @layer base {
@@ -73,12 +85,17 @@ h3,
 }
 
 .font-brand {
-  font-family: "Montserrat", "Bricolage Grotesque", sans-serif;
+  font-family: "Bricolage Numerals", "Montserrat", "Bricolage Grotesque", sans-serif;
   letter-spacing: -0.04em;
 }
 
 .font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-code-mono {
+  font-family: "Bricolage Numerals", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -257,6 +274,32 @@ h3,
   animation: lock-stage-zoom-in 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Tactile Horizontal Shake for Incorrect PIN Entry */
+@keyframes pin-shake {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    transform: translate3d(-9px, 0, 0);
+  }
+  36% {
+    transform: translate3d(8px, 0, 0);
+  }
+  54% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  72% {
+    transform: translate3d(5px, 0, 0);
+  }
+  88% {
+    transform: translate3d(-2px, 0, 0);
+  }
+}
+
+.pin-shake {
+  animation: pin-shake 360ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
 /* Empty State Layered Icon Badge Animations (GPU-Composited) */
 @keyframes empty-badge-glow {
   0%, 100% {
@@ -360,6 +403,7 @@ h3,
 
 @media (prefers-reduced-motion: reduce) {
   .lock-stage-zoom-in,
+  .pin-shake,
   .empty-badge-glow,
   .empty-ring-pulse,
   .empty-orbit-sweep,

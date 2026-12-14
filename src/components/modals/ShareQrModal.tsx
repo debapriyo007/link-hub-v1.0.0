@@ -30,6 +30,9 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   onShowToast,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wasOpenRef = useRef(false);
+  const copyCodeTimerRef = useRef<number | null>(null);
+  const copyUrlTimerRef = useRef<number | null>(null);
   const [selectedSlug, setSelectedSlug] = useState<string>('all');
   const [serverShare, setServerShare] = useState<{
     shortCode: string;
@@ -39,22 +42,33 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      if (
-        initialCategorySlug &&
-        initialCategorySlug !== 'starred' &&
-        (initialCategorySlug === 'all' || categories.some((c) => c.slug === initialCategorySlug))
-      ) {
-        setSelectedSlug(initialCategorySlug);
-      } else if (categories.length > 0) {
-        setSelectedSlug(categories[0].slug);
-      } else {
-        setSelectedSlug('all');
-      }
-      setServerShare(null);
-      setCopiedCode(false);
-      setCopiedUrl(false);
+    return () => {
+      if (copyCodeTimerRef.current) window.clearTimeout(copyCodeTimerRef.current);
+      if (copyUrlTimerRef.current) window.clearTimeout(copyUrlTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const justOpened = isOpen && !wasOpenRef.current;
+    wasOpenRef.current = isOpen;
+
+    if (!isOpen) return;
+    if (!justOpened) return;
+
+    if (
+      initialCategorySlug &&
+      initialCategorySlug !== 'starred' &&
+      (initialCategorySlug === 'all' || categories.some((c) => c.slug === initialCategorySlug))
+    ) {
+      setSelectedSlug(initialCategorySlug);
+    } else if (categories.length > 0) {
+      setSelectedSlug(categories[0].slug);
+    } else {
+      setSelectedSlug('all');
     }
+    setServerShare(null);
+    setCopiedCode(false);
+    setCopiedUrl(false);
   }, [isOpen, initialCategorySlug, categories]);
 
   const activeCategoryMeta = useMemo(() => {
@@ -82,9 +96,16 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
     return links.filter((l) => l.categorySlug === selectedSlug);
   }, [selectedSlug, links]);
 
+  const shareContentKey = useMemo(() => {
+    const linksSig = categoryLinks.map((l) => `${l.id}:${l.url}:${l.title}`).join('|');
+    return `${activeCategoryMeta.slug}::${activeCategoryMeta.name}::${activeCategoryMeta.icon || ''}::${activeCategoryMeta.color || ''}::${linksSig}`;
+  }, [activeCategoryMeta, categoryLinks]);
+
   const portableShare = useMemo(() => {
     return encodeCategorySharePayload(activeCategoryMeta, categoryLinks);
-  }, [activeCategoryMeta, categoryLinks]);
+    // Recompute only when the actual shared category or its bookmark items change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shareContentKey]);
 
   // Register a short-code cloud share in the background so the short code & QR work across devices
   useEffect(() => {
@@ -117,30 +138,35 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, activeCategoryMeta, categoryLinks, portableShare.shareCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, shareContentKey, portableShare.shareCode]);
 
   const activeShareCode = serverShare?.shortCode || portableShare.shareCode;
   const activeShareUrl = serverShare?.shareUrl || portableShare.shareUrl;
 
   useEffect(() => {
-    if (isOpen && canvasRef.current) {
-      QRCode.toCanvas(
-        canvasRef.current,
-        activeShareUrl,
-        {
-          width: 148,
-          margin: 2,
-          errorCorrectionLevel: 'M',
-          color: {
-            dark: '#09090b',
-            light: '#ffffff',
-          },
+    const canvas = canvasRef.current;
+    if (!isOpen || !canvas) return;
+
+    QRCode.toCanvas(
+      canvas,
+      activeShareUrl,
+      {
+        width: 148,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: {
+          dark: '#09090b',
+          light: '#ffffff',
         },
-        (error) => {
-          if (error) console.error('QR render error:', error);
-        }
-      );
-    }
+      },
+      (error) => {
+        // Keep CSS dimensions fixed at 148x148 regardless of QR version density
+        canvas.style.width = '148px';
+        canvas.style.height = '148px';
+        if (error) console.error('QR render error:', error);
+      }
+    );
   }, [isOpen, activeShareUrl]);
 
   if (!isOpen) return null;
@@ -159,20 +185,28 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
     },
   ];
 
+  const writeClipboard = (text: string) => {
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(text).catch(() => {});
+    }
+  };
+
   const handleCopyShortCode = () => {
     playRetroClick();
-    navigator.clipboard.writeText(activeShareCode);
+    writeClipboard(activeShareCode);
     setCopiedCode(true);
     onShowToast('Share code copied!');
-    setTimeout(() => setCopiedCode(false), 2000);
+    if (copyCodeTimerRef.current) window.clearTimeout(copyCodeTimerRef.current);
+    copyCodeTimerRef.current = window.setTimeout(() => setCopiedCode(false), 2000);
   };
 
   const handleCopyShareUrl = () => {
     playRetroClick();
-    navigator.clipboard.writeText(activeShareUrl);
+    writeClipboard(activeShareUrl);
     setCopiedUrl(true);
     onShowToast('Share URL copied!');
-    setTimeout(() => setCopiedUrl(false), 2000);
+    if (copyUrlTimerRef.current) window.clearTimeout(copyUrlTimerRef.current);
+    copyUrlTimerRef.current = window.setTimeout(() => setCopiedUrl(false), 2000);
   };
 
   const handleDownloadQr = () => {
@@ -213,11 +247,12 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 rounded-2xl bg-white/[0.025] border border-white/[0.08]">
           {/* Left: High-Contrast Fixed-Size QR Code */}
           <div className="flex flex-col items-center justify-center shrink-0">
-            <div className="p-2.5 bg-white rounded-xl shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-white/20 flex items-center justify-center">
+            <div className="w-[168px] h-[168px] p-2.5 bg-white rounded-xl shadow-[0_12px_30px_rgba(0,0,0,0.6)] border border-white/20 flex items-center justify-center overflow-hidden">
               <canvas
                 ref={canvasRef}
-                style={{ width: 148, height: 148 }}
-                className="w-[148px] h-[148px] rounded-md block"
+                width={148}
+                height={148}
+                className="!w-[148px] !h-[148px] max-w-full rounded-md block"
               />
             </div>
             <span className="text-[11px] text-zinc-400 mt-2 text-center font-medium">

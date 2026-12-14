@@ -7,7 +7,6 @@ import {
   SecurityCheckIcon,
   PreferenceHorizontalIcon,
   Notification03Icon,
-  Cancel01Icon,
   CloudUploadIcon,
   CloudDownloadIcon,
   Logout01Icon,
@@ -26,6 +25,10 @@ import { playRetroClick, playRetroBeep } from '../utils/sound.ts';
 import { compressAvatarFile } from '../utils/avatarUtils.ts';
 import { GlassSelect } from './ui/GlassSelect.tsx';
 import { ToastVariant } from './ui/Toast.tsx';
+import {
+  MobileAndroidSettings,
+  MobileSettingsSubView,
+} from './mobile/MobileAndroidSettings.tsx';
 
 interface ProfileSettingsPageProps {
   user: UserProfile;
@@ -85,6 +88,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     onClose,
   }) => {
     const [activeSection, setActiveSection] = useState<SettingsSection>('account');
+    const [mobileSubView, setMobileSubView] = useState<MobileSettingsSubView>('root');
 
     // Parse default first & last name from displayName
     const nameParts = (user.displayName || 'LINKHUB User').trim().split(/\s+/);
@@ -160,6 +164,10 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
     useEffect(() => {
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Escape') {
+          if (typeof window !== 'undefined' && window.innerWidth < 768 && mobileSubView !== 'root') {
+            setMobileSubView('root');
+            return;
+          }
           onClose();
         }
       };
@@ -170,7 +178,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         document.body.style.overflow = prevOverflow;
         window.removeEventListener('keydown', handleKeyDown);
       };
-    }, [onClose]);
+    }, [onClose, mobileSubView]);
 
     const triggerSavedMessage = (msg: string, variant: ToastVariant = 'success') => {
       onShowToast?.(msg, variant);
@@ -277,25 +285,25 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
       {
         id: 'account',
         label: 'Account',
-        subtitle: 'Manage your profile identity, photo, and regional timezone.',
+        subtitle: 'Update your name, email, photo, and timezone.',
         icon: UserCircleIcon,
       },
       {
         id: 'security',
         label: 'Security',
-        subtitle: 'Configure your 6-digit vault passcode and recovery question.',
+        subtitle: 'Set your 6-digit PIN and recovery question.',
         icon: ShieldKeyIcon,
       },
       {
         id: 'tools',
-        label: 'Vault Tools',
-        subtitle: 'Import bookmarks, export backups, scan share codes, or lock your session.',
+        label: 'Backups & QR',
+        subtitle: 'Import bookmarks, export backups, scan share codes, or lock.',
         icon: PreferenceHorizontalIcon,
       },
       {
         id: 'notifications',
         label: 'Preferences',
-        subtitle: 'Customize auto-lock protection, sound feedback, and save animations.',
+        subtitle: 'Control auto-lock, click sounds, and save confetti.',
         icon: Notification03Icon,
       },
     ];
@@ -705,10 +713,10 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
               ]
             : []),
           {
-            title: 'Lock Vault Session',
-            desc: 'Immediately engage the vault lock screen on this browser window.',
+            title: 'Lock Screen Now',
+            desc: 'Lock this browser window right away.',
             icon: LockSync01Icon,
-            actionLabel: 'Lock Vault Now',
+            actionLabel: 'Lock Now',
             onClick: () => {
               playRetroClick();
               onLockVault();
@@ -774,7 +782,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
             {[
               {
                 title: 'Auto-Lock When Switching Tabs',
-                desc: 'Automatically lock your vault session whenever you leave or switch to another browser tab.',
+                desc: 'Lock automatically when you switch to another browser tab.',
                 icon: SecurityCheckIcon,
                 checked: autoLockOnTabSwitch,
                 onChange: () => {
@@ -784,8 +792,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
                 },
               },
               {
-                title: 'Tactile Sound Effects',
-                desc: 'Play crisp subtle click feedback when unlocking the vault or interacting with controls.',
+                title: 'Sound Effects',
+                desc: 'Play click sounds when unlocking or tapping buttons.',
                 icon: VolumeHighIcon,
                 checked: soundEffects,
                 onChange: () => {
@@ -795,8 +803,8 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
                 },
               },
               {
-                title: 'Celebration Confetti',
-                desc: 'Show a subtle amber confetti burst when saving new bookmarks or importing collections.',
+                title: 'Save Confetti',
+                desc: 'Show confetti when saving bookmarks or importing links.',
                 icon: SparklesIcon,
                 checked: confettiOnSave,
                 onChange: () => {
@@ -858,85 +866,70 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         />
 
         {/* =================================================================
-            MOBILE / COMPACT VIEWPORT SHEET (< md)
+            MOBILE / ANDROID SYSTEM SETTINGS VIEW (< md)
            ================================================================= */}
-        <div className="md:hidden w-full rounded-xl bg-[#121215] border border-white/[0.1] shadow-[0_24px_64px_rgba(0,0,0,0.9)] flex flex-col max-h-[88dvh] overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-white/[0.07] bg-[#0c0c10] flex items-center justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-[#ff9000] inline-flex items-center justify-center shrink-0">
-                <HugeiconsIcon icon={Settings02Icon} size={20} strokeWidth={1.9} />
-              </span>
-              <div className="min-w-0">
-                <h1 className="font-title text-[15px] font-bold text-white leading-tight truncate">
-                  Settings
-                </h1>
-                <p className="text-[11px] text-zinc-400 truncate">{fullName}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  onSignOut();
-                }}
-                aria-label="Sign out"
-                title="Sign out"
-                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-red-400 hover:bg-red-500/10 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <HugeiconsIcon icon={Logout01Icon} size={17} strokeWidth={1.9} />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  onClose();
-                }}
-                aria-label="Close settings"
-                className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={2} />
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile Section Tabs */}
-          <nav
-            aria-label="Mobile settings sections"
-            className="px-3 py-2 border-b border-white/[0.07] bg-[#0f0f13] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"
-          >
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    playRetroClick();
-                    setActiveSection(item.id);
-                  }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
-                    isActive
-                      ? 'bg-[#1a1a22] border-[#ff9000]/45 text-white font-semibold'
-                      : 'bg-transparent border-transparent text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  <HugeiconsIcon
-                    icon={item.icon}
-                    size={15}
-                    strokeWidth={1.9}
-                    className={isActive ? 'text-[#ff9000]' : 'text-zinc-500'}
-                  />
-                  <span className="font-title">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {renderContentBody()}
-        </div>
+        <MobileAndroidSettings
+          subView={mobileSubView}
+          onChangeSubView={setMobileSubView}
+          onClose={onClose}
+          fullName={fullName}
+          initials={initials}
+          email={email}
+          photoURL={photoURL}
+          firstName={firstName}
+          lastName={lastName}
+          timezone={timezone}
+          timezoneOptions={TIMEZONES}
+          onChangeFirstName={setFirstName}
+          onChangeLastName={setLastName}
+          onChangeEmail={setEmail}
+          onChangeTimezone={setTimezone}
+          onPickPhoto={() => fileInputRef.current?.click()}
+          onRemovePhoto={handleRemovePhoto}
+          onSaveAccount={handleSaveAccount}
+          hasConfiguredPin={hasConfiguredPin}
+          hasConfiguredRecoveryAnswer={hasConfiguredRecoveryAnswer}
+          pinInput={pinInput}
+          onChangePinInput={setPinInput}
+          showPinInput={showPinInput}
+          onToggleShowPin={() => setShowPinInput((v) => !v)}
+          onRemovePin={() => onSavePin(null)}
+          securityQuestion={securityQuestion}
+          securityQuestions={SECURITY_QUESTIONS}
+          onChangeSecurityQuestion={setSecurityQuestion}
+          securityAnswer={securityAnswer}
+          onChangeSecurityAnswer={setSecurityAnswer}
+          showRecoveryAnswer={showRecoveryAnswer}
+          onToggleShowRecoveryAnswer={() => setShowRecoveryAnswer((v) => !v)}
+          onSaveSecurity={handleSaveSecurity}
+          autoLockOnTabSwitch={autoLockOnTabSwitch}
+          onToggleAutoLock={() => {
+            const next = !autoLockOnTabSwitch;
+            setAutoLockOnTabSwitch(next);
+            void onSaveProfile({ autoLockMinutes: next ? 1 : 0 });
+          }}
+          soundEffects={soundEffects}
+          onToggleSound={() => {
+            const next = !soundEffects;
+            setSoundEffects(next);
+            void onSaveProfile({ soundEnabled: next });
+          }}
+          confettiOnSave={confettiOnSave}
+          onToggleConfetti={() => {
+            const next = !confettiOnSave;
+            setConfettiOnSave(next);
+            void onSaveProfile({ confettiEnabled: next });
+          }}
+          linksCount={linksCount}
+          favoritesCount={favoritesCount}
+          categoriesCount={categoriesCount}
+          saving={saving}
+          onLockVault={onLockVault}
+          onImportClick={onImportClick}
+          onExportClick={onExportClick}
+          onScanQrClick={onScanQrClick}
+          onSignOut={onSignOut}
+        />
 
         {/* =================================================================
             DESKTOP TWO-PANE SETTINGS MODAL (>= md)
@@ -955,7 +948,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
                     Settings
                   </h1>
                   <p className="text-[11px] text-zinc-500 truncate mt-0.5">
-                    Workspace & vault controls
+                    Account, security, and backups
                   </p>
                 </div>
               </div>

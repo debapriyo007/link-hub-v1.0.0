@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { BookmarkPlus } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { QrCodeIcon } from '@hugeicons/core-free-icons';
+import { QrCodeIcon, QrCodeScanIcon } from '@hugeicons/core-free-icons';
 import {
   PiMagnifyingGlassBold,
   PiFadersHorizontalDuotone,
@@ -815,7 +815,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
               }`}
             >
-              <PiScanDuotone size={19} />
+              <HugeiconsIcon icon={QrCodeScanIcon} size={19} strokeWidth={1.85} />
             </button>
 
             <div className="relative" ref={toolsMenuRef}>

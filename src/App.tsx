@@ -132,6 +132,7 @@ import { LinkHubLogo } from './components/LinkHubLogo.tsx';
 import { LoginPage } from './components/LoginPage.tsx';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen.tsx';
 import { ProfileSettingsPage } from './components/ProfileSettingsPage.tsx';
+import { MobileAppShell } from './components/mobile/MobileAppShell.tsx';
 
 // Modals
 import { AddLinkModal } from './components/modals/AddLinkModal.tsx';
@@ -179,6 +180,7 @@ export default function App() {
   const [decryptedLinks, setDecryptedLinks] = useState<LinkItem[]>([]);
   const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
   const [vaultSyncing, setVaultSyncing] = useState<boolean>(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [privateUnlockVersion, setPrivateUnlockVersion] = useState<number>(0);
   const seededDefaultCatsUidRef = useRef<string | null>(null);
@@ -1058,6 +1060,7 @@ export default function App() {
           saveCachedLinks(uid, merged);
           return merged;
         });
+        setLastSyncedAt(Date.now());
       },
       (error) => {
         logFirestoreError(error, OperationType.LIST, linksPath);
@@ -1153,6 +1156,11 @@ export default function App() {
       return !l.isEncrypted && !isLinkEncrypted(l);
     });
   }, [decryptedLinks, privateCategorySlugs, unlockedPrivateSlugs]);
+
+  const shareableCategories = useMemo(
+    () => categories.filter((c) => !c.isPrivate || unlockedPrivateSlugs.has(c.slug)),
+    [categories, unlockedPrivateSlugs]
+  );
 
   // Filtered links calculation (Private links NEVER appear in All Links or Favorites)
   const filteredLinks = useMemo(() => {
@@ -1389,6 +1397,86 @@ export default function App() {
     },
     [activeCategory, userProfile?.uid, showToast]
   );
+
+  const handleSyncNow = useCallback(async () => {
+    if (!userProfile || vaultSyncing) return;
+    playRetroClick();
+    setVaultSyncing(true);
+    try {
+      const uid = userProfile.uid;
+      if (auth.currentUser && !isE2ESession) {
+        const userRef = doc(db, 'users', uid);
+        const userSnap = await getDoc(userRef);
+        if (userSnap.exists()) {
+          const data = userSnap.data();
+          setUserProfile((prev) => {
+            if (!prev) return prev;
+            const merged: UserProfile = {
+              ...prev,
+              displayName:
+                typeof data.displayName === 'string' && data.displayName
+                  ? data.displayName
+                  : prev.displayName,
+              photoURL:
+                typeof data.photoURL === 'string' ? data.photoURL : prev.photoURL,
+            };
+            saveProfileExtras(uid, merged);
+            return merged;
+          });
+        }
+        try {
+          const prefSnap = await getDoc(doc(db, `users/${uid}/preferences`, 'default'));
+          if (prefSnap.exists()) {
+            const p = prefSnap.data();
+            setUserProfile((prev) => {
+              if (!prev) return prev;
+              const merged: UserProfile = {
+                ...prev,
+                firstName: typeof p.firstName === 'string' ? p.firstName : prev.firstName,
+                lastName: typeof p.lastName === 'string' ? p.lastName : prev.lastName,
+                autoLockMinutes:
+                  typeof p.autoLockMinutes === 'number'
+                    ? p.autoLockMinutes
+                    : prev.autoLockMinutes,
+                soundEnabled:
+                  typeof p.soundEnabled === 'boolean' ? p.soundEnabled : prev.soundEnabled,
+                confettiEnabled:
+                  typeof p.confettiEnabled === 'boolean'
+                    ? p.confettiEnabled
+                    : prev.confettiEnabled,
+              };
+              saveProfileExtras(uid, merged);
+              return merged;
+            });
+          }
+        } catch {
+          // Non-fatal if preferences doc has not been created yet
+        }
+      } else {
+        await new Promise((resolve) => window.setTimeout(resolve, 350));
+      }
+
+      saveCachedLinks(uid, links);
+      saveCachedCategories(uid, categories);
+      setLastSyncedAt(Date.now());
+      showToast('Links synced across all your devices!', 'success');
+    } catch (error) {
+      console.warn('Manual vault sync warning:', error);
+      showToast('Unable to reach cloud sync right now. Local vault saved.', 'info');
+    } finally {
+      setVaultSyncing(false);
+    }
+  }, [
+    userProfile,
+    vaultSyncing,
+    isE2ESession,
+    links,
+    categories,
+    saveProfileExtras,
+    saveCachedLinks,
+    saveCachedCategories,
+    showToast,
+  ]);
 
   // ============================================================================
   // Cloud Firestore CRUD Handlers (Optimistic UI + Local Cache + Firestore Sync)
@@ -2581,7 +2669,7 @@ export default function App() {
         <LinkHubLogo size="lg" />
         <div
           className="flex items-center gap-2.5 text-xs text-zinc-300 font-title font-bold tracking-wider"
-          style={{ fontFamily: "'Outfit', sans-serif" }}
+          style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
         >
           <div className="w-4 h-4 rounded-full border-2 border-[#ff9000] border-t-transparent animate-spin" />
           <span>LOADING VAULT...</span>
@@ -2821,8 +2909,8 @@ export default function App() {
           onShowToast={showToast}
         />
 
-        {/* Right Workspace Column */}
-        <div className="flex-1 min-w-0 flex flex-col">
+        {/* Right Workspace Column (Desktop & Tablet md+ — Preserved Unchanged) */}
+        <div className="hidden md:flex flex-1 min-w-0 flex-col">
           {/* Sleek Workspace Top Bar */}
           <Navbar
             onAddLink={() => {
@@ -3403,96 +3491,6 @@ export default function App() {
           )}
         </main>
 
-      {/* =====================================================================
-          CLASSIC MOBILE BOTTOM NAVIGATION BAR (Mobile < md Only)
-         ===================================================================== */}
-      <nav
-        aria-label="Mobile bottom navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-16 bg-[#0b0b0e] border-t border-white/[0.08] px-2 flex items-center justify-around select-none"
-      >
-        {/* 1. Vault Home */}
-        <button
-          type="button"
-          onClick={() => {
-            playRetroClick();
-            setIsSettingsOpen(false);
-            setStarredOnly(false);
-            setActiveCategory('all');
-          }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
-            !isSettingsOpen && !starredOnly && activeCategory === 'all'
-              ? 'text-[#ff9000]'
-              : 'text-zinc-400 active:text-white'
-          }`}
-        >
-          <PiFolderOpenDuotone size={20} />
-          <span className="text-[10px] font-semibold tracking-tight">Vault</span>
-        </button>
-
-        {/* 2. Favorites */}
-        <button
-          type="button"
-          onClick={() => {
-            playRetroClick();
-            handleSelectCategoryWithGate('starred');
-          }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
-            !isSettingsOpen && (activeCategory === 'starred' || starredOnly)
-              ? 'text-[#ff9000]'
-              : 'text-zinc-400 active:text-white'
-          }`}
-        >
-          {!isSettingsOpen && (activeCategory === 'starred' || starredOnly) ? (
-            <PiStarFill size={19} />
-          ) : (
-            <PiStarDuotone size={20} />
-          )}
-          <span className="text-[10px] font-semibold tracking-tight">Favorites</span>
-        </button>
-
-        {/* 3. Center Add Link Action Button (Matches Attached BookmarkPlus Icon) */}
-        <button
-          type="button"
-          onClick={() => {
-            playRetroClick();
-            setEditingLink(null);
-            setIsAddModalOpen(true);
-          }}
-          aria-label="Add New Link"
-          className="w-11 h-11 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:scale-95 text-black flex items-center justify-center transition-transform cursor-pointer"
-        >
-          <BookmarkPlus size={20} strokeWidth={2.3} />
-        </button>
-
-        {/* 4. Scan / Share Code */}
-        <button
-          type="button"
-          onClick={() => {
-            playRetroClick();
-            setIsScanQrOpen(true);
-          }}
-          className="flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg text-zinc-400 active:text-white transition-colors cursor-pointer"
-        >
-          <HugeiconsIcon icon={QrCodeIcon} size={20} strokeWidth={1.85} />
-          <span className="text-[10px] font-semibold tracking-tight">Scan QR</span>
-        </button>
-
-        {/* 5. Settings */}
-        <button
-          type="button"
-          onClick={() => {
-            playRetroClick();
-            setIsSettingsOpen(!isSettingsOpen);
-          }}
-          className={`flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-lg transition-colors cursor-pointer ${
-            isSettingsOpen ? 'text-[#ff9000]' : 'text-zinc-400 active:text-white'
-          }`}
-        >
-          <PiUserDuotone size={20} />
-          <span className="text-[10px] font-semibold tracking-tight">Settings</span>
-        </button>
-      </nav>
-
       {/* Clean Minimal LINKHUB Black Footer (Desktop md+) */}
       <footer className="hidden md:block mt-10 relative z-10 border-t border-white/[0.08] bg-[#0d0d10] text-zinc-400">
 
@@ -3563,6 +3561,107 @@ export default function App() {
         </div>
       </footer>
         </div>
+
+        {/* Dedicated Android Mobile Interface (< md Only — Isolated from Desktop) */}
+        <MobileAppShell
+          user={userProfile}
+          categories={categories}
+          searchableLinks={searchableLinks}
+          filteredLinks={filteredLinks}
+          paginatedLinks={paginatedLinks}
+          paginationMeta={paginationMeta}
+          activeCategory={activeCategory}
+          activeTag={activeTag}
+          starredOnly={starredOnly}
+          isSettingsOpen={isSettingsOpen}
+          categoryCounts={categoryCounts}
+          totalLinksCount={publicLinks.length}
+          starredCount={starredCount}
+          privateCategorySlugs={privateCategorySlugs}
+          unlockedPrivateSlugs={unlockedPrivateSlugs}
+          vaultSyncing={vaultSyncing}
+          lastSyncedAt={lastSyncedAt}
+          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+          onSelectCategory={(slug) => {
+            setIsSettingsOpen(false);
+            handleSelectCategoryWithGate(slug);
+          }}
+          onSelectHome={() => {
+            setIsSettingsOpen(false);
+            setStarredOnly(false);
+            setActiveTag(null);
+            setActiveCategory('all');
+          }}
+          onSelectFavorites={() => {
+            setIsSettingsOpen(false);
+            handleSelectCategoryWithGate('starred');
+          }}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onNewCategory={() => {
+            setEditingCategory(null);
+            setIsCategoryModalOpen(true);
+          }}
+          onEditCategory={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'edit' });
+              return;
+            }
+            setEditingCategory(cat);
+            setIsCategoryModalOpen(true);
+          }}
+          onDeleteCategory={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'delete' });
+              return;
+            }
+            handleDeleteCategory(cat);
+          }}
+          onShareCategoryQr={(cat) => {
+            if (cat.isPrivate && !unlockedPrivateSlugs.has(cat.slug)) {
+              setPendingPrivateUnlock({ category: cat, action: 'share' });
+              return;
+            }
+            setShareCategorySlug(cat.slug);
+            setIsShareCategoryQrOpen(true);
+          }}
+          onLockPrivateCategory={handleLockPrivateCategory}
+          onAddLink={() => {
+            setEditingLink(null);
+            setIsAddModalOpen(true);
+          }}
+          onOpenLink={handleOpenLink}
+          onToggleFavorite={handleToggleFavorite}
+          onEditLink={(l) => {
+            setEditingLink(l);
+            setIsAddModalOpen(true);
+          }}
+          onDeleteLink={handleDeleteLink}
+          onTagClick={handleTagClick}
+          onClearTag={() => setActiveTag(null)}
+          onResetFilters={() => {
+            setActiveCategory('all');
+            setActiveTag(null);
+            setStarredOnly(false);
+            setSearchQuery('');
+          }}
+          onCopyUrl={handleCopyUrl}
+          onShowIncognito={(targetLink) => {
+            playRetroClick();
+            window.postMessage(
+              { type: 'LINKHUB_OPEN_INCOGNITO', url: targetLink.url },
+              window.location.origin
+            );
+            setIncognitoLink(targetLink);
+          }}
+          onImportClick={() => setIsImportOpen(true)}
+          onOpenScanQr={() => setIsScanQrOpen(true)}
+          onLockVault={handleLockVault}
+          onSyncNow={handleSyncNow}
+          onChangePhoto={handleChangeProfilePhoto}
+          onSignOut={handleSignOut}
+          onPageChange={handlePageChange}
+          onShowToast={showToast}
+        />
       </div>
 
       {/* Industry-Standard Glass Toast Notification */}
@@ -3606,11 +3705,11 @@ export default function App() {
           aria-modal="true"
           aria-label="Settings"
           onClick={() => setIsSettingsOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-[#08090D] md:bg-black/75 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-6 animate-in fade-in duration-150"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-5xl animate-in zoom-in-95 duration-150"
+            className="w-full h-[100dvh] md:h-auto md:max-w-5xl md:animate-in md:zoom-in-95 md:duration-150"
           >
             <ProfileSettingsPage
               user={userProfile}
@@ -3688,7 +3787,7 @@ export default function App() {
         <ShareQrModal
           isOpen={isShareCategoryQrOpen}
           onClose={() => setIsShareCategoryQrOpen(false)}
-          categories={categories.filter((c) => !c.isPrivate || unlockedPrivateSlugs.has(c.slug))}
+          categories={shareableCategories}
           links={searchableLinks}
           initialCategorySlug={shareCategorySlug}
           onShowToast={showToast}

@@ -37,14 +37,11 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
   return (
     <div className={`inline-flex flex-col select-none ${className}`}>
       <div
-        className={`inline-flex items-center font-extrabold tracking-[-0.03em] leading-none ${sizeConfig.fontSize}`}
-        style={{
-          fontFamily: '"Helvetica Neue", Arial, "Outfit", sans-serif',
-        }}
+        className={`font-title inline-flex items-center font-bold tracking-[-0.02em] leading-none ${sizeConfig.fontSize}`}
       >
-        <span className="text-white font-extrabold leading-none">Link</span>
+        <span className="text-white font-bold leading-none">Link</span>
         <span
-          className={`bg-[#ff9000] text-black font-extrabold leading-none inline-flex items-center justify-center ${sizeConfig.badgePad}`}
+          className={`bg-[#ff9000] text-black font-bold leading-none inline-flex items-center justify-center ${sizeConfig.badgePad}`}
         >
           hub
         </span>

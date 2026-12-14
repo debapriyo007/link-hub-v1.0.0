@@ -525,15 +525,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
               {/* Pending Shared Category Links Ready to Save Banner */}
               {pendingSharedSummary && (
-                <div className="w-full mb-5 p-3.5 rounded-2xl bg-[#ff9000]/12 border border-[#ff9000]/40 text-zinc-100 text-xs flex items-center justify-between gap-3 text-left">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <QrCode size={16} className="text-[#ff9000] shrink-0 mt-0.5" />
+                <div className="w-full mb-5 p-3.5 rounded-xl bg-[#ff9000]/12 border border-[#ff9000]/40 text-zinc-100 text-xs flex items-center justify-between gap-3 text-left">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <QrCode size={34} strokeWidth={1.85} className="text-[#ff9000] shrink-0" />
                     <div className="min-w-0">
-                      <div className="font-bold text-[#ff9000]">
+                      <div className="font-bold text-[13px] text-[#ff9000] leading-snug">
                         {pendingSharedSummary.linkCount} shared link
                         {pendingSharedSummary.linkCount === 1 ? '' : 's'} queued
                       </div>
-                      <div className="text-[11px] text-zinc-300 truncate">
+                      <div className="text-[11.5px] text-zinc-300 leading-snug truncate mt-0.5">
                         Sign in to save &ldquo;{pendingSharedSummary.categoryName}&rdquo; to your vault.
                       </div>
                     </div>
@@ -542,7 +542,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <button
                       type="button"
                       onClick={onOpenScanQr}
-                      className="px-2.5 py-1 rounded-lg bg-[#ff9000]/20 hover:bg-[#ff9000]/30 text-[#ff9000] font-semibold text-[11px] shrink-0 cursor-pointer transition-colors"
+                      className="px-3 py-1.5 rounded-lg bg-[#ff9000]/20 hover:bg-[#ff9000]/30 text-[#ff9000] font-semibold text-[11.5px] shrink-0 cursor-pointer transition-colors"
                     >
                       Edit
                     </button>
