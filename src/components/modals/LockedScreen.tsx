@@ -541,7 +541,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
             /* Android Native Full-Screen PIN Lock Screen */
             <div className="flex-1 flex flex-col justify-between items-center px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {/* Top Section: Brand + Lock Emblem + Prompt + Passcode Indicators */}
-              <div className="w-full flex flex-col items-center text-center pt-1">
+              <div className="w-full flex flex-col items-center text-center pt-1 mt-[clamp(0.5rem,calc((100dvh-600px)*0.32),5.5rem)]">
                 <div className="mb-3.5 opacity-95">
                   <LinkHubLogo size="lg" />
                 </div>

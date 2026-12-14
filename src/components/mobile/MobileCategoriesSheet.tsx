@@ -8,7 +8,6 @@ import {
   StarIcon,
   Delete02Icon,
   QrCodeIcon,
-  LockSync01Icon,
 } from '@hugeicons/core-free-icons';
 import { Category } from '../../types.ts';
 import { formatCategoryName } from '../../utils/vaultLogic.ts';
@@ -214,13 +213,6 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                       <span className="font-title text-[14px] font-bold text-white truncate">
                         {label}
                       </span>
-                      {cat.isPrivate && (
-                        <HugeiconsIcon
-                          icon={LockSync01Icon}
-                          size={13}
-                          className="text-[#FF9500] shrink-0"
-                        />
-                      )}
                     </div>
                     <div className="text-[11px] text-[#A5A5B5] font-mono">
                       {count} {count === 1 ? 'bookmark' : 'bookmarks'}

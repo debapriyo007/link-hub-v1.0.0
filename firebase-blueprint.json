@@ -327,6 +327,13 @@
           "minLength": 0,
           "maxLength": 2048
         },
+        "imagePosition": {
+          "type": "string",
+          "enum": ["center", "top", "bottom", "left", "right"],
+          "description": "Optional CSS object-position focal point for the bookmark card image.",
+          "minLength": 3,
+          "maxLength": 10
+        },
         "faviconUrl": {
           "type": "string",
           "description": "Favicon URL for the bookmark domain.",

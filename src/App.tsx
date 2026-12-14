@@ -1033,6 +1033,13 @@ export default function App() {
             isFavorite: Boolean(data.isFavorite),
             clickCount: typeof data.clickCount === 'number' ? data.clickCount : 0,
             imageUrl: data.imageUrl || '',
+            imagePosition:
+              data.imagePosition === 'top' ||
+              data.imagePosition === 'bottom' ||
+              data.imagePosition === 'left' ||
+              data.imagePosition === 'right'
+                ? data.imagePosition
+                : 'center',
             faviconUrl: data.faviconUrl || '',
             isEncrypted:
               Boolean(data.isEncrypted) ||
@@ -1527,6 +1534,7 @@ export default function App() {
                 tags: sanitized.tags,
                 isFavorite: sanitized.isFavorite,
                 imageUrl: sanitized.imageUrl,
+                imagePosition: sanitized.imagePosition,
                 faviconUrl: sanitized.faviconUrl,
                 isEncrypted: sanitized.isEncrypted,
                 cryptoVersion: sanitized.cryptoVersion,
@@ -1551,6 +1559,7 @@ export default function App() {
             tags: sanitized.tags,
             isFavorite: sanitized.isFavorite,
             imageUrl: sanitized.imageUrl,
+            imagePosition: sanitized.imagePosition,
             faviconUrl: sanitized.faviconUrl,
             isEncrypted: sanitized.isEncrypted,
             cryptoVersion: sanitized.cryptoVersion,

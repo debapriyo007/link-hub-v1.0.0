@@ -1,3 +1,5 @@
+export type ImageFocalPosition = 'center' | 'top' | 'bottom' | 'left' | 'right';
+
 export interface LinkItem {
   id: string;
   userId?: string;
@@ -9,6 +11,7 @@ export interface LinkItem {
   isFavorite: boolean;
   clickCount: number;
   imageUrl: string;
+  imagePosition?: ImageFocalPosition;
   faviconUrl: string;
   createdAt: number;
   updatedAt: number;

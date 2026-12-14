@@ -177,7 +177,7 @@ export async function encryptFieldV2(params: {
   userId: string;
   categorySlug: string;
   linkId: string;
-  fieldName: 'title' | 'url' | 'description' | 'catName' | 'catDesc';
+  fieldName: 'title' | 'url' | 'description' | 'imageUrl' | 'catName' | 'catDesc';
 }): Promise<string> {
   const { plaintext, dek, userId, categorySlug, linkId, fieldName } = params;
   if (!plaintext) return '';
@@ -208,7 +208,7 @@ export async function decryptFieldV2(params: {
   userId: string;
   categorySlug: string;
   linkId: string;
-  fieldName: 'title' | 'url' | 'description' | 'catName' | 'catDesc';
+  fieldName: 'title' | 'url' | 'description' | 'imageUrl' | 'catName' | 'catDesc';
 }): Promise<string> {
   const { ciphertext, dek, userId, categorySlug, linkId, fieldName } = params;
   if (!ciphertext) return '';

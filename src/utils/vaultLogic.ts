@@ -73,6 +73,33 @@ export function getFaviconCandidates(rawUrl: string, explicitFaviconUrl?: string
   return candidates;
 }
 
+/**
+ * Extracts a crisp single-character domain initial for fallback icon badges
+ * when all remote favicon candidates fail or are unavailable.
+ */
+export function getDomainMonogram(domain: string): string {
+  const clean = (domain || '').replace(/^www\./i, '').trim();
+  if (!clean || clean === 'encrypted.linkhub.vault') return '';
+  const match = clean.match(/[a-z0-9]/i);
+  return match ? match[0].toUpperCase() : '';
+}
+
+/**
+ * Skips Google S2 generic 16x16 fallback icons when higher-resolution
+ * candidates (DuckDuckGo or site /favicon.ico) remain to be tried.
+ */
+export function shouldSkipLowResFavicon(
+  src: string,
+  naturalWidth: number,
+  hasMoreCandidates: boolean
+): boolean {
+  if (!hasMoreCandidates || naturalWidth <= 0) return false;
+  if (src.includes('google.com/s2/favicons') && naturalWidth <= 16) {
+    return true;
+  }
+  return false;
+}
+
 export function generateQuickCode(url: string): string {
   let hash = 0;
   for (let i = 0; i < url.length; i++) {

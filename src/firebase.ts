@@ -42,7 +42,7 @@ import {
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import blueprint from '../firebase-blueprint.json';
-import type { LinkItem, Category, UserProfile } from './types.ts';
+import type { LinkItem, Category, UserProfile, ImageFocalPosition } from './types.ts';
 
 // Initialize Firebase App, Firestore, and Auth
 const app = initializeApp(firebaseConfig);
@@ -401,6 +401,8 @@ export function sanitizeCategoryCreate(cat: Partial<Category>, userId: string, o
   };
 }
 
+const VALID_IMAGE_POSITIONS = new Set<string>(LINK_PROPS.imagePosition.enum);
+
 export function sanitizeLinkCreate(link: Partial<LinkItem>, userId: string) {
   const id = sanitizeId(link.id || `link-${Date.now()}`, LINK_PROPS.id.maxLength);
   const cleanUserId = sanitizeId(userId, LINK_PROPS.userId.maxLength);
@@ -418,6 +420,8 @@ export function sanitizeLinkCreate(link: Partial<LinkItem>, userId: string) {
   const clickCount = Math.max(0, Math.min(100000000, Number(link.clickCount) || 0));
   const rawImg = (link.imageUrl || '').trim();
   const imageUrl = rawImg && /^https?:\/\//i.test(rawImg) ? rawImg.slice(0, LINK_PROPS.imageUrl.maxLength) : '';
+  const rawPos = typeof link.imagePosition === 'string' ? link.imagePosition.trim().toLowerCase() : 'center';
+  const imagePosition = (VALID_IMAGE_POSITIONS.has(rawPos) ? rawPos : 'center') as ImageFocalPosition;
   const rawFav = (link.faviconUrl || '').trim();
   const faviconUrl = rawFav && /^https?:\/\//i.test(rawFav) ? rawFav.slice(0, LINK_PROPS.faviconUrl.maxLength) : '';
   const isEncrypted = Boolean(link.isEncrypted);
@@ -434,6 +438,7 @@ export function sanitizeLinkCreate(link: Partial<LinkItem>, userId: string) {
     isFavorite,
     clickCount,
     imageUrl,
+    imagePosition,
     faviconUrl,
     isEncrypted,
     cryptoVersion,

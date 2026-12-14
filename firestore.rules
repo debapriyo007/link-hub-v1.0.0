@@ -167,7 +167,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'id', 'userId', 'title', 'url', 'categorySlug', 'description',
-          'tags', 'isFavorite', 'clickCount', 'imageUrl', 'faviconUrl',
+          'tags', 'isFavorite', 'clickCount', 'imageUrl', 'imagePosition', 'faviconUrl',
           'isEncrypted', 'cryptoVersion', 'createdAt', 'updatedAt'
         ])
         && hasNoPrivilegeFields(data)
@@ -205,6 +205,7 @@ service cloud.firestore {
         && data.imageUrl is string
         && data.imageUrl.size() <= 2048
         && (data.imageUrl.size() == 0 || data.imageUrl.matches('^https?://.*'))
+        && (!('imagePosition' in data) || (data.imagePosition is string && data.imagePosition in ['center', 'top', 'bottom', 'left', 'right']))
         && data.faviconUrl is string
         && data.faviconUrl.size() <= 2048
         && (data.faviconUrl.size() == 0 || data.faviconUrl.matches('^https?://.*'))
@@ -402,7 +403,7 @@ service cloud.firestore {
             || incoming().diff(existing()).affectedKeys().hasOnly(['categorySlug', 'updatedAt'])
             || incoming().diff(existing()).affectedKeys().hasOnly([
               'title', 'url', 'categorySlug', 'description', 'tags',
-              'isFavorite', 'imageUrl', 'faviconUrl', 'isEncrypted', 'cryptoVersion', 'updatedAt'
+              'isFavorite', 'imageUrl', 'imagePosition', 'faviconUrl', 'isEncrypted', 'cryptoVersion', 'updatedAt'
             ])
           );
 

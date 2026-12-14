@@ -250,13 +250,27 @@ export async function encryptLinkForStorageAsync(
       })
     : '';
 
+  const rawImageUrl = (link.imageUrl || '').trim().slice(0, 1300);
+  const encImageUrl = rawImageUrl
+    ? await encryptFieldV2({
+        plaintext: rawImageUrl,
+        dek,
+        userId,
+        categorySlug: privateCategory.slug,
+        linkId,
+        fieldName: 'imageUrl',
+      })
+    : '';
+
   return {
     ...link,
     id: linkId,
     title: encTitle.slice(0, 512),
     url: `${V2_ENC_URL_PREFIX}${encUrl.slice(V2_ENC_PREFIX.length)}`.slice(0, 4096),
     description: encDesc.slice(0, 2048),
-    imageUrl: '',
+    imageUrl: encImageUrl
+      ? `${V2_ENC_URL_PREFIX}${encImageUrl.slice(V2_ENC_PREFIX.length)}`.slice(0, 2048)
+      : '',
     faviconUrl: '',
     isEncrypted: true,
     cryptoVersion: 2,
@@ -319,11 +333,25 @@ export async function decryptLinkInMemoryAsync(
         })
       : link.description || '';
 
+    const imageUrl =
+      link.imageUrl &&
+      (link.imageUrl.startsWith(V2_ENC_URL_PREFIX) || link.imageUrl.startsWith(V2_ENC_PREFIX))
+        ? await decryptFieldV2({
+            ciphertext: link.imageUrl,
+            dek,
+            userId,
+            categorySlug: privateCategory.slug,
+            linkId: link.id,
+            fieldName: 'imageUrl',
+          })
+        : link.imageUrl || '';
+
     return {
       ...link,
       title: title || 'Private Bookmark',
       url: url || 'https://example.com',
       description,
+      imageUrl,
       isEncrypted: true,
       cryptoVersion: 2,
     };
@@ -338,6 +366,7 @@ export function maskedPrivateLink(link: LinkItem): LinkItem {
     title: 'Encrypted Private Link',
     url: 'https://encrypted.linkhub.vault',
     description: 'Unlock this private category with your 6-digit security code to view.',
+    imageUrl: '',
     isEncrypted: true,
   };
 }

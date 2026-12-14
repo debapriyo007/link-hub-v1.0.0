@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { Loader2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Loader2, Eye, RefreshCw, Trash2, AlertCircle } from 'lucide-react';
 import {
   PiLinkSimpleDuotone,
   PiBookmarkSimpleDuotone,
   PiStarFill,
   PiSparkleDuotone,
+  PiImageDuotone,
 } from 'react-icons/pi';
-import { LinkItem, Category } from '../../types.ts';
+import { LinkItem, Category, ImageFocalPosition } from '../../types.ts';
 import { getSecurityHeaders, sanitizeHttpUrl } from '../../firebase.ts';
 import {
   normalizeUrl,
@@ -14,6 +15,12 @@ import {
   formatCategoryName,
   getFaviconUrl,
 } from '../../utils/vaultLogic.ts';
+import {
+  IMAGE_POSITION_OPTIONS,
+  normalizeImagePosition,
+  resolveImageObjectPositionClass,
+  validateBookmarkImageUrl,
+} from '../../utils/thumbnailUtils.ts';
 import { playRetroClick, playRetroBeep, playRetroUnlockChime } from '../../utils/sound.ts';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -30,6 +37,8 @@ interface AddLinkModalProps {
   activeCategorySlug: string;
 }
 
+type PreviewStatus = 'idle' | 'loading' | 'loaded' | 'error';
+
 export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   isOpen,
   onClose,
@@ -39,6 +48,16 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   activeCategorySlug,
 }) => {
   const [url, setUrl] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
+  const [imagePosition, setImagePosition] = useState<ImageFocalPosition>('center');
+  const [previewImageUrl, setPreviewImageUrl] = useState('');
+  const [previewStatus, setPreviewStatus] = useState<PreviewStatus>('idle');
+  const [previewDimensions, setPreviewDimensions] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+  const [imageError, setImageError] = useState('');
+
   const [title, setTitle] = useState('');
   const [categorySlug, setCategorySlug] = useState('study');
   const [description, setDescription] = useState('');
@@ -48,9 +67,27 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   const [error, setError] = useState('');
   const [isAiGenerating, setIsAiGenerating] = useState(false);
 
+  const previewImgRef = useRef<HTMLImageElement>(null);
+
   useEffect(() => {
     if (initialLink) {
       setUrl(initialLink.url || '');
+      const existingImg = (initialLink.imageUrl || '').trim();
+      setImageUrl(existingImg);
+      setImagePosition(normalizeImagePosition(initialLink.imagePosition));
+      if (existingImg) {
+        const validation = validateBookmarkImageUrl(existingImg);
+        if (validation.valid && validation.normalized) {
+          setPreviewImageUrl(validation.normalized);
+          setPreviewStatus('loading');
+        } else {
+          setPreviewImageUrl('');
+          setPreviewStatus('idle');
+        }
+      } else {
+        setPreviewImageUrl('');
+        setPreviewStatus('idle');
+      }
       setTitle(initialLink.title || '');
       setCategorySlug(initialLink.categorySlug || 'study');
       setDescription(initialLink.description || '');
@@ -58,6 +95,10 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       setIsFavorite(initialLink.isFavorite || false);
     } else {
       setUrl('');
+      setImageUrl('');
+      setImagePosition('center');
+      setPreviewImageUrl('');
+      setPreviewStatus('idle');
       setTitle('');
       setCategorySlug(
         activeCategorySlug !== 'all' && activeCategorySlug !== 'starred'
@@ -70,8 +111,26 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
     }
     setCurrentTag('');
     setError('');
+    setImageError('');
+    setPreviewDimensions(null);
     setIsAiGenerating(false);
   }, [initialLink, isOpen, activeCategorySlug, categories]);
+
+  useEffect(() => {
+    const img = previewImgRef.current;
+    if (!img || !previewImageUrl || previewStatus !== 'loading') return;
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        setPreviewStatus('loaded');
+        setPreviewDimensions({ width: img.naturalWidth, height: img.naturalHeight });
+        setImageError('');
+      } else {
+        setPreviewStatus('error');
+        setPreviewDimensions(null);
+        setImageError('Could not load an image from this URL. Check that it points directly to an image.');
+      }
+    }
+  }, [previewImageUrl, previewStatus]);
 
   if (!isOpen) return null;
 
@@ -84,6 +143,59 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       const cleanName = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : domain;
       setTitle(`${cleanName} - Reference Link`);
     }
+  };
+
+  const handlePreviewImage = () => {
+    const trimmed = imageUrl.trim();
+    if (!trimmed) {
+      setPreviewImageUrl('');
+      setPreviewStatus('idle');
+      setPreviewDimensions(null);
+      setImageError('Paste an image URL first to preview.');
+      playRetroBeep();
+      return;
+    }
+
+    const validation = validateBookmarkImageUrl(trimmed);
+    if (!validation.valid) {
+      setPreviewImageUrl('');
+      setPreviewStatus('error');
+      setPreviewDimensions(null);
+      setImageError(validation.error);
+      playRetroBeep();
+      return;
+    }
+
+    playRetroClick();
+    setImageUrl(validation.normalized);
+    setImageError('');
+    setPreviewDimensions(null);
+    if (previewImageUrl === validation.normalized && previewStatus === 'loaded') {
+      // Force reload check if user clicks Preview again on same URL
+      setPreviewStatus('loading');
+    } else {
+      setPreviewImageUrl(validation.normalized);
+      setPreviewStatus('loading');
+    }
+  };
+
+  const handleReplaceImage = () => {
+    playRetroClick();
+    const el = document.getElementById('bookmark-image-url-input') as HTMLInputElement | null;
+    if (el) {
+      el.focus();
+      el.select();
+    }
+  };
+
+  const handleRemoveImage = () => {
+    playRetroClick();
+    setImageUrl('');
+    setImagePosition('center');
+    setPreviewImageUrl('');
+    setPreviewStatus('idle');
+    setPreviewDimensions(null);
+    setImageError('');
   };
 
   const handleAiGenerate = async () => {
@@ -182,6 +294,13 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       return;
     }
 
+    const imgValidation = validateBookmarkImageUrl(imageUrl);
+    if (!imgValidation.valid) {
+      setImageError(imgValidation.error);
+      playRetroBeep();
+      return;
+    }
+
     const cleanTitle = title.trim() || extractDomain(cleanUrl) || cleanUrl;
     const pendingTag = currentTag.trim().toLowerCase().replace(/^#/, '');
     const finalTags =
@@ -204,11 +323,14 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
       description: description.trim(),
       tags: finalTags,
       isFavorite,
-      imageUrl: '',
+      imageUrl: imgValidation.normalized,
+      imagePosition: imgValidation.normalized ? imagePosition : 'center',
       faviconUrl: resolvedFaviconUrl,
     });
     onClose();
   };
+
+  const hasPreviewPanel = Boolean(previewImageUrl) || previewStatus === 'error';
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl">
@@ -220,58 +342,237 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
 
       <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
         <ModalBody className="space-y-4">
-          {/* Row 1: Destination URL (with AI Auto-Fill Button inside input) & Title */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* 1. Destination URL (with AI Auto-Fill Button inside input) */}
+          <Input
+            label="Destination URL"
+            type="text"
+            placeholder="https://example.com"
+            value={url}
+            onChange={(e) => {
+              setUrl(e.target.value);
+              setError('');
+            }}
+            onBlur={handleUrlBlur}
+            required
+            autoFocus
+            errorMessage={error}
+            startContent={<PiLinkSimpleDuotone size={15} className="text-[#ff9000]" />}
+            isClearable
+            onClear={() => setUrl('')}
+            endContent={
+              <button
+                type="button"
+                onClick={handleAiGenerate}
+                disabled={isAiGenerating}
+                title="Generate Title, Description & Tags with AI"
+                aria-label="Generate Title and Description with AI"
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
+                  url.trim()
+                    ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black shadow-xs shadow-[#ff9000]/25'
+                    : 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#ff9000] border border-[#ff9000]/35'
+                }`}
+              >
+                {isAiGenerating ? (
+                  <Loader2 size={11} className="animate-spin" />
+                ) : (
+                  <PiSparkleDuotone size={12} />
+                )}
+                <span>{isAiGenerating ? 'AI...' : 'AI'}</span>
+              </button>
+            }
+          />
+
+          {/* 2. Image URL (Optional) — Placed Directly Below Destination URL */}
+          <div className="flex flex-col gap-2">
             <Input
-              label="Destination URL"
+              id="bookmark-image-url-input"
+              label="Image URL (Optional)"
               type="text"
-              placeholder="https://example.com"
-              value={url}
+              placeholder="Paste image URL here..."
+              value={imageUrl}
               onChange={(e) => {
-                setUrl(e.target.value);
-                setError('');
+                const next = e.target.value;
+                setImageUrl(next);
+                setImageError('');
+                if (!next.trim()) {
+                  setPreviewImageUrl('');
+                  setPreviewStatus('idle');
+                  setPreviewDimensions(null);
+                }
               }}
-              onBlur={handleUrlBlur}
-              required
-              autoFocus
-              errorMessage={error}
-              startContent={<PiLinkSimpleDuotone size={15} className="text-[#ff9000]" />}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handlePreviewImage();
+                }
+              }}
+              errorMessage={imageError}
+              startContent={
+                <PiImageDuotone
+                  size={16}
+                  className={imageUrl.trim() ? 'text-[#ff9000]' : 'text-zinc-400'}
+                />
+              }
               isClearable
-              onClear={() => setUrl('')}
+              onClear={handleRemoveImage}
               endContent={
                 <button
                   type="button"
-                  onClick={handleAiGenerate}
-                  disabled={isAiGenerating}
-                  title="Generate Title, Description & Tags with AI"
-                  aria-label="Generate Title and Description with AI"
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
-                    url.trim()
-                      ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black shadow-xs shadow-[#ff9000]/25'
-                      : 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#ff9000] border border-[#ff9000]/35'
+                  onClick={handlePreviewImage}
+                  aria-label="Preview image URL"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
+                    imageUrl.trim()
+                      ? 'bg-[#ff9000]/20 hover:bg-[#ff9000] text-[#ff9000] hover:text-black border border-[#ff9000]/40'
+                      : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.1]'
                   }`}
                 >
-                  {isAiGenerating ? (
-                    <Loader2 size={11} className="animate-spin" />
+                  {previewStatus === 'loading' ? (
+                    <Loader2 size={12} className="animate-spin" />
                   ) : (
-                    <PiSparkleDuotone size={12} />
+                    <Eye size={12} />
                   )}
-                  <span>{isAiGenerating ? 'AI...' : 'AI'}</span>
+                  <span>Preview</span>
                 </button>
               }
             />
 
-            <Input
-              label="Title / Name"
-              type="text"
-              placeholder="Enter bookmark title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              startContent={<PiBookmarkSimpleDuotone size={15} className="text-zinc-400" />}
-            />
+            {/* Live Image Preview Container (Uses the Exact User-Supplied Image URL) */}
+            {hasPreviewPanel && (
+              <div
+                data-testid="image-url-preview-panel"
+                className="rounded-xl border border-white/[0.1] bg-[#0c0d11] overflow-hidden"
+              >
+                {previewImageUrl && previewStatus !== 'error' && (
+                  <div className="relative w-full h-36 sm:h-40 bg-[#141418] overflow-hidden">
+                    {previewStatus === 'loading' && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#141418] z-10">
+                        <Loader2 size={20} className="animate-spin text-[#ff9000]" />
+                        <span className="text-[11px] font-medium text-zinc-400">
+                          Loading preview...
+                        </span>
+                      </div>
+                    )}
+
+                    <img
+                      ref={previewImgRef}
+                      src={previewImageUrl}
+                      alt="Bookmark preview"
+                      referrerPolicy="no-referrer"
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        if (img.naturalWidth > 0) {
+                          setPreviewStatus('loaded');
+                          setPreviewDimensions({
+                            width: img.naturalWidth,
+                            height: img.naturalHeight,
+                          });
+                          setImageError('');
+                        } else {
+                          setPreviewStatus('error');
+                          setPreviewDimensions(null);
+                          setImageError(
+                            'Could not load an image from this URL. Check that it points directly to an image.'
+                          );
+                        }
+                      }}
+                      onError={() => {
+                        setPreviewStatus('error');
+                        setPreviewDimensions(null);
+                        setImageError(
+                          'Could not load an image from this URL. Check that it points directly to an image.'
+                        );
+                      }}
+                      className={`w-full h-full object-cover ${resolveImageObjectPositionClass(
+                        imagePosition
+                      )} transition-opacity duration-200 ${
+                        previewStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0c0d11]/90 to-transparent"
+                    />
+                  </div>
+                )}
+
+                {previewStatus === 'error' && (
+                  <div className="px-3.5 py-3 flex items-center gap-2.5 text-xs text-red-400 bg-red-500/[0.06] border-b border-white/[0.06]">
+                    <AlertCircle size={15} className="shrink-0" />
+                    <span className="flex-1 leading-snug">
+                      {imageError || 'Image preview could not be loaded.'}
+                    </span>
+                  </div>
+                )}
+
+                {/* Focal Position + Replace / Remove Bar */}
+                <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#0f1015] border-t border-white/[0.06]">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    {previewStatus === 'loaded' && (
+                      <>
+                        <span className="text-[11px] font-medium text-zinc-400 mr-0.5">
+                          Crop:
+                        </span>
+                        {IMAGE_POSITION_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              playRetroClick();
+                              setImagePosition(opt.value);
+                            }}
+                            aria-pressed={imagePosition === opt.value}
+                            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
+                              imagePosition === opt.value
+                                ? 'bg-[#ff9000] text-black'
+                                : 'bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                        {previewDimensions && (
+                          <span className="font-mono text-[10.5px] text-zinc-500 ml-1 tabular-nums">
+                            {previewDimensions.width}×{previewDimensions.height}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                    <button
+                      type="button"
+                      onClick={handleReplaceImage}
+                      className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] font-semibold text-zinc-200 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <RefreshCw size={11} />
+                      <span>Replace</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveImage}
+                      className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[11px] font-semibold text-red-400 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <Trash2 size={11} />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Row 2: Category selection grid (Wider so all category names are fully visible) */}
+          {/* 3. Title / Name */}
+          <Input
+            label="Title / Name"
+            type="text"
+            placeholder="Enter bookmark title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            startContent={<PiBookmarkSimpleDuotone size={15} className="text-zinc-400" />}
+          />
+
+          {/* 4. Category selection grid */}
           <div className="flex flex-col gap-1.5 text-left">
             <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-semibold text-zinc-300">Category</label>
@@ -302,7 +603,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
             </div>
           </div>
 
-          {/* Row 3: Description & Tags */}
+          {/* 5. Description & Tags */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5 text-left">
               <label className="text-xs font-semibold text-zinc-300">
@@ -362,7 +663,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
             </div>
           </div>
 
-          {/* Options: Favorite */}
+          {/* 6. Options: Favorite */}
           <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2.5">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input

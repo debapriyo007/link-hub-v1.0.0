@@ -309,6 +309,31 @@ test('getFaviconCandidates generates real site favicon fallback URLs and skips e
   assert.deepEqual(getFaviconCandidates('https://encrypted.linkhub.vault/ENC2:abc'), []);
 });
 
+test('getDomainMonogram and shouldSkipLowResFavicon handle clean fallbacks', async () => {
+  const { getDomainMonogram, shouldSkipLowResFavicon } = await import('./vaultLogic.ts');
+  assert.equal(getDomainMonogram('github.com'), 'G');
+  assert.equal(getDomainMonogram('www.stripe.com'), 'S');
+  assert.equal(getDomainMonogram('encrypted.linkhub.vault'), '');
+  assert.equal(getDomainMonogram(''), '');
+
+  assert.equal(
+    shouldSkipLowResFavicon('https://www.google.com/s2/favicons?domain=example.com&sz=128', 16, true),
+    true
+  );
+  assert.equal(
+    shouldSkipLowResFavicon('https://www.google.com/s2/favicons?domain=example.com&sz=128', 128, true),
+    false
+  );
+  assert.equal(
+    shouldSkipLowResFavicon('https://www.google.com/s2/favicons?domain=example.com&sz=128', 16, false),
+    false
+  );
+  assert.equal(
+    shouldSkipLowResFavicon('https://icons.duckduckgo.com/ip3/example.com.ico', 16, true),
+    false
+  );
+});
+
 test('generateUniqueCategorySlug handles duplicates, reserved slugs, and non-ASCII names', async () => {
   const { generateUniqueCategorySlug } = await import('./vaultLogic.ts');
   assert.equal(generateUniqueCategorySlug('Research', ['study', 'development']), 'research');
@@ -396,6 +421,113 @@ test('mergeCategoriesWithPendingLocal preserves in-flight optimistic categories 
   assert.equal(freshVault.missingDefaults.length, 1);
   assert.equal(freshVault.mergedCategories[0].id, 'study');
 });
+
+test('validateBookmarkImageUrl validates optional image URLs and blocks unsafe schemes', async () => {
+  const { validateBookmarkImageUrl } = await import('./thumbnailUtils.ts');
+
+  assert.deepEqual(validateBookmarkImageUrl(''), { valid: true, normalized: '', error: '' });
+  assert.deepEqual(validateBookmarkImageUrl('   '), { valid: true, normalized: '', error: '' });
+
+  const httpsValid = validateBookmarkImageUrl('https://images.unsplash.com/photo-123?auto=format&fit=crop&w=1200');
+  assert.equal(httpsValid.valid, true);
+  assert.equal(httpsValid.normalized, 'https://images.unsplash.com/photo-123?auto=format&fit=crop&w=1200');
+
+  const bareHost = validateBookmarkImageUrl('cdn.example.com/banner.webp');
+  assert.equal(bareHost.valid, true);
+  assert.equal(bareHost.normalized, 'https://cdn.example.com/banner.webp');
+
+  const localDev = validateBookmarkImageUrl('http://localhost:3000/assets/aistudio/image_d0822882.png');
+  assert.equal(localDev.valid, true);
+
+  assert.equal(validateBookmarkImageUrl('javascript:alert(1)').valid, false);
+  assert.equal(validateBookmarkImageUrl('data:image/png;base64,iVBOR').valid, false);
+  assert.equal(validateBookmarkImageUrl('blob:https://example.com/123').valid, false);
+  assert.equal(validateBookmarkImageUrl('not-a-valid-url').valid, false);
+  assert.equal(validateBookmarkImageUrl(`https://example.com/${'a'.repeat(2050)}.jpg`).valid, false);
+});
+
+test('normalizeImagePosition and resolveImageObjectPositionClass map focal points safely', async () => {
+  const { normalizeImagePosition, resolveImageObjectPositionClass } = await import('./thumbnailUtils.ts');
+
+  assert.equal(normalizeImagePosition(undefined), 'center');
+  assert.equal(normalizeImagePosition('invalid'), 'center');
+  assert.equal(normalizeImagePosition('TOP'), 'top');
+  assert.equal(normalizeImagePosition('bottom'), 'bottom');
+  assert.equal(normalizeImagePosition('left'), 'left');
+  assert.equal(normalizeImagePosition('right'), 'right');
+
+  assert.equal(resolveImageObjectPositionClass('top'), 'object-top');
+  assert.equal(resolveImageObjectPositionClass('bottom'), 'object-bottom');
+  assert.equal(resolveImageObjectPositionClass('left'), 'object-left');
+  assert.equal(resolveImageObjectPositionClass('right'), 'object-right');
+  assert.equal(resolveImageObjectPositionClass(undefined), 'object-center');
+});
+
+test('encryptLinkForStorageAsync and decryptLinkInMemoryAsync protect and restore imageUrl in private categories', async () => {
+  const {
+    encodeCategoryForStorageAsync,
+    unlockAndStoreCategoryDek,
+    encryptLinkForStorageAsync,
+    decryptLinkInMemoryAsync,
+  } = await import('./privateVaultCrypto.ts');
+
+  const encodedPrivateCat = await encodeCategoryForStorageAsync(
+    {
+      id: 'cat_img_priv',
+      name: 'Private Media',
+      slug: 'private-media',
+      icon: 'lock',
+      color: '#ff9000',
+      isPrivate: true,
+      privatePin: '135790',
+    },
+    'user_img_1'
+  );
+
+  await unlockAndStoreCategoryDek('user_img_1', encodedPrivateCat, '135790');
+
+  const linkWithImage: LinkItem = {
+    id: 'priv_img_1',
+    title: 'Private Design Spec',
+    url: 'https://internal.design.example/spec',
+    categorySlug: 'private-media',
+    description: 'Confidential mockup cover',
+    tags: ['design'],
+    isFavorite: false,
+    clickCount: 0,
+    imageUrl: 'https://cdn.internal.design.example/cover.png',
+    imagePosition: 'top',
+    faviconUrl: '',
+    createdAt: 5500,
+    updatedAt: 5500,
+  };
+
+  const encrypted = (await encryptLinkForStorageAsync(
+    linkWithImage,
+    'user_img_1',
+    encodedPrivateCat
+  )) as LinkItem;
+
+  assert.ok(encrypted.imageUrl.startsWith('https://encrypted.linkhub.vault/ENC2:'));
+
+  const maskedLocked = await decryptLinkInMemoryAsync(
+    encrypted,
+    'user_img_1',
+    encodedPrivateCat,
+    false
+  );
+  assert.equal(maskedLocked.imageUrl, '');
+
+  const decryptedUnlocked = await decryptLinkInMemoryAsync(
+    encrypted,
+    'user_img_1',
+    encodedPrivateCat,
+    true
+  );
+  assert.equal(decryptedUnlocked.imageUrl, 'https://cdn.internal.design.example/cover.png');
+  assert.equal(decryptedUnlocked.imagePosition, 'top');
+});
+
 
 
 

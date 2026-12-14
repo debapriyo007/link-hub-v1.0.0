@@ -11,7 +11,17 @@ import {
   PiClockDuotone,
 } from 'react-icons/pi';
 import { LinkItem, Category } from '../types.ts';
-import { extractDomain, formatCategoryName, getFaviconCandidates } from '../utils/vaultLogic.ts';
+import {
+  extractDomain,
+  formatCategoryName,
+  getDomainMonogram,
+  getFaviconCandidates,
+  shouldSkipLowResFavicon,
+} from '../utils/vaultLogic.ts';
+import {
+  resolveImageObjectPositionClass,
+  validateBookmarkImageUrl,
+} from '../utils/thumbnailUtils.ts';
 import { Card, CardBody, CardFooter } from './ui/Card.tsx';
 import { IncognitoIcon } from './ui/IncognitoIcon.tsx';
 
@@ -44,9 +54,15 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
   }) => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [faviconAttempt, setFaviconAttempt] = useState(0);
+    const [faviconReady, setFaviconReady] = useState(false);
+    const [isTinyFavicon, setIsTinyFavicon] = useState(false);
+    const [imageStatus, setImageStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
     const menuRef = useRef<HTMLDivElement>(null);
+    const gridFaviconImgRef = useRef<HTMLImageElement>(null);
+    const bannerImgRef = useRef<HTMLImageElement>(null);
 
     const domain = extractDomain(link.url);
+    const monogram = useMemo(() => getDomainMonogram(domain), [domain]);
 
     const faviconCandidates = useMemo(
       () => getFaviconCandidates(link.url, link.faviconUrl),
@@ -54,9 +70,65 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     );
     const activeFaviconSrc = faviconCandidates[faviconAttempt] || '';
 
+    const validImageUrl = useMemo(() => {
+      const raw = (link.imageUrl || '').trim();
+      if (!raw || raw.startsWith('https://encrypted.linkhub.vault')) return '';
+      const check = validateBookmarkImageUrl(raw);
+      return check.valid ? check.normalized : '';
+    }, [link.imageUrl]);
+
+    const objectPositionClass = useMemo(
+      () => resolveImageObjectPositionClass(link.imagePosition),
+      [link.imagePosition]
+    );
+
     useEffect(() => {
       setFaviconAttempt(0);
+      setFaviconReady(false);
+      setIsTinyFavicon(false);
     }, [link.url, link.faviconUrl]);
+
+    useEffect(() => {
+      const img = gridFaviconImgRef.current;
+      if (!img || !activeFaviconSrc) return;
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          const hasMore = faviconAttempt + 1 < faviconCandidates.length;
+          if (shouldSkipLowResFavicon(activeFaviconSrc, img.naturalWidth, hasMore)) {
+            setFaviconReady(false);
+            setIsTinyFavicon(false);
+            setFaviconAttempt((idx) => idx + 1);
+            return;
+          }
+          setIsTinyFavicon(img.naturalWidth <= 20);
+          setFaviconReady(true);
+        } else {
+          setFaviconReady(false);
+          setIsTinyFavicon(false);
+          setFaviconAttempt((idx) => idx + 1);
+        }
+      }
+    }, [activeFaviconSrc, faviconAttempt, faviconCandidates.length]);
+
+    useEffect(() => {
+      if (!validImageUrl) {
+        setImageStatus('idle');
+        return;
+      }
+      setImageStatus('loading');
+    }, [validImageUrl]);
+
+    useEffect(() => {
+      const img = bannerImgRef.current;
+      if (!validImageUrl || !img) return;
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          setImageStatus('loaded');
+        } else {
+          setImageStatus('error');
+        }
+      }
+    }, [validImageUrl]);
 
     useEffect(() => {
       const handleClickOutside = (e: MouseEvent) => {
@@ -79,8 +151,13 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     };
 
     const categoryLabel = category ? formatCategoryName(category.name) : 'General';
+    const showImageHeader = Boolean(validImageUrl) && imageStatus !== 'error';
 
-    const renderActionsPopover = (placement: 'up' | 'down' = 'down', bordered = false) => (
+    const renderActionsPopover = (
+      placement: 'up' | 'down' = 'down',
+      bordered = false,
+      overImage = false
+    ) => (
       <div className="relative" ref={menuRef}>
         <button
           type="button"
@@ -90,7 +167,9 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
           }}
           className={
             bordered
-              ? 'w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-300 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0'
+              ? overImage
+                ? 'w-8.5 h-8.5 rounded-lg bg-[#0d0e13]/78 hover:bg-[#191a22]/90 backdrop-blur-md border border-white/[0.18] hover:border-[#ff9000]/55 text-zinc-200 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
+                : 'w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-300 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0'
               : 'w-8 h-8 rounded-lg text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer'
           }
           title="Bookmark actions"
@@ -102,12 +181,14 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
 
         {menuOpen && (
           <div
+            role="menu"
             className={`absolute right-0 ${
               placement === 'up' ? 'bottom-10' : 'top-10'
             } w-44 bg-[#141418] border border-white/[0.12] shadow-[0_18px_46px_rgba(0,0,0,0.9)] rounded-lg py-1.5 z-40 animate-in fade-in zoom-in-95 duration-150`}
           >
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 setMenuOpen(false);
                 onEdit(link);
@@ -119,6 +200,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             </button>
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 setMenuOpen(false);
                 onCopyUrl(link.url);
@@ -130,6 +212,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             </button>
             <a
               href={link.url}
+              role="menuitem"
               target="_blank"
               rel="noopener noreferrer"
               referrerPolicy="no-referrer"
@@ -148,6 +231,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             <div className="my-1 border-t border-white/[0.08]" />
             <button
               type="button"
+              role="menuitem"
               onClick={() => {
                 setMenuOpen(false);
                 onDelete(link.id);
@@ -161,6 +245,116 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
         )}
       </div>
     );
+
+    const renderGridFaviconTile = () => (
+      <div
+        className={`relative w-11 h-11 rounded-lg flex items-center justify-center shrink-0 overflow-hidden transition-all duration-150 ${
+          activeFaviconSrc
+            ? 'bg-[#F4F5F7] border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(0,0,0,0.35)] group-hover:border-[#ff9000]/65'
+            : 'bg-[#1A1B22] border border-white/[0.14] group-hover:border-[#ff9000]/55'
+        }`}
+      >
+        {activeFaviconSrc ? (
+          <>
+            {!faviconReady && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-1.5 rounded-[5px] bg-black/[0.08] animate-pulse"
+              />
+            )}
+            <img
+              ref={gridFaviconImgRef}
+              src={activeFaviconSrc}
+              alt={`${domain} icon`}
+              onLoad={(e) => {
+                const nw = e.currentTarget.naturalWidth;
+                const hasMore = faviconAttempt + 1 < faviconCandidates.length;
+                if (shouldSkipLowResFavicon(activeFaviconSrc, nw, hasMore)) {
+                  setFaviconReady(false);
+                  setIsTinyFavicon(false);
+                  setFaviconAttempt((idx) => idx + 1);
+                  return;
+                }
+                setIsTinyFavicon(nw > 0 && nw <= 20);
+                setFaviconReady(true);
+              }}
+              onError={() => {
+                setFaviconReady(false);
+                setIsTinyFavicon(false);
+                setFaviconAttempt((idx) => idx + 1);
+              }}
+              className={`object-contain rounded-[4px] transition-opacity duration-150 ${
+                faviconReady ? 'opacity-100' : 'opacity-0'
+              } ${
+                isTinyFavicon
+                  ? 'w-5 h-5 [image-rendering:crisp-edges]'
+                  : 'w-7 h-7'
+              }`}
+              loading="lazy"
+              decoding="async"
+            />
+          </>
+        ) : monogram ? (
+          <span
+            aria-hidden="true"
+            className="font-title font-bold text-[17px] leading-none select-none"
+            style={{ color: category?.color || '#ff9000' }}
+          >
+            {monogram}
+          </span>
+        ) : (
+          <PiGlobeHemisphereWestDuotone size={20} className="text-[#ff9000]" />
+        )}
+      </div>
+    );
+
+    const renderGridActionsRow = (overImage: boolean) => {
+      const btnClass = overImage
+        ? 'w-8.5 h-8.5 rounded-lg bg-[#0d0e13]/78 hover:bg-[#191a22]/90 backdrop-blur-md border border-white/[0.18] hover:border-[#ff9000]/55 flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
+        : 'w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 flex items-center justify-center transition-colors cursor-pointer shrink-0';
+
+      return (
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(link.id);
+            }}
+            className={`${btnClass} ${
+              overImage && link.isFavorite ? 'border-[#ff9000]/55 bg-[#231b0e]/85' : ''
+            }`}
+            title={link.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+            aria-label={
+              link.isFavorite
+                ? `Remove ${link.title} from favorites`
+                : `Favorite ${link.title}`
+            }
+          >
+            {link.isFavorite ? (
+              <PiStarFill size={16} className="text-[#ff9000]" />
+            ) : (
+              <PiStarDuotone size={16} className="text-zinc-200 hover:text-[#ff9000]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEdit(link);
+            }}
+            className={`${btnClass} text-zinc-200 hover:text-[#ff9000]`}
+            title="Edit bookmark"
+            aria-label={`Edit ${link.title}`}
+          >
+            <PiPencilSimpleDuotone size={15.5} />
+          </button>
+
+          {renderActionsPopover('down', true, overImage)}
+        </div>
+      );
+    };
 
     // =========================================================================
     // LIST VIEW: Clean Horizontal Obsidian Glass Row (No Thumbnail Clutter)
@@ -270,91 +464,92 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     }
 
     // =========================================================================
-    // GRID VIEW: 3-Section Structured Black & Yellow Card Matching Reference
+    // GRID VIEW: Responsive Image Banner Card (with Clean Structured Fallback)
     // =========================================================================
     return (
-      <Card className="group relative flex flex-col justify-between overflow-visible bg-[#121215]/78 backdrop-blur-md border border-white/[0.11] hover:border-[#ff9000]/55 hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-all duration-150">
-        {/* Section 1: Top Header Row with Hairline Bottom Divider */}
-        <div className="relative z-20 w-full px-4.5 py-4 border-b border-white/[0.08]">
-          <div className="flex items-center justify-between gap-2.5">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-              {/* Double-Framed Favicon Badge */}
-              <div className="w-11 h-11 rounded-lg bg-[#19191e] border border-white/[0.1] p-1.5 flex items-center justify-center shrink-0">
-                <div className="w-full h-full rounded-[5px] bg-white flex items-center justify-center overflow-hidden p-0.5">
-                  {activeFaviconSrc ? (
-                    <img
-                      src={activeFaviconSrc}
-                      alt={`${domain} icon`}
-                      onError={() => setFaviconAttempt((idx) => idx + 1)}
-                      className="w-5.5 h-5.5 object-contain"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <PiGlobeHemisphereWestDuotone size={18} className="text-[#121215]" />
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col min-w-0 flex-1">
-                <span className="font-mono text-[13px] font-medium text-white truncate tracking-[-0.01em] leading-tight">
-                  {domain}
-                </span>
-                <div className="flex items-center gap-1.5 mt-1 min-w-0">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: category?.color || '#ff9000' }}
-                  />
-                  <span className="font-sans text-[12px] font-medium text-zinc-400 truncate leading-none">
-                    {categoryLabel}
-                  </span>
-                </div>
-              </div>
+      <Card
+        data-testid={showImageHeader ? 'bookmark-image-card' : 'bookmark-standard-card'}
+        className={`group relative flex flex-col justify-between overflow-visible bg-[#121215] backdrop-blur-md border border-white/[0.11] hover:border-[#ff9000]/55 hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-all duration-150 ${
+          menuOpen ? 'z-30' : 'z-0'
+        }`}
+      >
+        {showImageHeader ? (
+          /* Image Banner Header: clipped backdrop + unclipped top-left favicon & top-right action bar */
+          <div className="relative h-[160px] lg:h-[168px] w-full shrink-0">
+            <div className="absolute inset-0 overflow-hidden rounded-t-[7px] bg-[#0e0f14]">
+              {imageStatus === 'loading' && (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-[#1A1B22] animate-pulse"
+                />
+              )}
+              <img
+                ref={bannerImgRef}
+                src={validImageUrl}
+                alt={`${link.title} cover`}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onLoad={(e) => {
+                  if (e.currentTarget.naturalWidth > 0) {
+                    setImageStatus('loaded');
+                  } else {
+                    setImageStatus('error');
+                  }
+                }}
+                onError={() => setImageStatus('error')}
+                className={`w-full h-full object-cover ${objectPositionClass} transition-opacity duration-200 ${
+                  imageStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(10,10,14,0.44) 0%, rgba(10,10,14,0.06) 44%, rgba(18,18,21,0.84) 86%, #121215 100%)',
+                }}
+              />
             </div>
 
-            {/* Top-Right Three Bordered Square Action Buttons (Preserving Existing Icons) */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite(link.id);
-                }}
-                className="w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title={link.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-                aria-label={
-                  link.isFavorite
-                    ? `Remove ${link.title} from favorites`
-                    : `Favorite ${link.title}`
-                }
-              >
-                {link.isFavorite ? (
-                  <PiStarFill size={16} className="text-[#ff9000]" />
-                ) : (
-                  <PiStarDuotone size={16} className="text-zinc-300 hover:text-[#ff9000]" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(link);
-                }}
-                className="w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-300 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                title="Edit bookmark"
-                aria-label={`Edit ${link.title}`}
-              >
-                <PiPencilSimpleDuotone size={15.5} />
-              </button>
-
-              {renderActionsPopover('down', true)}
+            <div className="relative z-20 flex items-start justify-end gap-2 p-3.5">
+              {renderGridActionsRow(true)}
             </div>
           </div>
-        </div>
+        ) : (
+          /* Standard Structured Header Row when no image is provided or load fails */
+          <div className="relative z-20 w-full px-4.5 py-4 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                {renderGridFaviconTile()}
 
-        {/* Section 2: Middle Content Body */}
-        <CardBody className="relative z-10 px-4.5 py-4 flex-1 flex flex-col justify-between">
+                <div className="flex flex-col min-w-0 flex-1">
+                  <span className="font-mono text-[13px] font-medium text-white truncate tracking-[-0.01em] leading-tight">
+                    {domain}
+                  </span>
+                  <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: category?.color || '#ff9000' }}
+                    />
+                    <span className="font-sans text-[12px] font-medium text-zinc-400 truncate leading-none">
+                      {categoryLabel}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {renderGridActionsRow(false)}
+            </div>
+          </div>
+        )}
+
+        {/* Middle Content Body */}
+        <CardBody
+          className={`relative z-10 px-4.5 flex-1 flex flex-col justify-between ${
+            showImageHeader ? 'pt-1.5 pb-4' : 'py-4'
+          }`}
+        >
           <div>
             <a
               href={link.url}
@@ -370,15 +565,33 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               {link.title}
             </a>
 
+            {showImageHeader && (
+              <div className="flex items-center gap-1.5 mt-1.5 min-w-0">
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ backgroundColor: category?.color || '#ff9000' }}
+                />
+                <span className="font-sans text-[12px] font-medium text-zinc-300 truncate leading-none shrink-0 max-w-[48%]">
+                  {categoryLabel}
+                </span>
+                <span className="text-zinc-600 text-[11px] shrink-0" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono text-[11.5px] text-zinc-400 truncate leading-none min-w-0">
+                  {domain}
+                </span>
+              </div>
+            )}
+
             {link.description && (
-              <p className="font-sans text-[12.5px] text-zinc-400 line-clamp-2 mt-1.5 leading-[1.55]">
+              <p className="font-sans text-[12.5px] text-zinc-400 line-clamp-2 mt-2 leading-[1.52]">
                 {link.description}
               </p>
             )}
           </div>
 
           {link.tags && link.tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-4">
+            <div className="flex flex-wrap gap-2 mt-3.5">
               {link.tags.slice(0, 3).map((tag) => (
                 <button
                   key={tag}
@@ -398,10 +611,11 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
           )}
         </CardBody>
 
-        {/* Section 3: Footer Row with Hairline Top Divider + Compact Solid Yellow OPEN CTA */}
+        {/* Footer Row */}
         <CardFooter className="relative z-10 border-t border-white/[0.08] px-4.5 py-3 flex items-center justify-between text-xs text-zinc-400 font-medium">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-zinc-400">
+              <PiClockDuotone size={13} className="text-zinc-500" />
               {formatTimeAgo(link.createdAt)}
             </span>
             <span className="text-zinc-600 select-none" aria-hidden="true">

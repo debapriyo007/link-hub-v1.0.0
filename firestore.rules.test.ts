@@ -99,7 +99,7 @@ function evaluateCreateLinkItem(
     'tags', 'isFavorite', 'clickCount', 'imageUrl', 'faviconUrl',
     'createdAt', 'updatedAt',
   ];
-  const allowed = [...required, 'isEncrypted', 'cryptoVersion'];
+  const allowed = [...required, 'imagePosition', 'isEncrypted', 'cryptoVersion'];
   if (!hasAllowedKeys(data, required, allowed)) return 'PERMISSION_DENIED';
   if (data.id !== linkId || !isValidId(data.id)) return 'PERMISSION_DENIED';
   if (data.userId !== userId || data.userId !== auth?.uid || !isValidId(data.userId)) return 'PERMISSION_DENIED';
@@ -112,6 +112,7 @@ function evaluateCreateLinkItem(
   if (typeof data.isFavorite !== 'boolean') return 'PERMISSION_DENIED';
   if (typeof data.clickCount !== 'number' || data.clickCount < 0 || data.clickCount > 100000000) return 'PERMISSION_DENIED';
   if (typeof data.imageUrl !== 'string' || data.imageUrl.length > 2048 || (data.imageUrl.length > 0 && !HTTP_REGEX.test(data.imageUrl))) return 'PERMISSION_DENIED';
+  if ('imagePosition' in data && (typeof data.imagePosition !== 'string' || !['center', 'top', 'bottom', 'left', 'right'].includes(data.imagePosition))) return 'PERMISSION_DENIED';
   if (typeof data.faviconUrl !== 'string' || data.faviconUrl.length > 2048 || (data.faviconUrl.length > 0 && !HTTP_REGEX.test(data.faviconUrl))) return 'PERMISSION_DENIED';
   if (data.createdAt !== requestTime || data.updatedAt !== requestTime) return 'PERMISSION_DENIED';
   return 'ALLOWED';
@@ -135,7 +136,7 @@ function evaluateUpdateLinkItem(
     'tags', 'isFavorite', 'clickCount', 'imageUrl', 'faviconUrl',
     'createdAt', 'updatedAt',
   ];
-  const allowed = [...required, 'isEncrypted', 'cryptoVersion'];
+  const allowed = [...required, 'imagePosition', 'isEncrypted', 'cryptoVersion'];
   if (!hasAllowedKeys(incoming, required, allowed)) return 'PERMISSION_DENIED';
   if (incoming.id !== existing.id || incoming.userId !== existing.userId || incoming.createdAt !== existing.createdAt) {
     return 'PERMISSION_DENIED';
@@ -144,12 +145,18 @@ function evaluateUpdateLinkItem(
   if (typeof incoming.title !== 'string' || incoming.title.length < 1 || incoming.title.length > 512) {
     return 'PERMISSION_DENIED';
   }
+  if (typeof incoming.imageUrl !== 'string' || incoming.imageUrl.length > 2048 || (incoming.imageUrl.length > 0 && !HTTP_REGEX.test(incoming.imageUrl))) {
+    return 'PERMISSION_DENIED';
+  }
+  if ('imagePosition' in incoming && (typeof incoming.imagePosition !== 'string' || !['center', 'top', 'bottom', 'left', 'right'].includes(incoming.imagePosition))) {
+    return 'PERMISSION_DENIED';
+  }
   const changed = Object.keys(incoming).filter((k) => incoming[k] !== existing[k]);
   const actionSets = [
     ['isFavorite', 'updatedAt'],
     ['clickCount', 'updatedAt'],
     ['categorySlug', 'updatedAt'],
-    ['title', 'url', 'categorySlug', 'description', 'tags', 'isFavorite', 'imageUrl', 'faviconUrl', 'isEncrypted', 'cryptoVersion', 'updatedAt'],
+    ['title', 'url', 'categorySlug', 'description', 'tags', 'isFavorite', 'imageUrl', 'imagePosition', 'faviconUrl', 'isEncrypted', 'cryptoVersion', 'updatedAt'],
   ];
   const matchesAction = actionSets.some((set) => changed.every((k) => set.includes(k)));
   return matchesAction ? 'ALLOWED' : 'PERMISSION_DENIED';
@@ -605,4 +612,52 @@ test('Preferences Sync Rules: validates sortOption enum, confettiEnabled boolean
     NOW
   );
   assert.equal(oversizedProfile, 'PERMISSION_DENIED');
+});
+
+test('Bookmark Image Rules: validates HTTPS imageUrl, imagePosition enum, and rejects invalid schemes/enums', () => {
+  assert.equal(
+    evaluateCreateLinkItem(
+      { uid: 'user_1', email_verified: true },
+      'user_1',
+      'link_1',
+      true,
+      { ...VALID_LINK, imageUrl: 'https://cdn.example.com/banner.jpg', imagePosition: 'top' },
+      NOW
+    ),
+    'ALLOWED'
+  );
+  assert.equal(
+    evaluateCreateLinkItem(
+      { uid: 'user_1', email_verified: true },
+      'user_1',
+      'link_1',
+      true,
+      { ...VALID_LINK, imageUrl: 'javascript:alert(1)' },
+      NOW
+    ),
+    'PERMISSION_DENIED'
+  );
+  assert.equal(
+    evaluateCreateLinkItem(
+      { uid: 'user_1', email_verified: true },
+      'user_1',
+      'link_1',
+      true,
+      { ...VALID_LINK, imageUrl: 'https://cdn.example.com/banner.jpg', imagePosition: 'diagonal' },
+      NOW
+    ),
+    'PERMISSION_DENIED'
+  );
+  assert.equal(
+    evaluateUpdateLinkItem(
+      { uid: 'user_1', email_verified: true },
+      'user_1',
+      'link_1',
+      true,
+      VALID_LINK,
+      { ...VALID_LINK, imageUrl: 'https://cdn.example.com/new.png', imagePosition: 'bottom', updatedAt: NOW + 1000 },
+      NOW + 1000
+    ),
+    'ALLOWED'
+  );
 });

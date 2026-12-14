@@ -3,6 +3,8 @@
  * Shared across frontend cards, modal auto-fetch, and SSRF-hardened backend routes.
  */
 
+import type { ImageFocalPosition } from '../types.ts';
+
 export type ThumbnailLayoutMode = 'invalid' | 'portrait-right' | 'landscape-bleed' | 'wide-bleed';
 
 export interface ThumbnailFraming {
@@ -12,6 +14,115 @@ export interface ThumbnailFraming {
   containerClass: string;
   imgClass: string;
   gradientOverlay: string;
+}
+
+export const IMAGE_POSITION_OPTIONS: { value: ImageFocalPosition; label: string }[] = [
+  { value: 'center', label: 'Center' },
+  { value: 'top', label: 'Top' },
+  { value: 'bottom', label: 'Bottom' },
+  { value: 'left', label: 'Left' },
+  { value: 'right', label: 'Right' },
+];
+
+const VALID_IMAGE_POSITIONS = new Set<ImageFocalPosition>([
+  'center',
+  'top',
+  'bottom',
+  'left',
+  'right',
+]);
+
+export function normalizeImagePosition(pos?: string | null): ImageFocalPosition {
+  if (typeof pos === 'string') {
+    const clean = pos.trim().toLowerCase() as ImageFocalPosition;
+    if (VALID_IMAGE_POSITIONS.has(clean)) {
+      return clean;
+    }
+  }
+  return 'center';
+}
+
+export function resolveImageObjectPositionClass(pos?: string | null): string {
+  switch (normalizeImagePosition(pos)) {
+    case 'top':
+      return 'object-top';
+    case 'bottom':
+      return 'object-bottom';
+    case 'left':
+      return 'object-left';
+    case 'right':
+      return 'object-right';
+    default:
+      return 'object-center';
+  }
+}
+
+export function validateBookmarkImageUrl(raw: string): {
+  valid: boolean;
+  normalized: string;
+  error: string;
+} {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) {
+    return { valid: true, normalized: '', error: '' };
+  }
+  if (/^(javascript|data|vbscript|file|blob):/i.test(trimmed)) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Only public HTTP or HTTPS image URLs are allowed.',
+    };
+  }
+  if (trimmed.length > 2048) {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Image URL is too long (maximum 2,048 characters).',
+    };
+  }
+
+  let candidate = trimmed;
+  if (!/^https?:\/\//i.test(candidate)) {
+    if (/^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(candidate)) {
+      candidate = `http://${candidate}`;
+    } else {
+      candidate = `https://${candidate}`;
+    }
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return {
+        valid: false,
+        normalized: '',
+        error: 'Only HTTP or HTTPS image URLs are supported.',
+      };
+    }
+    const host = parsed.hostname.toLowerCase();
+    if (!host || (!host.includes('.') && host !== 'localhost')) {
+      return {
+        valid: false,
+        normalized: '',
+        error: 'Enter a valid image URL (e.g. https://example.com/cover.jpg).',
+      };
+    }
+    const serialized = parsed.toString();
+    if (serialized.length > 2048) {
+      return {
+        valid: false,
+        normalized: '',
+        error: 'Image URL is too long (maximum 2,048 characters).',
+      };
+    }
+    return { valid: true, normalized: serialized, error: '' };
+  } catch {
+    return {
+      valid: false,
+      normalized: '',
+      error: 'Enter a valid image URL (e.g. https://example.com/cover.jpg).',
+    };
+  }
 }
 
 function decodeBasicHtmlEntities(value: string): string {
