@@ -43,7 +43,7 @@ import {
   computeSidebarIndicatorGeometry,
   getActiveSidebarTabKey,
 } from '../utils/sidebarResize.ts';
-import { LinkHubLogo } from './LinkHubLogo.tsx';
+import { LinkHubLogo, LinkHubCompactLogo } from './LinkHubLogo.tsx';
 import { CategoryIcon } from './CategoryIcon.tsx';
 
 export type SidebarNavSection = 'dashboard' | 'all' | 'starred' | 'recent';
@@ -966,12 +966,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                 aria-label="LinkHub Dashboard"
                 title="LinkHub — Dashboard"
               >
-                <img
-                  src="/assets/aistudio/LinkHub_80946acb.png"
-                  alt="LinkHub"
-                  draggable={false}
-                  className="w-full h-full object-cover object-center scale-[1.48] select-none pointer-events-none"
-                />
+                <LinkHubCompactLogo alt="LinkHub" />
               </button>
             </div>
             <div className="mx-2.5 border-t border-white/[0.08] shrink-0" />

@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import linkHubLogo256 from '../assets/LinkHub_logo_256.png';
+import linkHubLogoAsset from '../assets/LinkHub_80946acb.png';
 
 interface LinkHubLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -91,4 +93,75 @@ export const LinkHubMark: React.FC<{ className?: string }> = ({ className = '' }
     </svg>
   </span>
 );
+
+export interface LinkHubCompactLogoProps {
+  className?: string;
+  alt?: string;
+}
+
+// Fallback sources: bundled optimized asset -> bundled original asset -> GitHub raw links -> relative public links
+export const LINKHUB_LOGO_CANDIDATES: string[] = [
+  linkHubLogo256,
+  linkHubLogoAsset,
+  'https://raw.githubusercontent.com/debapriyo007/linkhub/main/src/assets/LinkHub_80946acb.png',
+  'https://raw.githubusercontent.com/debapriyo007/linkhub/main/public/assets/LinkHub_80946acb.png',
+  '/assets/LinkHub_80946acb.png',
+  '/LinkHub_80946acb.png',
+  '/assets/aistudio/LinkHub_80946acb.png',
+];
+
+export const LinkHubCompactLogo: React.FC<LinkHubCompactLogoProps> = ({
+  className = '',
+  alt = 'LinkHub',
+}) => {
+  const [sourceIdx, setSourceIdx] = useState(0);
+  const [hasFailedAll, setHasFailedAll] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  const activeSrc = LINKHUB_LOGO_CANDIDATES[sourceIdx] || '';
+
+  const handleImageError = () => {
+    if (sourceIdx + 1 < LINKHUB_LOGO_CANDIDATES.length) {
+      setSourceIdx((prev) => prev + 1);
+    } else {
+      setHasFailedAll(true);
+    }
+  };
+
+  return (
+    <div
+      className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-[#141417] select-none ${className}`}
+    >
+      {/* 1. Instant Vector Fallback: Displays immediately while loading or if images fail */}
+      <div
+        aria-hidden="true"
+        className={`absolute inset-0 flex items-center justify-center p-1 font-title font-bold transition-opacity duration-200 ${
+          isLoaded && !hasFailedAll ? 'opacity-0 pointer-events-none' : 'opacity-100'
+        }`}
+      >
+        <span className="text-[17px] font-extrabold text-white leading-none tracking-tight pr-0.5">
+          L
+        </span>
+        <span className="w-5 h-5 rounded-[4.5px] bg-[#ff9000] text-black font-extrabold text-[13px] inline-flex items-center justify-center leading-none">
+          h
+        </span>
+      </div>
+
+      {/* 2. High-fidelity Uploaded Image with Auto-fallback */}
+      {!hasFailedAll && (
+        <img
+          src={activeSrc}
+          alt={alt}
+          draggable={false}
+          onLoad={() => setIsLoaded(true)}
+          onError={handleImageError}
+          className={`w-full h-full object-cover object-center scale-[1.48] select-none pointer-events-none transition-opacity duration-200 ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </div>
+  );
+};
+
 
