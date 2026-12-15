@@ -598,3 +598,77 @@ test('getActiveSidebarTabKey resolves mutually exclusive active nav/category key
   });
   assert.equal(scrolledOutGeom.visible, false);
 });
+
+test('computeNotificationFeed, markRead, dismissNotification, and clearAll manage unread dot and dismissal cleanly', async () => {
+  const {
+    EMPTY_NOTIFICATION_STATE,
+    computeNotificationFeed,
+    markNotificationRead,
+    markAllNotificationsRead,
+    dismissNotification,
+    clearAllNotifications,
+  } = await import('./notificationState.ts');
+
+  const now = 1_700_000_000_000;
+  const mockLinks = [
+    {
+      id: 'l1',
+      title: 'Link 1',
+      url: 'https://example.com/1',
+      categorySlug: 'study',
+      createdAt: now - 1000 * 60 * 30, // 30m ago
+      clickCount: 0,
+      tags: [],
+    },
+    {
+      id: 'l2',
+      title: 'Link 2',
+      url: 'https://example.com/2',
+      categorySlug: 'study',
+      createdAt: now - 1000 * 60 * 90, // 1.5h ago
+      clickCount: 0,
+      tags: [],
+    },
+    {
+      id: 'l3',
+      title: 'Link 3',
+      url: 'https://example.com/3',
+      categorySlug: 'study',
+      createdAt: now - 1000 * 60 * 60 * 5, // 5h ago
+      clickCount: 0,
+      tags: [],
+    },
+  ];
+
+  // 1. Initial computation: all 3 items within 48h are unread
+  const feed1 = computeNotificationFeed(mockLinks as any, EMPTY_NOTIFICATION_STATE, now, 48);
+  assert.equal(feed1.items.length, 3);
+  assert.equal(feed1.unreadCount, 3);
+
+  // 2. Mark l1 read: unreadCount becomes 2, all 3 items remain visible
+  const stateRead1 = markNotificationRead(EMPTY_NOTIFICATION_STATE, 'l1');
+  const feed2 = computeNotificationFeed(mockLinks as any, stateRead1, now, 48);
+  assert.equal(feed2.items.length, 3);
+  assert.equal(feed2.unreadCount, 2);
+  assert.equal(feed2.readSet.has('l1'), true);
+
+  // 3. Mark all read: unreadCount becomes 0 (red mark disappears)
+  const stateAllRead = markAllNotificationsRead(stateRead1, ['l1', 'l2', 'l3']);
+  const feed3 = computeNotificationFeed(mockLinks as any, stateAllRead, now, 48);
+  assert.equal(feed3.items.length, 3);
+  assert.equal(feed3.unreadCount, 0);
+
+  // 4. Dismiss l2: removes item from feed
+  const stateDismissed = dismissNotification(EMPTY_NOTIFICATION_STATE, 'l2');
+  const feed4 = computeNotificationFeed(mockLinks as any, stateDismissed, now, 48);
+  assert.equal(feed4.items.length, 2);
+  assert.equal(feed4.items.some((i) => i.id === 'l2'), false);
+  assert.equal(feed4.unreadCount, 2); // l1 & l3 unread
+
+  // 5. Clear all: items list becomes empty and unreadCount becomes 0 (no red mark)
+  const stateCleared = clearAllNotifications(EMPTY_NOTIFICATION_STATE, ['l1', 'l2', 'l3']);
+  const feed5 = computeNotificationFeed(mockLinks as any, stateCleared, now, 48);
+  assert.equal(feed5.items.length, 0);
+  assert.equal(feed5.unreadCount, 0);
+});
+

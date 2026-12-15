@@ -80,7 +80,7 @@ export function computeNotificationFeed(
   links: LinkItem[],
   state: NotificationFeedState,
   nowMs: number = Date.now(),
-  hours: number = 3
+  hours: number = 48
 ): ComputedNotificationFeed {
   const recent = filterLinksAddedWithinHours(links, hours, nowMs);
   const clearedSet = new Set(state.clearedIds);

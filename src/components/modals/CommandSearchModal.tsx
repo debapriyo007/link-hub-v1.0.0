@@ -151,7 +151,7 @@ export const CommandSearchModal: React.FC<CommandSearchModalProps> = ({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search bookmarks, domains, #tags, or categories..."
-            className="w-full bg-transparent text-sm text-white font-title placeholder:font-sans placeholder:text-zinc-500 outline-none caret-[#ff9000]"
+            className="w-full bg-transparent text-sm text-white font-title font-semibold placeholder:font-title placeholder:font-semibold placeholder:tracking-[-0.01em] placeholder:text-zinc-400 outline-none caret-[#ff9000]"
           />
           {searchQuery && (
             <button

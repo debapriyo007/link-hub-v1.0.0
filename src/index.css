@@ -84,6 +84,14 @@ h3,
   font-family: var(--font-sans);
 }
 
+/* Ensure search input placeholder matches card title font styling */
+input::placeholder,
+textarea::placeholder,
+.placeholder-title::placeholder {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
 .font-brand {
   font-family: "Bricolage Numerals", "Montserrat", "Bricolage Grotesque", sans-serif;
   letter-spacing: -0.04em;

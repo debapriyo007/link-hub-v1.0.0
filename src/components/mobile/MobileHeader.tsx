@@ -19,6 +19,16 @@ import {
   filterLinksAddedWithinHours,
   formatMobileRecentTime,
 } from '../../utils/mobileHelpers.ts';
+import {
+  loadNotificationState,
+  saveNotificationState,
+  computeNotificationFeed,
+  markNotificationRead,
+  markAllNotificationsRead,
+  dismissNotification,
+  clearAllNotifications,
+  type NotificationFeedState,
+} from '../../utils/notificationState.ts';
 import { extractDomain } from '../../utils/vaultLogic.ts';
 import { playRetroClick } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
@@ -55,7 +65,9 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
     onShowToast,
   }) => {
     const [notificationsOpen, setNotificationsOpen] = useState(false);
-    const [readNotificationIds, setReadNotificationIds] = useState<Set<string>>(() => new Set());
+    const [notificationFeedState, setNotificationFeedState] = useState<NotificationFeedState>(() =>
+      loadNotificationState(user.uid)
+    );
     const [selectedNotification, setSelectedNotification] = useState<LinkItem | null>(null);
     const [nowMs, setNowMs] = useState<number>(() => Date.now());
     const [profileOpen, setProfileOpen] = useState(false);
@@ -68,10 +80,24 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
     const avatarInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
+      setNotificationFeedState(loadNotificationState(user.uid));
+    }, [user.uid]);
+
+    const updateNotificationState = (
+      updater: (prev: NotificationFeedState) => NotificationFeedState
+    ) => {
+      setNotificationFeedState((prev) => {
+        const next = updater(prev);
+        saveNotificationState(user.uid, next);
+        return next;
+      });
+    };
+
+    useEffect(() => {
       setAvatarFailed(false);
     }, [user.photoURL]);
 
-    // Refresh timestamp every 60s and whenever notification panel opens so the 3-hour window stays exact
+    // Refresh timestamp every 60s and whenever notification panel opens so time labels stay exact
     useEffect(() => {
       setNowMs(Date.now());
       const id = window.setInterval(() => {
@@ -80,14 +106,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
       return () => window.clearInterval(id);
     }, [notificationsOpen, allLinks.length]);
 
-    const recent3hLinks = useMemo(
-      () => filterLinksAddedWithinHours(allLinks, 3, nowMs),
-      [allLinks, nowMs]
-    );
-
-    const unreadCount = useMemo(
-      () => recent3hLinks.filter((l) => !readNotificationIds.has(l.id)).length,
-      [recent3hLinks, readNotificationIds]
+    const {
+      items: activeNotifications,
+      unreadCount,
+      readSet: readNotificationIds,
+    } = useMemo(
+      () => computeNotificationFeed(allLinks, notificationFeedState, nowMs, 48),
+      [allLinks, notificationFeedState, nowMs]
     );
 
     useEffect(() => {
@@ -150,22 +175,26 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
 
     const handleMarkAllRead = () => {
       playRetroClick();
-      setReadNotificationIds((prev) => {
-        const next = new Set(prev);
-        for (const link of recent3hLinks) {
-          next.add(link.id);
-        }
-        return next;
-      });
+      const visibleIds = activeNotifications.map((link) => link.id);
+      updateNotificationState((prev) => markAllNotificationsRead(prev, visibleIds));
+    };
+
+    const handleClearAllNotifications = () => {
+      playRetroClick();
+      const visibleIds = activeNotifications.map((link) => link.id);
+      updateNotificationState((prev) => clearAllNotifications(prev, visibleIds));
+      onShowToast?.('Notifications cleared.', 'info');
+    };
+
+    const handleDismissNotification = (id: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      playRetroClick();
+      updateNotificationState((prev) => dismissNotification(prev, id));
     };
 
     const handleSelectNotification = (link: LinkItem) => {
       playRetroClick();
-      setReadNotificationIds((prev) => {
-        const next = new Set(prev);
-        next.add(link.id);
-        return next;
-      });
+      updateNotificationState((prev) => markNotificationRead(prev, link.id));
       setNotificationsOpen(false);
       setSelectedNotification(link);
     };
@@ -434,11 +463,20 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
           >
             <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2 bg-[#111218]">
               <div className="min-w-0">
-                <div className="font-title text-[14px] font-bold text-white leading-tight">
-                  Notifications
+                <div className="flex items-center gap-2">
+                  <span className="font-title text-[14px] font-bold text-white leading-tight">
+                    Notifications
+                  </span>
+                  {unreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF453A]/20 text-[#FF453A] border border-[#FF453A]/30">
+                      {unreadCount} new
+                    </span>
+                  )}
                 </div>
                 <div className="text-[11px] text-[#A5A5B5] mt-0.5">
-                  {unreadCount > 0 ? `Last 3 hours · ${unreadCount} unread` : 'Last 3 hours'}
+                  {activeNotifications.length > 0
+                    ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
+                    : 'All caught up'}
                 </div>
               </div>
 
@@ -447,9 +485,20 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="px-2 py-1 rounded-lg text-[11px] font-medium text-[#FF9500] hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
+                    className="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
+                    title="Mark all as read"
                   >
                     Mark read
+                  </button>
+                )}
+                {activeNotifications.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearAllNotifications}
+                    className="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
+                    title="Clear all notifications"
+                  >
+                    Clear all
                   </button>
                 )}
                 <button
@@ -464,50 +513,63 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
             </div>
 
             <div className="max-h-[300px] overflow-y-auto divide-y divide-white/[0.06]">
-              {recent3hLinks.map((link) => {
+              {activeNotifications.map((link) => {
                 const isUnread = !readNotificationIds.has(link.id);
                 const domain = extractDomain(link.url);
                 return (
-                  <button
+                  <div
                     key={link.id}
-                    type="button"
+                    className="group relative flex items-start justify-between gap-2.5 px-4 py-3 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
                     onClick={() => handleSelectNotification(link)}
-                    className="w-full px-4 py-3 text-left hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors flex items-start gap-3 cursor-pointer"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                        isUnread ? 'bg-[#FF9500]' : 'bg-white/[0.14]'
-                      }`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div
-                        className={`text-[13px] font-semibold leading-snug truncate ${
-                          isUnread ? 'text-white' : 'text-zinc-300'
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <span
+                        aria-hidden="true"
+                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                          isUnread ? 'bg-[#FF9500]' : 'bg-transparent'
                         }`}
-                      >
-                        {link.title}
-                      </div>
-                      <div className="text-[11.5px] text-[#A5A5B5] mt-0.5 truncate">
-                        {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
-                      </div>
-                      {link.description ? (
-                        <div className="text-[11px] text-zinc-500 mt-1 line-clamp-1">
-                          {link.description}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className={`text-[13px] font-semibold leading-snug truncate ${
+                            isUnread ? 'text-white' : 'text-zinc-300'
+                          }`}
+                        >
+                          {link.title}
                         </div>
-                      ) : null}
+                        <div className="text-[11.5px] text-[#A5A5B5] mt-0.5 truncate">
+                          {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
+                        </div>
+                        {link.description ? (
+                          <div className="text-[11px] text-zinc-500 mt-1 line-clamp-1">
+                            {link.description}
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDismissNotification(link.id, e)}
+                      title="Dismiss notification"
+                      aria-label="Dismiss notification"
+                      className="p-1 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.08] rounded transition-all shrink-0"
+                    >
+                      <HugeiconsIcon icon={Cancel01Icon} size={13} />
+                    </button>
+                  </div>
                 );
               })}
 
-              {recent3hLinks.length === 0 && (
-                <div className="px-4 py-7 flex flex-col items-center text-center gap-1.5">
-                  <div className="text-[13px] font-semibold text-white">
-                    No recent notifications
+              {activeNotifications.length === 0 && (
+                <div className="px-4 py-8 flex flex-col items-center text-center gap-2">
+                  <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400">
+                    <HugeiconsIcon icon={Notification02Icon} size={18} strokeWidth={1.8} />
                   </div>
-                  <p className="text-[11.5px] text-[#9A9AAA] leading-relaxed max-w-[230px]">
-                    Bookmarks added within the last 3 hours appear here.
+                  <div className="text-[13px] font-semibold text-white">
+                    No notifications
+                  </div>
+                  <p className="text-[11.5px] text-[#9A9AAA] leading-relaxed max-w-[240px]">
+                    You're all caught up! When new bookmarks are added or shared, they'll appear here.
                   </p>
                 </div>
               )}
