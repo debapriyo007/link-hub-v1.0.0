@@ -6,11 +6,11 @@ import {
   MoreVerticalIcon,
   Clock01Icon,
   LinkSquare01Icon,
-  Copy01Icon,
+  CopyIcon,
   Share01Icon,
   Delete02Icon,
   Globe02Icon,
-  ViewOffSlashIcon,
+  AnonymousIcon,
 } from '@hugeicons/core-free-icons';
 import { Category, LinkItem } from '../../types.ts';
 import {
@@ -25,7 +25,6 @@ import {
   resolveImageObjectPositionClass,
   validateBookmarkImageUrl,
 } from '../../utils/thumbnailUtils.ts';
-import { IncognitoIcon } from '../ui/IncognitoIcon.tsx';
 import { playRetroClick } from '../../utils/sound.ts';
 
 interface MobileBookmarkCardProps {
@@ -306,7 +305,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                   }}
                   className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
-                  <HugeiconsIcon icon={Copy01Icon} size={14} className="text-[#A5A5B5]" />
+                  <HugeiconsIcon icon={CopyIcon} size={14} strokeWidth={1.85} />
                   <span>Copy URL</span>
                 </button>
 
@@ -319,7 +318,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                   }}
                   className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
-                  <HugeiconsIcon icon={Share01Icon} size={14} className="text-[#FF9500]" />
+                  <HugeiconsIcon icon={Share01Icon} size={14} />
                   <span>Share Link</span>
                 </button>
 
@@ -334,7 +333,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                   }}
                   className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
-                  <HugeiconsIcon icon={ViewOffSlashIcon} size={14} className="text-[#FF9500]" />
+                  <HugeiconsIcon icon={AnonymousIcon} size={14} strokeWidth={1.85} />
                   <span>Private Launch</span>
                 </button>
 
@@ -532,7 +531,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               aria-label={`Private launch ${link.title}`}
               className="p-1 -m-1 rounded-md text-[#8F8FA0] hover:text-[#FF9500] hover:bg-white/[0.06] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
             >
-              <IncognitoIcon size={15} />
+              <HugeiconsIcon icon={AnonymousIcon} size={15} strokeWidth={1.85} />
             </button>
           </div>
 

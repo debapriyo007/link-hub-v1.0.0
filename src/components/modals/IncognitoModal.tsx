@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { AnonymousIcon, CopyIcon } from '@hugeicons/core-free-icons';
 import {
-  Copy,
   Check,
   ExternalLink,
   ShieldCheck,
@@ -12,7 +13,6 @@ import { getSecurityHeaders } from '../../firebase.ts';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../ui/Modal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Kbd } from '../ui/Kbd.tsx';
-import { IncognitoIcon } from '../ui/IncognitoIcon.tsx';
 
 interface IncognitoModalProps {
   isOpen: boolean;
@@ -113,7 +113,7 @@ export const IncognitoModal: React.FC<IncognitoModalProps> = ({
       <ModalHeader onClose={onClose}>
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-[#202127] border border-white/15 text-white flex items-center justify-center shadow-inner">
-            <IncognitoIcon size={16} />
+            <HugeiconsIcon icon={AnonymousIcon} size={16} strokeWidth={1.85} />
           </div>
           <div className="min-w-0">
             <span className="font-title font-bold text-white tracking-tight text-sm block leading-tight">
@@ -151,7 +151,7 @@ export const IncognitoModal: React.FC<IncognitoModalProps> = ({
               </>
             ) : (
               <>
-                <Copy size={13} />
+                <HugeiconsIcon icon={CopyIcon} size={13.5} strokeWidth={1.85} />
                 <span>Copy</span>
               </>
             )}

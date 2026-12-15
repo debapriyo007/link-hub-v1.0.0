@@ -528,6 +528,73 @@ test('encryptLinkForStorageAsync and decryptLinkInMemoryAsync protect and restor
   assert.equal(decryptedUnlocked.imagePosition, 'top');
 });
 
+test('getActiveSidebarTabKey resolves mutually exclusive active nav/category keys', async () => {
+  const { getActiveSidebarTabKey, computeSidebarIndicatorGeometry } = await import(
+    './sidebarResize.ts'
+  );
 
+  assert.equal(
+    getActiveSidebarTabKey({
+      isSettingsOpen: true,
+      activeCategory: 'all',
+      activeNavSection: 'dashboard',
+    }),
+    null
+  );
 
+  assert.equal(
+    getActiveSidebarTabKey({
+      isSettingsOpen: false,
+      activeCategory: 'all',
+      activeNavSection: 'dashboard',
+    }),
+    'nav:dashboard'
+  );
 
+  assert.equal(
+    getActiveSidebarTabKey({
+      isSettingsOpen: false,
+      activeCategory: 'all',
+      activeNavSection: 'all',
+    }),
+    'nav:all'
+  );
+
+  assert.equal(
+    getActiveSidebarTabKey({
+      isSettingsOpen: false,
+      activeCategory: 'starred',
+      activeNavSection: 'dashboard',
+    }),
+    'nav:starred'
+  );
+
+  // Category selection supersedes primary nav section so border slides onto the category row
+  assert.equal(
+    getActiveSidebarTabKey({
+      isSettingsOpen: false,
+      activeCategory: 'development',
+      activeNavSection: 'dashboard',
+    }),
+    'cat:development'
+  );
+
+  const visibleGeom = computeSidebarIndicatorGeometry({
+    regionRect: { top: 80, left: 12, width: 228, height: 600, bottom: 680 },
+    targetRect: { top: 280, left: 24, width: 204, height: 34, bottom: 314 },
+    scrollRect: { top: 260, left: 24, width: 204, height: 300, bottom: 560 },
+    isInsideScrollContainer: true,
+  });
+  assert.equal(visibleGeom.visible, true);
+  assert.equal(visibleGeom.top, 200);
+  assert.equal(visibleGeom.left, 12);
+  assert.equal(visibleGeom.clipPath, 'none');
+
+  const scrolledOutGeom = computeSidebarIndicatorGeometry({
+    regionRect: { top: 80, left: 12, width: 228, height: 600, bottom: 680 },
+    targetRect: { top: 210, left: 24, width: 204, height: 34, bottom: 244 },
+    scrollRect: { top: 260, left: 24, width: 204, height: 300, bottom: 560 },
+    isInsideScrollContainer: true,
+  });
+  assert.equal(scrolledOutGeom.visible, false);
+});

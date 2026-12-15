@@ -1,7 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { BookmarkPlus } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { QrCodeIcon, QrCodeScanIcon } from '@hugeicons/core-free-icons';
+import {
+  QrCodeIcon,
+  Configuration02Icon,
+  Notification01Icon,
+  Cancel01Icon,
+} from '@hugeicons/core-free-icons';
 import {
   PiMagnifyingGlassBold,
   PiFadersHorizontalDuotone,
@@ -24,6 +30,10 @@ import {
 } from 'react-icons/pi';
 import { UserProfile, LinkItem, Category } from '../types.ts';
 import { extractDomain } from '../utils/vaultLogic.ts';
+import {
+  filterLinksAddedWithinHours,
+  formatMobileRecentTime,
+} from '../utils/mobileHelpers.ts';
 import {
   compressAvatarFile,
   getUserInitials,
@@ -87,6 +97,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     const [toolsOpen, setToolsOpen] = useState(false);
     const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [readNotificationIds, setReadNotificationIds] = useState<Set<string>>(() => new Set());
+    const [selectedNotification, setSelectedNotification] = useState<LinkItem | null>(null);
+    const [nowMs, setNowMs] = useState<number>(() => Date.now());
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -96,6 +110,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     const toolsMenuRef = useRef<HTMLDivElement>(null);
     const mobileToolsMenuRef = useRef<HTMLDivElement>(null);
     const profileMenuRef = useRef<HTMLDivElement>(null);
+    const bellRef = useRef<HTMLDivElement>(null);
     const mobileSearchWrapperRef = useRef<HTMLDivElement>(null);
     const desktopSearchWrapperRef = useRef<HTMLDivElement>(null);
     const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -103,6 +118,24 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     useEffect(() => {
       setAvatarFailed(false);
     }, [user.photoURL]);
+
+    useEffect(() => {
+      setNowMs(Date.now());
+      const id = window.setInterval(() => {
+        setNowMs(Date.now());
+      }, 60_000);
+      return () => window.clearInterval(id);
+    }, [notificationsOpen, links.length]);
+
+    const recent3hLinks = useMemo(
+      () => filterLinksAddedWithinHours(links, 3, nowMs),
+      [links, nowMs]
+    );
+
+    const unreadCount = useMemo(
+      () => recent3hLinks.filter((l) => !readNotificationIds.has(l.id)).length,
+      [recent3hLinks, readNotificationIds]
+    );
 
     useEffect(() => {
       const handleScroll = () => {
@@ -132,6 +165,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
         if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
           setProfileMenuOpen(false);
         }
+        if (bellRef.current && !bellRef.current.contains(target)) {
+          setNotificationsOpen(false);
+        }
         const inMobileSearch =
           mobileSearchWrapperRef.current && mobileSearchWrapperRef.current.contains(target);
         const inDesktopSearch =
@@ -150,11 +186,45 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
           setToolsOpen(false);
           setMobileToolsOpen(false);
           setProfileMenuOpen(false);
+          setNotificationsOpen(false);
+          setSelectedNotification(null);
         }
       };
       window.addEventListener('keydown', handleEsc);
       return () => window.removeEventListener('keydown', handleEsc);
     }, []);
+
+    const handleMarkAllRead = () => {
+      playRetroClick();
+      setReadNotificationIds((prev) => {
+        const next = new Set(prev);
+        for (const link of recent3hLinks) {
+          next.add(link.id);
+        }
+        return next;
+      });
+    };
+
+    const handleSelectNotification = (link: LinkItem) => {
+      playRetroClick();
+      setReadNotificationIds((prev) => {
+        const next = new Set(prev);
+        next.add(link.id);
+        return next;
+      });
+      setNotificationsOpen(false);
+      setSelectedNotification(link);
+    };
+
+    const handleCopyNotificationUrl = async (url: string) => {
+      playRetroClick();
+      try {
+        await navigator.clipboard.writeText(url);
+        onShowToast?.('Link copied to clipboard.', 'success');
+      } catch {
+        onShowToast?.('Could not copy link.', 'error');
+      }
+    };
 
     const handleAvatarFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -321,13 +391,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 closeMenu();
                 onShareCategoryQr();
               }}
-              className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <HugeiconsIcon
                 icon={QrCodeIcon}
                 size={16}
                 strokeWidth={1.85}
-                className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
+                className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
               />
               <span>Share QR</span>
             </button>
@@ -341,11 +411,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onScanQr();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiScanDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
+              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
             />
             <span>Scan Code</span>
           </button>
@@ -358,11 +428,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onSetPin();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiKeyDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
+              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
             />
             <span>{hasPin ? 'Change PIN' : 'Set PIN'}</span>
           </button>
@@ -375,11 +445,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onImport();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiUploadSimpleDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
+              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
             />
             <span>Import Links</span>
           </button>
@@ -392,11 +462,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onExport();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-[#ff9000] flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiDownloadSimpleDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-[#ff9000] shrink-0 transition-colors"
+              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
             />
             <span>Export Backup</span>
           </button>
@@ -807,6 +877,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               type="button"
               onClick={() => {
                 playRetroClick();
+                setNotificationsOpen(false);
+                setToolsOpen(false);
                 onScanQr();
               }}
               aria-label="Scan or enter share code"
@@ -815,14 +887,136 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
               }`}
             >
-              <HugeiconsIcon icon={QrCodeScanIcon} size={19} strokeWidth={1.85} />
+              <HugeiconsIcon icon={QrCodeIcon} size={19} strokeWidth={1.85} />
             </button>
+
+            {/* Desktop Notification Bell: Shows Bookmarks Added in the Last 3 Hours */}
+            <div className="relative" ref={bellRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  setToolsOpen(false);
+                  setSuggestionsOpen(false);
+                  setNowMs(Date.now());
+                  setNotificationsOpen((prev) => !prev);
+                }}
+                aria-label="Recent notifications"
+                aria-expanded={notificationsOpen}
+                title="Recent notifications"
+                className={`relative w-9.5 h-9.5 flex items-center justify-center transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 ${
+                  isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
+                } ${
+                  notificationsOpen
+                    ? 'bg-[#ff9000]/16 text-[#ff9000]'
+                    : 'text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07]'
+                }`}
+              >
+                <HugeiconsIcon icon={Notification01Icon} size={19} strokeWidth={1.85} />
+                {unreadCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#101013]"
+                  />
+                )}
+              </button>
+
+              {notificationsOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Recent notifications"
+                  className="absolute right-0 top-[calc(100%+8px)] w-[340px] max-w-[calc(100vw-2rem)] rounded-lg bg-[#14151C] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
+                >
+                  <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-[#111218]">
+                    <div className="min-w-0">
+                      <div className="font-title text-[14px] font-bold text-white leading-tight">
+                        Notifications
+                      </div>
+                      <div className="text-[11px] text-[#A5A5B5] mt-0.5">
+                        {unreadCount > 0 ? `Last 3 hours · ${unreadCount} unread` : 'Last 3 hours'}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllRead}
+                          className="px-2 py-1 rounded-lg text-[11px] font-medium text-[#ff9000] hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
+                        >
+                          Mark read
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setNotificationsOpen(false)}
+                        aria-label="Close notifications"
+                        className="w-8 h-8 rounded-lg text-[#A5A5B5] hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="max-h-[320px] overflow-y-auto divide-y divide-white/[0.06]">
+                    {recent3hLinks.map((link) => {
+                      const isUnread = !readNotificationIds.has(link.id);
+                      const domain = extractDomain(link.url);
+                      return (
+                        <button
+                          key={link.id}
+                          type="button"
+                          onClick={() => handleSelectNotification(link)}
+                          className="w-full px-4 py-3 text-left hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors flex items-start gap-3 cursor-pointer"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                              isUnread ? 'bg-[#ff9000]' : 'bg-white/[0.14]'
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div
+                              className={`text-[13px] font-semibold leading-snug truncate ${
+                                isUnread ? 'text-white' : 'text-zinc-300'
+                              }`}
+                            >
+                              {link.title}
+                            </div>
+                            <div className="text-[11.5px] text-[#A5A5B5] mt-0.5 truncate">
+                              {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
+                            </div>
+                            {link.description ? (
+                              <div className="text-[11px] text-zinc-500 mt-1 line-clamp-1">
+                                {link.description}
+                              </div>
+                            ) : null}
+                          </div>
+                        </button>
+                      );
+                    })}
+
+                    {recent3hLinks.length === 0 && (
+                      <div className="px-4 py-7 flex flex-col items-center text-center gap-1.5">
+                        <div className="text-[13px] font-semibold text-white">
+                          No recent notifications
+                        </div>
+                        <p className="text-[11.5px] text-[#9A9AAA] leading-relaxed max-w-[230px]">
+                          Bookmarks added within the last 3 hours appear here.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="relative" ref={toolsMenuRef}>
               <button
                 type="button"
                 onClick={() => {
                   playRetroClick();
+                  setNotificationsOpen(false);
                   setToolsOpen((prev) => !prev);
                 }}
                 aria-label="Vault Tools"
@@ -836,7 +1030,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     : 'text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07]'
                 }`}
               >
-                <PiFadersHorizontalDuotone size={19} />
+                <HugeiconsIcon icon={Configuration02Icon} size={19} strokeWidth={1.85} />
               </button>
 
               {toolsOpen && renderToolsDropdown(() => setToolsOpen(false))}
@@ -846,6 +1040,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               type="button"
               onClick={() => {
                 playRetroClick();
+                setNotificationsOpen(false);
+                setToolsOpen(false);
                 onAddLink();
               }}
               className={`font-title h-9.5 ml-1 bg-[#ff9000] hover:bg-[#ffa31a] active:scale-[0.98] text-black text-[13.5px] font-bold tracking-[-0.01em] inline-flex items-center gap-2 transition-[border-radius,padding,background-color,box-shadow,transform] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer whitespace-nowrap shrink-0 ${
@@ -859,6 +1055,99 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
             </button>
           </div>
         </div>
+
+        {/* Desktop Notification Detail Modal when clicking a notification */}
+        {selectedNotification &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Notification: ${selectedNotification.title}`}
+              onClick={() => setSelectedNotification(null)}
+              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md bg-[#14151C] border-t sm:border border-white/[0.1] rounded-t-xl sm:rounded-lg shadow-[0_24px_60px_rgba(0,0,0,0.9)] pb-5 animate-in fade-in zoom-in-95 duration-150"
+              >
+                <div className="px-5 pt-4 pb-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#ff9000]">
+                      Bookmark Added
+                    </div>
+                    <div className="text-[12px] text-zinc-400 mt-0.5">
+                      Added {formatMobileRecentTime(selectedNotification.createdAt, nowMs)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNotification(null)}
+                    aria-label="Close notification details"
+                    className="w-9 h-9 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.1] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    <HugeiconsIcon icon={Cancel01Icon} size={18} />
+                  </button>
+                </div>
+
+                <div className="px-5 py-4 space-y-3.5">
+                  <div>
+                    <h3 className="font-title text-[16px] font-bold text-white leading-snug">
+                      {selectedNotification.title}
+                    </h3>
+                    <div className="text-[12px] text-zinc-400 mt-1">
+                      {extractDomain(selectedNotification.url)}
+                    </div>
+                  </div>
+
+                  <div className="px-3.5 py-2.5 rounded-lg bg-[#0B0C10] border border-white/[0.08] font-mono text-[12px] text-[#ff9000] break-all">
+                    {selectedNotification.url}
+                  </div>
+
+                  {selectedNotification.description ? (
+                    <p className="text-[13px] text-zinc-300 leading-relaxed">
+                      {selectedNotification.description}
+                    </p>
+                  ) : null}
+
+                  {selectedNotification.tags && selectedNotification.tags.length > 0 ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedNotification.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11px] text-zinc-300"
+                        >
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="px-5 pt-1 flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = selectedNotification;
+                      setSelectedNotification(null);
+                      onOpenLink?.(target);
+                    }}
+                    className="flex-1 h-10 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e58600] active:scale-[0.99] text-black font-semibold text-[13.5px] flex items-center justify-center transition-all cursor-pointer"
+                  >
+                    Open Link
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyNotificationUrl(selectedNotification.url)}
+                    className="h-10 px-4 rounded-lg bg-[#1B1C25] hover:bg-[#222430] border border-white/[0.1] active:bg-white/[0.1] text-zinc-100 font-medium text-[13.5px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  >
+                    Copy URL
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body
+          )}
       </header>
     );
   }

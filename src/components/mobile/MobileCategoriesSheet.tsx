@@ -39,7 +39,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
   categoryCounts,
   totalLinksCount,
   starredCount,
-  unlockedPrivateSlugs,
+  unlockedPrivateSlugs: _unlockedPrivateSlugs,
   onClose,
   onSelectCategory,
   onNewCategory,
@@ -183,7 +183,6 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
             const isSelected = activeCategory === cat.slug && !starredOnly;
             const label = formatCategoryName(cat.name);
             const count = categoryCounts[cat.slug] || 0;
-            const isPrivateLocked = Boolean(cat.isPrivate) && !unlockedPrivateSlugs.has(cat.slug);
 
             return (
               <div
@@ -221,20 +220,18 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                 </button>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  {!isPrivateLocked && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playRetroClick();
-                        onClose();
-                        onShareCategoryQr(cat);
-                      }}
-                      aria-label={`Share ${label} QR`}
-                      className="w-8 h-8 rounded-full bg-[#22222B] text-zinc-300 hover:text-[#FF9500] flex items-center justify-center cursor-pointer"
-                    >
-                      <HugeiconsIcon icon={QrCodeIcon} size={14} />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playRetroClick();
+                      onClose();
+                      onShareCategoryQr(cat);
+                    }}
+                    aria-label={`Share ${label} QR`}
+                    className="w-8 h-8 rounded-full bg-[#22222B] text-zinc-300 hover:text-[#FF9500] flex items-center justify-center cursor-pointer"
+                  >
+                    <HugeiconsIcon icon={QrCodeIcon} size={14} />
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

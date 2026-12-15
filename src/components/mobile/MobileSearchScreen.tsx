@@ -8,7 +8,7 @@ import {
   Globe02Icon,
   LinkSquare01Icon,
   Tag01Icon,
-  Copy01Icon,
+  CopyIcon,
   StarIcon,
 } from '@hugeicons/core-free-icons';
 import { Category, LinkItem } from '../../types.ts';
@@ -465,7 +465,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                         aria-label={`Copy ${link.title} URL`}
                         className="w-8 h-8 rounded-full text-[#A5A5B5] hover:text-white flex items-center justify-center cursor-pointer"
                       >
-                        <HugeiconsIcon icon={Copy01Icon} size={15} />
+                        <HugeiconsIcon icon={CopyIcon} size={15} strokeWidth={1.85} />
                       </button>
                       <button
                         type="button"

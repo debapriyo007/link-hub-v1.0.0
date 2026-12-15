@@ -1,10 +1,14 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import {
+  LayoutListIcon,
+  CopyIcon,
+  AnonymousIcon,
+} from '@hugeicons/core-free-icons';
 import {
   PiStarDuotone,
   PiStarFill,
-  PiCopyDuotone,
   PiArrowSquareOutBold,
-  PiBookmarkSimpleDuotone,
   PiGlobeHemisphereWestDuotone,
   PiPencilSimpleDuotone,
   PiTrashDuotone,
@@ -23,7 +27,6 @@ import {
   validateBookmarkImageUrl,
 } from '../utils/thumbnailUtils.ts';
 import { Card, CardBody, CardFooter } from './ui/Card.tsx';
-import { IncognitoIcon } from './ui/IncognitoIcon.tsx';
 
 interface LinkCardProps {
   link: LinkItem;
@@ -176,7 +179,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
           aria-label={`More options for ${link.title}`}
           aria-expanded={menuOpen}
         >
-          <PiBookmarkSimpleDuotone size={16} />
+          <HugeiconsIcon icon={LayoutListIcon} size={16} strokeWidth={1.85} />
         </button>
 
         {menuOpen && (
@@ -195,7 +198,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               }}
               className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
             >
-              <PiPencilSimpleDuotone size={14} className="text-[#ff9000]" />
+              <PiPencilSimpleDuotone size={14} />
               <span>Edit Link</span>
             </button>
             <button
@@ -207,7 +210,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               }}
               className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
             >
-              <PiCopyDuotone size={14} />
+              <HugeiconsIcon icon={CopyIcon} size={14} strokeWidth={1.85} />
               <span>Copy URL</span>
             </button>
             <a
@@ -225,7 +228,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               title="Open in Private / Incognito tab"
               className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
             >
-              <IncognitoIcon size={14} className="text-[#ff9000]" />
+              <HugeiconsIcon icon={AnonymousIcon} size={14} strokeWidth={1.85} />
               <span>Private Launch</span>
             </a>
             <div className="my-1 border-t border-white/[0.08]" />
@@ -635,7 +638,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               aria-label={`Private launch ${link.title}`}
               className="p-1 -m-1 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] transition-colors cursor-pointer inline-flex items-center justify-center"
             >
-              <IncognitoIcon size={16} />
+              <HugeiconsIcon icon={AnonymousIcon} size={16} strokeWidth={1.85} />
             </a>
           </div>
 

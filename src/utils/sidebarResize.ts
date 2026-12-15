@@ -113,3 +113,98 @@ export function formatShortSidebarLinkLabel(title: string, domain: string): stri
   return firstWord.length <= 16 ? firstWord : `${firstWord.slice(0, 15)}…`;
 }
 
+export type ActiveSidebarNavSection = 'dashboard' | 'all' | 'starred' | 'recent';
+
+/**
+ * Resolves the single currently active tab key across primary sidebar sections and categories.
+ * Ensures only one item carries the sliding active border at a time (none when Settings is open).
+ */
+export function getActiveSidebarTabKey(params: {
+  isSettingsOpen: boolean;
+  activeCategory: string;
+  activeNavSection: ActiveSidebarNavSection;
+}): string | null {
+  const { isSettingsOpen, activeCategory, activeNavSection } = params;
+  if (isSettingsOpen) return null;
+
+  const trimmedCat = (activeCategory || '').trim();
+  if (trimmedCat && trimmedCat !== 'all' && trimmedCat !== 'starred') {
+    return `cat:${trimmedCat}`;
+  }
+
+  if (trimmedCat === 'starred' || activeNavSection === 'starred') {
+    return 'nav:starred';
+  }
+
+  return `nav:${activeNavSection || 'dashboard'}`;
+}
+
+export interface SidebarRectLike {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  bottom: number;
+}
+
+export interface SidebarIndicatorGeometry {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  visible: boolean;
+  clipPath: string;
+}
+
+/**
+ * Computes relative coordinates and optional scroll-viewport clipping for the active sidebar pill.
+ */
+export function computeSidebarIndicatorGeometry(params: {
+  regionRect: SidebarRectLike;
+  targetRect: SidebarRectLike;
+  scrollRect?: SidebarRectLike | null;
+  isInsideScrollContainer: boolean;
+}): SidebarIndicatorGeometry {
+  const { regionRect, targetRect, scrollRect, isInsideScrollContainer } = params;
+  const top = targetRect.top - regionRect.top;
+  const left = targetRect.left - regionRect.left;
+  const width = targetRect.width;
+  const height = targetRect.height;
+
+  if (!isInsideScrollContainer || !scrollRect) {
+    return {
+      top,
+      left,
+      width,
+      height,
+      visible: width > 0 && height > 0,
+      clipPath: 'none',
+    };
+  }
+
+  if (targetRect.bottom <= scrollRect.top + 1 || targetRect.top >= scrollRect.bottom - 1) {
+    return {
+      top,
+      left,
+      width,
+      height,
+      visible: false,
+      clipPath: 'inset(0px 0px 0px 0px round 8px)',
+    };
+  }
+
+  const clipTop = Math.max(0, scrollRect.top - targetRect.top);
+  const clipBottom = Math.max(0, targetRect.bottom - scrollRect.bottom);
+  return {
+    top,
+    left,
+    width,
+    height,
+    visible: width > 0 && height > 0,
+    clipPath:
+      clipTop > 0 || clipBottom > 0
+        ? `inset(${clipTop}px 0px ${clipBottom}px 0px round 8px)`
+        : 'none',
+  };
+}
+

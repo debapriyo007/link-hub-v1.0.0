@@ -1156,6 +1156,13 @@ export default function App() {
   // Searchable links for Navbar & CommandSearch (includes public links + any currently unlocked private category links)
   const searchableLinks = useMemo(() => {
     return decryptedLinks.filter((l) => {
+      const isStillMaskedOrCiphertext =
+        l.url === 'https://encrypted.linkhub.vault' ||
+        Boolean(l.url?.startsWith('https://encrypted.linkhub.vault/')) ||
+        Boolean(l.title?.startsWith('ENC2:')) ||
+        Boolean(l.title?.startsWith('ENC1:'));
+      if (isStillMaskedOrCiphertext) return false;
+
       const normSlug = (l.categorySlug || '').toLowerCase().trim();
       if (privateCategorySlugs.has(l.categorySlug) || privateCategorySlugs.has(normSlug)) {
         return unlockedPrivateSlugs.has(l.categorySlug) || unlockedPrivateSlugs.has(normSlug);

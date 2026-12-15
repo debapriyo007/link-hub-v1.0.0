@@ -1,4 +1,11 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, {
+  useState,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  useMemo,
+} from 'react';
 import { FolderOpen } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { AddCircleIcon, QrCodeIcon } from '@hugeicons/core-free-icons';
@@ -33,6 +40,8 @@ import {
   SIDEBAR_MAX_WIDTH,
   SIDEBAR_MIN_EXPANDED_WIDTH,
   computeSidebarDragState,
+  computeSidebarIndicatorGeometry,
+  getActiveSidebarTabKey,
 } from '../utils/sidebarResize.ts';
 import { LinkHubLogo } from './LinkHubLogo.tsx';
 import { CategoryIcon } from './CategoryIcon.tsx';
@@ -68,6 +77,587 @@ const SidebarLinkFavicon: React.FC<{ link: LinkItem }> = React.memo(({ link }) =
     </span>
   );
 });
+
+interface SidebarNavPanelProps {
+  compact: boolean;
+  isDrawer: boolean;
+  isResizing: boolean;
+  sidebarWidth: number;
+  categories: Category[];
+  linksByCategory: Record<string, LinkItem[]>;
+  activeCategory: string;
+  activeNavSection: SidebarNavSection;
+  isSettingsOpen: boolean;
+  categoryCounts: Record<string, number>;
+  totalLinksCount: number;
+  starredCount: number;
+  unlockedPrivateSlugs: Set<string>;
+  expandedSlugs: Set<string>;
+  onSelectNavSection: (section: SidebarNavSection) => void;
+  onSelectCategory: (slug: string) => void;
+  onCloseMobile: () => void;
+  onNewCategory: () => void;
+  onToggleExpand: (cat: Category, isPrivateUnlocked: boolean, e: React.MouseEvent) => void;
+  onShareCategoryQr: (cat: Category) => void;
+  onEditCategory: (cat: Category) => void;
+  onDeleteCategory: (cat: Category) => void;
+  onOpenLink: (link: LinkItem) => void;
+  onAddLinkInCategory: (categorySlug: string) => void;
+}
+
+interface IndicatorState {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  visible: boolean;
+  instant: boolean;
+  clipPath: string;
+}
+
+const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
+  ({
+    compact,
+    isDrawer,
+    isResizing,
+    sidebarWidth,
+    categories,
+    linksByCategory,
+    activeCategory,
+    activeNavSection,
+    isSettingsOpen,
+    categoryCounts,
+    totalLinksCount,
+    starredCount,
+    unlockedPrivateSlugs,
+    expandedSlugs,
+    onSelectNavSection,
+    onSelectCategory,
+    onCloseMobile,
+    onNewCategory,
+    onToggleExpand,
+    onShareCategoryQr,
+    onEditCategory,
+    onDeleteCategory,
+    onOpenLink,
+    onAddLinkInCategory,
+  }) => {
+    const activeTabKey = useMemo(
+      () =>
+        getActiveSidebarTabKey({
+          isSettingsOpen,
+          activeCategory,
+          activeNavSection,
+        }),
+      [isSettingsOpen, activeCategory, activeNavSection]
+    );
+
+    const navRegionRef = useRef<HTMLDivElement>(null);
+    const categoriesScrollRef = useRef<HTMLDivElement>(null);
+    const itemRefs = useRef<Map<string, HTMLElement>>(new Map());
+    const prevTabKeyRef = useRef<string | null>(null);
+    const hasMeasuredRef = useRef(false);
+
+    const [indicator, setIndicator] = useState<IndicatorState>({
+      top: 0,
+      left: 0,
+      width: 0,
+      height: 0,
+      visible: false,
+      instant: true,
+      clipPath: 'none',
+    });
+
+    const registerItemRef = useCallback((key: string) => {
+      return (node: HTMLElement | null) => {
+        if (node) {
+          itemRefs.current.set(key, node);
+        } else {
+          itemRefs.current.delete(key);
+        }
+      };
+    }, []);
+
+    const measureIndicator = useCallback(
+      (instant: boolean) => {
+        const region = navRegionRef.current;
+        if (!region || !activeTabKey) {
+          setIndicator((prev) => (prev.visible ? { ...prev, visible: false, instant } : prev));
+          return;
+        }
+
+        const targetEl = itemRefs.current.get(activeTabKey);
+        if (!targetEl) {
+          setIndicator((prev) => (prev.visible ? { ...prev, visible: false, instant } : prev));
+          return;
+        }
+
+        const regionRect = region.getBoundingClientRect();
+        const targetRect = targetEl.getBoundingClientRect();
+        if (regionRect.width === 0 || targetRect.width === 0 || targetRect.height === 0) {
+          return;
+        }
+
+        const isCategoryItem = activeTabKey.startsWith('cat:');
+        const scrollRect = isCategoryItem
+          ? categoriesScrollRef.current?.getBoundingClientRect() ?? null
+          : null;
+
+        const nextGeom = computeSidebarIndicatorGeometry({
+          regionRect,
+          targetRect,
+          scrollRect,
+          isInsideScrollContainer: isCategoryItem,
+        });
+
+        setIndicator((prev) => {
+          if (
+            prev.visible === nextGeom.visible &&
+            Math.abs(prev.top - nextGeom.top) < 0.25 &&
+            Math.abs(prev.left - nextGeom.left) < 0.25 &&
+            Math.abs(prev.width - nextGeom.width) < 0.25 &&
+            Math.abs(prev.height - nextGeom.height) < 0.25 &&
+            prev.clipPath === nextGeom.clipPath
+          ) {
+            return prev;
+          }
+          return {
+            top: nextGeom.top,
+            left: nextGeom.left,
+            width: nextGeom.width,
+            height: nextGeom.height,
+            visible: nextGeom.visible,
+            instant,
+            clipPath: nextGeom.clipPath,
+          };
+        });
+      },
+      [activeTabKey]
+    );
+
+    // Animate smoothly when the active sidebar tab changes; snap immediately on initial mount or layout shifts
+    useLayoutEffect(() => {
+      const tabChanged = prevTabKeyRef.current !== activeTabKey;
+      const shouldAnimate = Boolean(
+        tabChanged && hasMeasuredRef.current && prevTabKeyRef.current !== null
+      );
+      prevTabKeyRef.current = activeTabKey;
+      hasMeasuredRef.current = true;
+      measureIndicator(!shouldAnimate);
+    }, [
+      activeTabKey,
+      compact,
+      sidebarWidth,
+      isResizing,
+      categories.length,
+      expandedSlugs,
+      measureIndicator,
+    ]);
+
+    // Keep indicator locked frame-by-frame during hover-expand, drag resize, or viewport resize
+    useEffect(() => {
+      const region = navRegionRef.current;
+      if (!region || typeof ResizeObserver === 'undefined') return;
+      let rafId = 0;
+      const observer = new ResizeObserver(() => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => {
+          measureIndicator(true);
+        });
+      });
+      observer.observe(region);
+      return () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        observer.disconnect();
+      };
+    }, [measureIndicator]);
+
+    // Track scroll inside the categories list so active category border tracks seamlessly
+    const handleCategoriesScroll = useCallback(() => {
+      measureIndicator(true);
+    }, [measureIndicator]);
+
+    return (
+      <div ref={navRegionRef} className="relative flex-1 min-h-0 flex flex-col">
+        {/* Smoothly Sliding Active Tab Border & Tint */}
+        <div
+          aria-hidden="true"
+          data-testid="sidebar-active-indicator"
+          style={{
+            transform: `translate3d(${indicator.left}px, ${indicator.top}px, 0)`,
+            width: `${indicator.width}px`,
+            height: `${indicator.height}px`,
+            opacity: indicator.visible ? 1 : 0,
+            clipPath: indicator.clipPath,
+            transition: indicator.instant
+              ? 'none'
+              : 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease',
+          }}
+          className="pointer-events-none absolute top-0 left-0 z-0 will-change-transform rounded-lg bg-[#ff9000]/15 border border-[#ff9000]/45 shadow-[0_0_20px_rgba(255,144,0,0.08)] motion-reduce:!transition-none"
+        />
+
+          {/* Primary Navigation Links */}
+          <div
+            className={`${compact ? 'pt-3' : 'pt-4'} pb-3.5 space-y-1 shrink-0 ${
+              compact ? 'px-2.5' : 'px-3'
+            }`}
+          >
+            {[
+              {
+                id: 'dashboard' as SidebarNavSection,
+                label: 'Dashboard',
+                icon: PiHouseDuotone,
+                count: undefined as number | undefined,
+                iconClass: 'text-[#ff9000]',
+              },
+              {
+                id: 'all' as SidebarNavSection,
+                label: 'All Links',
+                icon: FolderOpen,
+                count: totalLinksCount,
+                iconClass: 'text-zinc-300',
+              },
+              {
+                id: 'starred' as SidebarNavSection,
+                label: 'Favorites',
+                icon: PiStarFill,
+                count: starredCount,
+                iconClass: 'text-[#ff9000]',
+              },
+              {
+                id: 'recent' as SidebarNavSection,
+                label: 'Recently Added',
+                icon: PiClockCounterClockwiseDuotone,
+                count: undefined as number | undefined,
+                iconClass: 'text-zinc-300',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              const itemKey = `nav:${item.id}`;
+              const isActive = activeTabKey === itemKey;
+              return (
+                <button
+                  key={item.id}
+                  ref={registerItemRef(itemKey)}
+                  type="button"
+                  onClick={() => {
+                    playRetroClick();
+                    onSelectNavSection(item.id);
+                    if (isDrawer) onCloseMobile();
+                  }}
+                  title={
+                    compact
+                      ? item.count !== undefined
+                        ? `${item.label} (${item.count})`
+                        : item.label
+                      : undefined
+                  }
+                  aria-label={item.label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`w-full flex items-center rounded-lg border border-transparent transition-colors duration-150 cursor-pointer relative z-10 ${
+                    compact ? 'justify-center h-10 px-0' : 'justify-between px-3 py-2.5'
+                  } ${
+                    isActive
+                      ? 'text-[#ff9000] font-semibold'
+                      : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white font-medium'
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      size={compact ? 19 : 18}
+                      className={isActive ? 'text-[#ff9000] shrink-0' : `${item.iconClass} shrink-0`}
+                    />
+                    {!compact && <span className="text-[13px] truncate">{item.label}</span>}
+                  </span>
+
+                  {!compact && item.count !== undefined && (
+                    <span
+                      className={`font-mono min-w-[22px] h-5 px-1.5 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                        isActive ? 'bg-[#ff9000]/20 text-[#ff9000]' : 'text-zinc-400'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Hairline Divider */}
+          <div className="mx-3.5 border-t border-white/[0.08] shrink-0 relative z-10" />
+
+          {/* Clean Collapsible Categories Directory */}
+          <div
+            className={`flex-1 min-h-0 flex flex-col pt-3.5 pb-2 overflow-hidden relative z-10 ${
+              compact ? 'px-2.5' : 'px-3'
+            }`}
+          >
+            {!compact ? (
+              <div className="flex items-center justify-between px-2 mb-2 shrink-0">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
+                  Categories
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroClick();
+                    onNewCategory();
+                    if (isDrawer) onCloseMobile();
+                  }}
+                  aria-label="New Category"
+                  title="Create new category"
+                  className="w-6 h-6 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <PiPlusBold size={12.5} />
+                </button>
+              </div>
+            ) : (
+              <div className="flex justify-center mb-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playRetroClick();
+                    onNewCategory();
+                  }}
+                  aria-label="New Category"
+                  title="Create new category"
+                  className="w-10 h-9 rounded-lg bg-[#16161a] hover:bg-[#ff9000]/15 border border-dashed border-white/[0.12] hover:border-[#ff9000]/45 text-zinc-400 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <PiPlusBold size={14} />
+                </button>
+              </div>
+            )}
+
+            {/* Scrollable Category List */}
+            <div
+              ref={categoriesScrollRef}
+              onScroll={handleCategoriesScroll}
+              className="flex-1 overflow-y-auto no-scrollbar space-y-0.5 pr-0.5"
+            >
+              {categories.map((cat) => {
+                const itemKey = `cat:${cat.slug}`;
+                const isSelectedCat = activeTabKey === itemKey;
+                const isPrivate = Boolean(cat.isPrivate);
+                const isPrivateUnlocked = isPrivate && unlockedPrivateSlugs.has(cat.slug);
+                const isExpanded =
+                  expandedSlugs.has(cat.slug) && (!isPrivate || isPrivateUnlocked);
+                const categoryLinks = linksByCategory[cat.slug] || [];
+                const count = categoryCounts[cat.slug] || 0;
+                const displayName = formatCategoryName(cat.name);
+
+                if (compact) {
+                  return (
+                    <button
+                      key={cat.id}
+                      ref={registerItemRef(itemKey)}
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        onSelectCategory(cat.slug);
+                      }}
+                      title={`${displayName} (${count})`}
+                      aria-label={displayName}
+                      aria-current={isSelectedCat ? 'page' : undefined}
+                      className={`w-full h-10 rounded-lg border border-transparent flex items-center justify-center transition-colors duration-150 cursor-pointer relative z-10 ${
+                        isSelectedCat
+                          ? 'text-[#ff9000]'
+                          : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
+                      }`}
+                    >
+                      <CategoryIcon
+                        name={cat.icon || cat.slug}
+                        size={20}
+                        className="text-[#ff9000]"
+                      />
+                    </button>
+                  );
+                }
+
+                return (
+                  <div key={cat.id} className="flex flex-col">
+                    {/* Category Parent Row — Clean Linear/VSCode Hierarchy */}
+                    <div
+                      ref={registerItemRef(itemKey)}
+                      className={`group relative z-10 flex items-center justify-between gap-1 rounded-lg border border-transparent px-1.5 py-1.5 transition-colors duration-150 ${
+                        isSelectedCat
+                          ? 'text-[#ff9000]'
+                          : 'text-zinc-300 hover:bg-white/[0.045] hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1 min-w-0 flex-1">
+                        {/* Smooth Rotating Expand Chevron */}
+                        <button
+                          type="button"
+                          onClick={(e) => onToggleExpand(cat, isPrivateUnlocked, e)}
+                          aria-expanded={isExpanded}
+                          aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${displayName}`}
+                          className="w-5 h-5 rounded-md text-zinc-500 hover:text-zinc-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                        >
+                          <PiCaretRightBold
+                            size={10}
+                            className={`transition-transform duration-150 ${
+                              isExpanded ? 'rotate-90 text-zinc-300' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {/* Main Category Select Button — Identical Normal Icon for Public & Private */}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playRetroClick();
+                            onSelectCategory(cat.slug);
+                            if (isDrawer) onCloseMobile();
+                          }}
+                          aria-current={isSelectedCat ? 'page' : undefined}
+                          className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer py-0.5"
+                        >
+                          <CategoryIcon
+                            name={cat.icon || cat.slug}
+                            size={18}
+                            className={
+                              isSelectedCat ? 'text-[#ff9000] shrink-0' : 'text-[#ff9000]/90 shrink-0'
+                            }
+                          />
+                          <span
+                            className={`text-[13px] truncate leading-tight ${
+                              isSelectedCat ? 'font-semibold text-[#ff9000]' : 'font-medium'
+                            }`}
+                          >
+                            {displayName}
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Right Side: Hover Actions Swap Cleanly Over Quiet Count */}
+                      <div className="flex items-center gap-0.5 shrink-0">
+                        <div className="hidden group-hover:flex items-center gap-0.5">
+                          {(!isPrivate || isPrivateUnlocked) && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playRetroClick();
+                                onShareCategoryQr(cat);
+                                if (isDrawer) onCloseMobile();
+                              }}
+                              aria-label={`Share ${displayName} QR`}
+                              title="Share via QR"
+                              className="w-5 h-5 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
+                            >
+                              <HugeiconsIcon icon={QrCodeIcon} size={12.5} strokeWidth={1.85} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playRetroClick();
+                              onEditCategory(cat);
+                              if (isDrawer) onCloseMobile();
+                            }}
+                            aria-label={`Edit ${displayName}`}
+                            title="Edit category"
+                            className="w-5 h-5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
+                          >
+                            <PiPencilSimpleDuotone size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playRetroClick();
+                              onDeleteCategory(cat);
+                              if (isDrawer) onCloseMobile();
+                            }}
+                            aria-label={`Delete ${displayName}`}
+                            title="Delete category"
+                            className="w-5 h-5 rounded-md text-zinc-400 hover:text-red-400 hover:bg-red-500/15 flex items-center justify-center cursor-pointer"
+                          >
+                            <PiTrashDuotone size={12} />
+                          </button>
+                        </div>
+
+                        <span
+                          className={`group-hover:hidden font-mono min-w-[22px] h-5 px-1.5 mr-1 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center transition-colors duration-150 ${
+                            isSelectedCat ? 'bg-[#ff9000]/20 text-[#ff9000]' : 'text-zinc-400'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Expanded Category Bookmarks — Real Card Favicons Along Clean Hairline Guide */}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-150 ease-out ${
+                        isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="ml-[19px] pl-3 mt-0.5 mb-1.5 border-l border-white/[0.09] space-y-0.5">
+                          {categoryLinks.length > 0 ? (
+                            categoryLinks.map((link) => {
+                              const domain = extractDomain(link.url);
+                              return (
+                                <button
+                                  key={link.id}
+                                  type="button"
+                                  tabIndex={isExpanded ? 0 : -1}
+                                  onClick={() => {
+                                    playRetroClick();
+                                    onOpenLink(link);
+                                    if (isDrawer) onCloseMobile();
+                                  }}
+                                  title={`${link.title || domain} — ${domain}`}
+                                  className="group/link w-full flex items-center justify-between gap-2 py-1.5 px-2 rounded-md text-zinc-300 hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer text-left"
+                                >
+                                  <span className="flex items-center gap-2.5 min-w-0">
+                                    <SidebarLinkFavicon link={link} />
+                                    <span className="font-mono text-[12px] font-medium text-zinc-200 group-hover/link:text-white truncate leading-tight">
+                                      {domain}
+                                    </span>
+                                  </span>
+                                  <PiArrowUpRightBold
+                                    size={11}
+                                    className="text-zinc-500 group-hover/link:text-[#ff9000] opacity-0 group-hover/link:opacity-100 transition-opacity shrink-0"
+                                  />
+                                </button>
+                              );
+                            })
+                          ) : (
+                            <button
+                              type="button"
+                              tabIndex={isExpanded ? 0 : -1}
+                              onClick={() => {
+                                playRetroClick();
+                                onAddLinkInCategory(cat.slug);
+                                if (isDrawer) onCloseMobile();
+                              }}
+                              className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[10.5px] text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                            >
+                              <HugeiconsIcon
+                                icon={AddCircleIcon}
+                                size={14}
+                                strokeWidth={1.9}
+                                className="text-[#ff9000] shrink-0"
+                              />
+                              <span className="truncate leading-none">New Link</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+    );
+  }
+);
 
 interface SidebarProps {
   categories: Category[];
@@ -361,8 +951,32 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
           className="hidden"
         />
 
-        {/* Brand Header Row — Visible When Expanded, Hidden When Shrunk */}
-        {!compact && (
+        {/* Brand Header Row — Full Wordmark When Expanded, Uploaded Lh Mark When Shrunk */}
+        {compact ? (
+          <>
+            <div className="flex items-center justify-center shrink-0 h-16 px-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  playRetroClick();
+                  onSelectNavSection('dashboard');
+                  if (isDrawer) onCloseMobile();
+                }}
+                className="w-[42px] h-[42px] rounded-lg bg-[#141417] border border-white/[0.12] hover:border-[#ff9000]/60 shadow-[0_6px_18px_rgba(0,0,0,0.48)] overflow-hidden flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
+                aria-label="LinkHub Dashboard"
+                title="LinkHub — Dashboard"
+              >
+                <img
+                  src="/assets/aistudio/LinkHub_80946acb.png"
+                  alt="LinkHub"
+                  draggable={false}
+                  className="w-full h-full object-cover object-center scale-[1.48] select-none pointer-events-none"
+                />
+              </button>
+            </div>
+            <div className="mx-2.5 border-t border-white/[0.08] shrink-0" />
+          </>
+        ) : (
           <>
             <div className="flex items-center justify-between shrink-0 h-16 px-4">
               <button
@@ -396,347 +1010,33 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
           </>
         )}
 
-        {/* Primary Navigation Links */}
-        <div
-          className={`${compact ? 'pt-3' : 'pt-4'} pb-3.5 space-y-1 shrink-0 ${
-            compact ? 'px-2.5' : 'px-3'
-          }`}
-        >
-          {[
-            {
-              id: 'dashboard' as SidebarNavSection,
-              label: 'Dashboard',
-              icon: PiHouseDuotone,
-              count: undefined as number | undefined,
-              iconClass: 'text-[#ff9000]',
-            },
-            {
-              id: 'all' as SidebarNavSection,
-              label: 'All Links',
-              icon: FolderOpen,
-              count: totalLinksCount,
-              iconClass: 'text-zinc-300',
-            },
-            {
-              id: 'starred' as SidebarNavSection,
-              label: 'Favorites',
-              icon: PiStarFill,
-              count: starredCount,
-              iconClass: 'text-[#ff9000]',
-            },
-            {
-              id: 'recent' as SidebarNavSection,
-              label: 'Recently Added',
-              icon: PiClockCounterClockwiseDuotone,
-              count: undefined as number | undefined,
-              iconClass: 'text-zinc-300',
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            const isActive = !isSettingsOpen && activeNavSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  onSelectNavSection(item.id);
-                  if (isDrawer) onCloseMobile();
-                }}
-                title={
-                  compact
-                    ? item.count !== undefined
-                      ? `${item.label} (${item.count})`
-                      : item.label
-                    : undefined
-                }
-                aria-label={item.label}
-                aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center rounded-lg transition-colors duration-150 cursor-pointer relative overflow-hidden ${
-                  compact ? 'justify-center h-10 px-0' : 'justify-between px-3 py-2.5'
-                } ${
-                  isActive
-                    ? 'bg-[#ff9000]/15 border border-[#ff9000]/45 text-[#ff9000] font-semibold'
-                    : 'border border-transparent text-zinc-300 hover:bg-white/[0.06] hover:text-white font-medium'
-                }`}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <Icon
-                    size={compact ? 19 : 18}
-                    className={isActive ? 'text-[#ff9000] shrink-0' : `${item.iconClass} shrink-0`}
-                  />
-                  {!compact && <span className="text-[13px] truncate">{item.label}</span>}
-                </span>
-
-                {!compact && item.count !== undefined && (
-                  <span
-                    className={`font-mono min-w-[22px] h-5 px-1.5 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center shrink-0 ${
-                      isActive
-                        ? 'bg-[#ff9000]/20 text-[#ff9000]'
-                        : 'text-zinc-400'
-                    }`}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Hairline Divider */}
-        <div className="mx-3.5 border-t border-white/[0.08] shrink-0" />
-
-        {/* Clean Collapsible Categories Directory */}
-        <div
-          className={`flex-1 min-h-0 flex flex-col pt-3.5 pb-2 overflow-hidden ${
-            compact ? 'px-2.5' : 'px-3'
-          }`}
-        >
-          {!compact ? (
-            <div className="flex items-center justify-between px-2 mb-2 shrink-0">
-              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500">
-                Categories
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  onNewCategory();
-                  if (isDrawer) onCloseMobile();
-                }}
-                aria-label="New Category"
-                title="Create new category"
-                className="w-6 h-6 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <PiPlusBold size={12.5} />
-              </button>
-            </div>
-          ) : (
-            <div className="flex justify-center mb-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  onNewCategory();
-                }}
-                aria-label="New Category"
-                title="Create new category"
-                className="w-10 h-9 rounded-lg bg-[#16161a] hover:bg-[#ff9000]/15 border border-dashed border-white/[0.12] hover:border-[#ff9000]/45 text-zinc-400 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <PiPlusBold size={14} />
-              </button>
-            </div>
-          )}
-
-          {/* Scrollable Category List */}
-          <div className="flex-1 overflow-y-auto no-scrollbar space-y-0.5 pr-0.5">
-            {categories.map((cat) => {
-              const isSelectedCat = !isSettingsOpen && activeCategory === cat.slug;
-              const isPrivate = Boolean(cat.isPrivate);
-              const isPrivateUnlocked = isPrivate && unlockedPrivateSlugs.has(cat.slug);
-              const isExpanded =
-                expandedSlugs.has(cat.slug) && (!isPrivate || isPrivateUnlocked);
-              const categoryLinks = linksByCategory[cat.slug] || [];
-              const count = categoryCounts[cat.slug] || 0;
-              const displayName = formatCategoryName(cat.name);
-
-              if (compact) {
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      playRetroClick();
-                      onSelectCategory(cat.slug);
-                    }}
-                    title={`${displayName} (${count})`}
-                    aria-label={displayName}
-                    className={`w-full h-10 rounded-lg flex items-center justify-center transition-colors cursor-pointer relative ${
-                      isSelectedCat
-                        ? 'bg-[#ff9000]/18 border border-[#ff9000]/45 text-[#ff9000]'
-                        : 'border border-transparent text-zinc-300 hover:bg-white/[0.06] hover:text-white'
-                    }`}
-                  >
-                    <CategoryIcon
-                      name={cat.icon || cat.slug}
-                      size={20}
-                      className="text-[#ff9000]"
-                    />
-                  </button>
-                );
-              }
-
-              return (
-                <div key={cat.id} className="flex flex-col">
-                  {/* Category Parent Row — Clean Linear/VSCode Hierarchy */}
-                  <div
-                    className={`group flex items-center justify-between gap-1 rounded-lg px-1.5 py-1.5 transition-colors ${
-                      isSelectedCat && !activeTag
-                        ? 'bg-white/[0.08] text-white'
-                        : 'text-zinc-300 hover:bg-white/[0.045] hover:text-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-1 min-w-0 flex-1">
-                      {/* Smooth Rotating Expand Chevron */}
-                      <button
-                        type="button"
-                        onClick={(e) => toggleExpand(cat, isPrivateUnlocked, e)}
-                        aria-expanded={isExpanded}
-                        aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${displayName}`}
-                        className="w-5 h-5 rounded-md text-zinc-500 hover:text-zinc-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-                      >
-                        <PiCaretRightBold
-                          size={10}
-                          className={`transition-transform duration-150 ${
-                            isExpanded ? 'rotate-90 text-zinc-300' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {/* Main Category Select Button — Identical Normal Icon for Public & Private */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          playRetroClick();
-                          onSelectCategory(cat.slug);
-                          if (isDrawer) onCloseMobile();
-                        }}
-                        className="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer py-0.5"
-                      >
-                        <CategoryIcon
-                          name={cat.icon || cat.slug}
-                          size={18}
-                          className={
-                            isSelectedCat ? 'text-[#ff9000] shrink-0' : 'text-[#ff9000]/90 shrink-0'
-                          }
-                        />
-                        <span className="text-[13px] font-medium truncate leading-tight">
-                          {displayName}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Right Side: Hover Actions Swap Cleanly Over Quiet Count */}
-                    <div className="flex items-center gap-0.5 shrink-0">
-                      <div className="hidden group-hover:flex items-center gap-0.5">
-                        {(!isPrivate || isPrivateUnlocked) && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              playRetroClick();
-                              onShareCategoryQr(cat);
-                              if (isDrawer) onCloseMobile();
-                            }}
-                            aria-label={`Share ${displayName} QR`}
-                            title="Share via QR"
-                            className="w-5 h-5 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
-                          >
-                            <HugeiconsIcon icon={QrCodeIcon} size={12.5} strokeWidth={1.85} />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            playRetroClick();
-                            onEditCategory(cat);
-                            if (isDrawer) onCloseMobile();
-                          }}
-                          aria-label={`Edit ${displayName}`}
-                          title="Edit category"
-                          className="w-5 h-5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
-                        >
-                          <PiPencilSimpleDuotone size={12} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            playRetroClick();
-                            onDeleteCategory(cat);
-                            if (isDrawer) onCloseMobile();
-                          }}
-                          aria-label={`Delete ${displayName}`}
-                          title="Delete category"
-                          className="w-5 h-5 rounded-md text-zinc-400 hover:text-red-400 hover:bg-red-500/15 flex items-center justify-center cursor-pointer"
-                        >
-                          <PiTrashDuotone size={12} />
-                        </button>
-                      </div>
-
-                      <span className="group-hover:hidden font-mono min-w-[22px] h-5 px-1.5 mr-1 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center text-zinc-400">
-                        {count}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Expanded Category Bookmarks — Real Card Favicons Along Clean Hairline Guide */}
-                  <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-150 ease-out ${
-                      isExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="ml-[19px] pl-3 mt-0.5 mb-1.5 border-l border-white/[0.09] space-y-0.5">
-                        {categoryLinks.length > 0 ? (
-                          categoryLinks.map((link) => {
-                            const domain = extractDomain(link.url);
-                            return (
-                              <button
-                                key={link.id}
-                                type="button"
-                                tabIndex={isExpanded ? 0 : -1}
-                                onClick={() => {
-                                  playRetroClick();
-                                  onOpenLink(link);
-                                  if (isDrawer) onCloseMobile();
-                                }}
-                                title={`${link.title || domain} — ${domain}`}
-                                className="group/link w-full flex items-center justify-between gap-2 py-1.5 px-2 rounded-md text-zinc-300 hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer text-left"
-                              >
-                                <span className="flex items-center gap-2.5 min-w-0">
-                                  <SidebarLinkFavicon link={link} />
-                                  <span className="font-mono text-[12px] font-medium text-zinc-200 group-hover/link:text-white truncate leading-tight">
-                                    {domain}
-                                  </span>
-                                </span>
-                                <PiArrowUpRightBold
-                                  size={11}
-                                  className="text-zinc-500 group-hover/link:text-[#ff9000] opacity-0 group-hover/link:opacity-100 transition-opacity shrink-0"
-                                />
-                              </button>
-                            );
-                          })
-                        ) : (
-                          <button
-                            type="button"
-                            tabIndex={isExpanded ? 0 : -1}
-                            onClick={() => {
-                              playRetroClick();
-                              onAddLinkInCategory(cat.slug);
-                              if (isDrawer) onCloseMobile();
-                            }}
-                            className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[10.5px] text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
-                          >
-                            <HugeiconsIcon
-                              icon={AddCircleIcon}
-                              size={14}
-                              strokeWidth={1.9}
-                              className="text-[#ff9000] shrink-0"
-                            />
-                            <span className="truncate leading-none">New Link</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        {/* Primary Navigation & Categories with Smooth Sliding Border Indicator */}
+        <SidebarNavPanel
+          compact={compact}
+          isDrawer={isDrawer}
+          isResizing={isResizing}
+          sidebarWidth={effectiveDesktopWidth}
+          categories={categories}
+          linksByCategory={linksByCategory}
+          activeCategory={activeCategory}
+          activeNavSection={activeNavSection}
+          isSettingsOpen={isSettingsOpen}
+          categoryCounts={categoryCounts}
+          totalLinksCount={totalLinksCount}
+          starredCount={starredCount}
+          unlockedPrivateSlugs={unlockedPrivateSlugs}
+          expandedSlugs={expandedSlugs}
+          onSelectNavSection={onSelectNavSection}
+          onSelectCategory={onSelectCategory}
+          onCloseMobile={onCloseMobile}
+          onNewCategory={onNewCategory}
+          onToggleExpand={toggleExpand}
+          onShareCategoryQr={onShareCategoryQr}
+          onEditCategory={onEditCategory}
+          onDeleteCategory={onDeleteCategory}
+          onOpenLink={onOpenLink}
+          onAddLinkInCategory={onAddLinkInCategory}
+        />
 
         {/* Bottom User Account Footer */}
         <div
