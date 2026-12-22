@@ -1,7 +1,7 @@
 import React from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  Home01Icon,
+  Home08Icon,
   StarIcon,
   FolderOpenIcon,
   Settings02Icon,
@@ -92,7 +92,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = React.memo(
               activeTab === 'home',
               onSelectHome,
               <HugeiconsIcon
-                icon={Home01Icon}
+                icon={Home08Icon}
                 size={21}
                 strokeWidth={activeTab === 'home' ? 2.25 : 1.85}
               />

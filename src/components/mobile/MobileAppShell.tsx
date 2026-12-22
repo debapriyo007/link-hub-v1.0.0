@@ -68,6 +68,15 @@ interface MobileAppShellProps {
   onSignOut: () => void;
   onPageChange: (page: number) => void;
   onShowToast?: (message: string, variant?: ToastVariant) => void;
+  notifications?: LinkItem[];
+  unreadNotificationCount?: number;
+  readNotificationIds?: Set<string>;
+  notificationNowMs?: number;
+  onRefreshNotificationClock?: () => void;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
+  onDismissNotification?: (id: string) => void;
+  onClearAllNotifications?: () => void;
 }
 
 export const MobileAppShell: React.FC<MobileAppShellProps> = ({
@@ -116,6 +125,15 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   onSignOut,
   onPageChange,
   onShowToast,
+  notifications,
+  unreadNotificationCount,
+  readNotificationIds,
+  notificationNowMs,
+  onRefreshNotificationClock,
+  onMarkNotificationRead,
+  onMarkAllNotificationsRead,
+  onDismissNotification,
+  onClearAllNotifications,
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [categoriesSheetOpen, setCategoriesSheetOpen] = useState(false);
@@ -246,6 +264,15 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
         onSignOut={onSignOut}
         onOpenLink={onOpenLink}
         onShowToast={onShowToast}
+        notifications={notifications}
+        unreadNotificationCount={unreadNotificationCount}
+        readNotificationIds={readNotificationIds}
+        notificationNowMs={notificationNowMs}
+        onRefreshNotificationClock={onRefreshNotificationClock}
+        onMarkNotificationRead={onMarkNotificationRead}
+        onMarkAllNotificationsRead={onMarkAllNotificationsRead}
+        onDismissNotification={onDismissNotification}
+        onClearAllNotifications={onClearAllNotifications}
       />
 
       {/* Scrollable Mobile Content Area */}

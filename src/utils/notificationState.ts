@@ -12,19 +12,53 @@ export const EMPTY_NOTIFICATION_STATE: NotificationFeedState = {
 };
 
 const STORAGE_PREFIX = 'linkhub_notifications_state_v1_';
-const MAX_TRACKED_IDS = 200;
+const MAX_TRACKED_IDS = 500;
 
 function sanitizeIdList(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of input) {
-    if (typeof item === 'string' && item.trim().length > 0 && !seen.has(item)) {
-      seen.add(item);
-      out.push(item);
-      if (out.length >= MAX_TRACKED_IDS) break;
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed.length > 0 && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        out.push(trimmed);
+        if (out.length >= MAX_TRACKED_IDS) break;
+      }
     }
   }
+  return out;
+}
+
+/**
+ * Prepends newly marked/cleared IDs ahead of older history so recent links
+ * are never silently truncated when the tracked list reaches MAX_TRACKED_IDS.
+ */
+function prependUniqueIds(newIds: string[], existingIds: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+
+  for (const raw of newIds) {
+    if (typeof raw !== 'string') continue;
+    const id = raw.trim();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+      if (out.length >= MAX_TRACKED_IDS) return out;
+    }
+  }
+
+  for (const raw of existingIds) {
+    if (typeof raw !== 'string') continue;
+    const id = raw.trim();
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+      if (out.length >= MAX_TRACKED_IDS) return out;
+    }
+  }
+
   return out;
 }
 
@@ -33,18 +67,26 @@ export function getNotificationStorageKey(userId?: string): string {
   return `${STORAGE_PREFIX}${safeUid}`;
 }
 
+export function parseNotificationState(raw: string | null): NotificationFeedState {
+  if (!raw) return EMPTY_NOTIFICATION_STATE;
+  try {
+    const parsed = JSON.parse(raw) as Partial<NotificationFeedState>;
+    return {
+      readIds: sanitizeIdList(parsed?.readIds),
+      clearedIds: sanitizeIdList(parsed?.clearedIds),
+    };
+  } catch {
+    return EMPTY_NOTIFICATION_STATE;
+  }
+}
+
 export function loadNotificationState(userId?: string): NotificationFeedState {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return EMPTY_NOTIFICATION_STATE;
     }
     const raw = window.localStorage.getItem(getNotificationStorageKey(userId));
-    if (!raw) return EMPTY_NOTIFICATION_STATE;
-    const parsed = JSON.parse(raw) as Partial<NotificationFeedState>;
-    return {
-      readIds: sanitizeIdList(parsed.readIds),
-      clearedIds: sanitizeIdList(parsed.clearedIds),
-    };
+    return parseNotificationState(raw);
   } catch {
     return EMPTY_NOTIFICATION_STATE;
   }
@@ -94,10 +136,10 @@ export function markNotificationRead(
   state: NotificationFeedState,
   id: string
 ): NotificationFeedState {
-  if (!id || state.readIds.includes(id)) return state;
+  if (!id || state.readIds[0] === id) return state;
   return {
     ...state,
-    readIds: [id, ...state.readIds].slice(0, MAX_TRACKED_IDS),
+    readIds: prependUniqueIds([id], state.readIds),
   };
 }
 
@@ -105,13 +147,10 @@ export function markAllNotificationsRead(
   state: NotificationFeedState,
   visibleIds: string[]
 ): NotificationFeedState {
-  const merged = new Set(state.readIds);
-  for (const id of visibleIds) {
-    if (id) merged.add(id);
-  }
+  if (visibleIds.length === 0) return state;
   return {
     ...state,
-    readIds: Array.from(merged).slice(0, MAX_TRACKED_IDS),
+    readIds: prependUniqueIds(visibleIds, state.readIds),
   };
 }
 
@@ -120,13 +159,9 @@ export function dismissNotification(
   id: string
 ): NotificationFeedState {
   if (!id) return state;
-  const readSet = new Set(state.readIds);
-  readSet.add(id);
-  const clearedSet = new Set(state.clearedIds);
-  clearedSet.add(id);
   return {
-    readIds: Array.from(readSet).slice(0, MAX_TRACKED_IDS),
-    clearedIds: Array.from(clearedSet).slice(0, MAX_TRACKED_IDS),
+    readIds: prependUniqueIds([id], state.readIds),
+    clearedIds: prependUniqueIds([id], state.clearedIds),
   };
 }
 
@@ -134,16 +169,9 @@ export function clearAllNotifications(
   state: NotificationFeedState,
   visibleIds: string[]
 ): NotificationFeedState {
-  const readSet = new Set(state.readIds);
-  const clearedSet = new Set(state.clearedIds);
-  for (const id of visibleIds) {
-    if (id) {
-      readSet.add(id);
-      clearedSet.add(id);
-    }
-  }
+  if (visibleIds.length === 0) return state;
   return {
-    readIds: Array.from(readSet).slice(0, MAX_TRACKED_IDS),
-    clearedIds: Array.from(clearedSet).slice(0, MAX_TRACKED_IDS),
+    readIds: prependUniqueIds(visibleIds, state.readIds),
+    clearedIds: prependUniqueIds(visibleIds, state.clearedIds),
   };
 }

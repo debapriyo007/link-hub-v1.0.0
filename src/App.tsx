@@ -9,10 +9,9 @@ import {
 } from 'lucide-react';
 import { BsBookmarks } from 'react-icons/bs';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { QrCodeIcon } from '@hugeicons/core-free-icons';
+import { Home08Icon, QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
   PiLockKeyOpenFill,
-  PiHouseDuotone,
   PiStarFill,
   PiStarDuotone,
   PiClockCounterClockwiseDuotone,
@@ -133,6 +132,19 @@ import { LoginPage } from './components/LoginPage.tsx';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen.tsx';
 import { ProfileSettingsPage } from './components/ProfileSettingsPage.tsx';
 import { MobileAppShell } from './components/mobile/MobileAppShell.tsx';
+import {
+  EMPTY_NOTIFICATION_STATE,
+  getNotificationStorageKey,
+  loadNotificationState,
+  parseNotificationState,
+  saveNotificationState,
+  computeNotificationFeed,
+  markNotificationRead,
+  markAllNotificationsRead,
+  dismissNotification,
+  clearAllNotifications,
+  type NotificationFeedState,
+} from './utils/notificationState.ts';
 
 // Modals
 import { AddLinkModal } from './components/modals/AddLinkModal.tsx';
@@ -248,6 +260,12 @@ export default function App() {
   // Toast feedback state & refs
   const [toast, setToast] = useState<ToastData | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Unified Notifications State (Shared Single Source of Truth for Desktop Navbar & Mobile Header)
+  const [notificationFeedState, setNotificationFeedState] = useState<NotificationFeedState>(
+    EMPTY_NOTIFICATION_STATE
+  );
+  const [notificationNowMs, setNotificationNowMs] = useState<number>(() => Date.now());
 
   // Modals & Views state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -1170,6 +1188,88 @@ export default function App() {
       return !l.isEncrypted && !isLinkEncrypted(l);
     });
   }, [decryptedLinks, privateCategorySlugs, unlockedPrivateSlugs]);
+
+  // Load and sync notification read/cleared state for active user (single source of truth across desktop, mobile & tabs)
+  useEffect(() => {
+    const uid = userProfile?.uid;
+    setNotificationFeedState(loadNotificationState(uid));
+    if (!uid) return;
+    const storageKey = getNotificationStorageKey(uid);
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key === storageKey) {
+        setNotificationFeedState(parseNotificationState(e.newValue));
+      }
+    };
+    window.addEventListener('storage', handleStorageSync);
+    return () => window.removeEventListener('storage', handleStorageSync);
+  }, [userProfile?.uid]);
+
+  useEffect(() => {
+    setNotificationNowMs(Date.now());
+    const id = window.setInterval(() => {
+      setNotificationNowMs(Date.now());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [searchableLinks]);
+
+  const notificationFeed = useMemo(
+    () => computeNotificationFeed(searchableLinks, notificationFeedState, notificationNowMs, 48),
+    [searchableLinks, notificationFeedState, notificationNowMs]
+  );
+
+  const handleRefreshNotificationClock = useCallback(() => {
+    setNotificationNowMs(Date.now());
+  }, []);
+
+  const handleMarkNotificationRead = useCallback(
+    (id: string) => {
+      const uid = userProfile?.uid;
+      setNotificationFeedState((prev) => {
+        const next = markNotificationRead(prev, id);
+        saveNotificationState(uid, next);
+        return next;
+      });
+    },
+    [userProfile?.uid]
+  );
+
+  const handleMarkAllNotificationsRead = useCallback(() => {
+    const uid = userProfile?.uid;
+    const now = Date.now();
+    setNotificationNowMs(now);
+    setNotificationFeedState((prev) => {
+      const currentFeed = computeNotificationFeed(searchableLinks, prev, now, 48);
+      const visibleIds = currentFeed.items.map((link) => link.id);
+      const next = markAllNotificationsRead(prev, visibleIds);
+      saveNotificationState(uid, next);
+      return next;
+    });
+  }, [userProfile?.uid, searchableLinks]);
+
+  const handleDismissNotification = useCallback(
+    (id: string) => {
+      const uid = userProfile?.uid;
+      setNotificationFeedState((prev) => {
+        const next = dismissNotification(prev, id);
+        saveNotificationState(uid, next);
+        return next;
+      });
+    },
+    [userProfile?.uid]
+  );
+
+  const handleClearAllNotifications = useCallback(() => {
+    const uid = userProfile?.uid;
+    const now = Date.now();
+    setNotificationNowMs(now);
+    setNotificationFeedState((prev) => {
+      const currentFeed = computeNotificationFeed(searchableLinks, prev, now, 48);
+      const visibleIds = currentFeed.items.map((link) => link.id);
+      const next = clearAllNotifications(prev, visibleIds);
+      saveNotificationState(uid, next);
+      return next;
+    });
+  }, [userProfile?.uid, searchableLinks]);
 
   const shareableCategories = useMemo(
     () => categories.filter((c) => !c.isPrivate || unlockedPrivateSlugs.has(c.slug)),
@@ -2624,7 +2724,24 @@ export default function App() {
     const uid = userProfile.uid;
 
     const existingUrls = new Set(links.map((l) => l.url));
-    const newItems = importedLinks.filter((l) => !existingUrls.has(l.url)).slice(0, 100);
+    const importNow = Date.now();
+    const newItems: LinkItem[] = importedLinks
+      .filter((l) => !existingUrls.has(l.url))
+      .slice(0, 100)
+      .map((item, idx) => {
+        const payload = sanitizeLinkCreate(
+          {
+            ...item,
+            id: item.id || `link-imp-${importNow}-${idx}`,
+          },
+          uid
+        );
+        return {
+          ...payload,
+          createdAt: typeof item.createdAt === 'number' && item.createdAt > 0 ? item.createdAt : importNow + idx,
+          updatedAt: typeof item.updatedAt === 'number' && item.updatedAt > 0 ? item.updatedAt : importNow + idx,
+        };
+      });
 
     const existingSlugs = new Set(categories.map((c) => c.slug));
     const newCats = (importedCategories || [])
@@ -2968,6 +3085,15 @@ export default function App() {
               setIsSettingsOpen(false);
               handleTagClick(tag);
             }}
+            notifications={notificationFeed.items}
+            unreadNotificationCount={notificationFeed.unreadCount}
+            readNotificationIds={notificationFeed.readSet}
+            notificationNowMs={notificationNowMs}
+            onRefreshNotificationClock={handleRefreshNotificationClock}
+            onMarkNotificationRead={handleMarkNotificationRead}
+            onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+            onDismissNotification={handleDismissNotification}
+            onClearAllNotifications={handleClearAllNotifications}
           />
 
           {/* Main Vault Dashboard (Always Visible — Settings Opens as a Modal Overlay) */}
@@ -2989,7 +3115,7 @@ export default function App() {
                       ) : dashboardHeaderInfo.iconType === 'all' ? (
                         <FolderOpen size={26} strokeWidth={2.15} />
                       ) : (
-                        <PiHouseDuotone size={27} />
+                        <HugeiconsIcon icon={Home08Icon} size={27} strokeWidth={1.9} />
                       )}
                     </span>
 
@@ -3677,6 +3803,15 @@ export default function App() {
           onSignOut={handleSignOut}
           onPageChange={handlePageChange}
           onShowToast={showToast}
+          notifications={notificationFeed.items}
+          unreadNotificationCount={notificationFeed.unreadCount}
+          readNotificationIds={notificationFeed.readSet}
+          notificationNowMs={notificationNowMs}
+          onRefreshNotificationClock={handleRefreshNotificationClock}
+          onMarkNotificationRead={handleMarkNotificationRead}
+          onMarkAllNotificationsRead={handleMarkAllNotificationsRead}
+          onDismissNotification={handleDismissNotification}
+          onClearAllNotifications={handleClearAllNotifications}
         />
       </div>
 

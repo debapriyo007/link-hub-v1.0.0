@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Cancel01Icon,
-  Home01Icon,
+  Home08Icon,
   FolderOpenIcon,
   StarIcon,
   FileAddIcon,
@@ -180,7 +180,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <HugeiconsIcon
-                    icon={Home01Icon}
+                    icon={Home08Icon}
                     size={17}
                     strokeWidth={2}
                     className={

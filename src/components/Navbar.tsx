@@ -30,20 +30,7 @@ import {
 } from 'react-icons/pi';
 import { UserProfile, LinkItem, Category } from '../types.ts';
 import { extractDomain } from '../utils/vaultLogic.ts';
-import {
-  filterLinksAddedWithinHours,
-  formatMobileRecentTime,
-} from '../utils/mobileHelpers.ts';
-import {
-  loadNotificationState,
-  saveNotificationState,
-  computeNotificationFeed,
-  markNotificationRead,
-  markAllNotificationsRead,
-  dismissNotification,
-  clearAllNotifications,
-  type NotificationFeedState,
-} from '../utils/notificationState.ts';
+import { formatMobileRecentTime } from '../utils/mobileHelpers.ts';
 import {
   compressAvatarFile,
   getUserInitials,
@@ -76,7 +63,18 @@ interface NavbarProps {
   onOpenLink?: (link: LinkItem) => void;
   onSelectCategory?: (slug: string) => void;
   onSelectTag?: (tag: string) => void;
+  notifications?: LinkItem[];
+  unreadNotificationCount?: number;
+  readNotificationIds?: Set<string>;
+  notificationNowMs?: number;
+  onRefreshNotificationClock?: () => void;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
+  onDismissNotification?: (id: string) => void;
+  onClearAllNotifications?: () => void;
 }
+
+const EMPTY_READ_SET = new Set<string>();
 
 export const Navbar: React.FC<NavbarProps> = React.memo(
   ({
@@ -103,16 +101,22 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     onOpenLink,
     onSelectCategory,
     onSelectTag,
+    notifications: activeNotifications = [],
+    unreadNotificationCount: unreadCount = 0,
+    readNotificationIds = EMPTY_READ_SET,
+    notificationNowMs,
+    onRefreshNotificationClock,
+    onMarkNotificationRead,
+    onMarkAllNotificationsRead,
+    onDismissNotification,
+    onClearAllNotifications,
   }) => {
     const [toolsOpen, setToolsOpen] = useState(false);
     const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
     const [profileMenuOpen, setProfileMenuOpen] = useState(false);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
-    const [notificationFeedState, setNotificationFeedState] = useState<NotificationFeedState>(() =>
-      loadNotificationState(user.uid)
-    );
     const [selectedNotification, setSelectedNotification] = useState<LinkItem | null>(null);
-    const [nowMs, setNowMs] = useState<number>(() => Date.now());
+    const nowMs = notificationNowMs ?? Date.now();
     const [suggestionsOpen, setSuggestionsOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -128,39 +132,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
     const avatarInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-      setNotificationFeedState(loadNotificationState(user.uid));
-    }, [user.uid]);
-
-    const updateNotificationState = (
-      updater: (prev: NotificationFeedState) => NotificationFeedState
-    ) => {
-      setNotificationFeedState((prev) => {
-        const next = updater(prev);
-        saveNotificationState(user.uid, next);
-        return next;
-      });
-    };
-
-    useEffect(() => {
       setAvatarFailed(false);
     }, [user.photoURL]);
-
-    useEffect(() => {
-      setNowMs(Date.now());
-      const id = window.setInterval(() => {
-        setNowMs(Date.now());
-      }, 60_000);
-      return () => window.clearInterval(id);
-    }, [notificationsOpen, links.length]);
-
-    const {
-      items: activeNotifications,
-      unreadCount,
-      readSet: readNotificationIds,
-    } = useMemo(
-      () => computeNotificationFeed(links, notificationFeedState, nowMs, 48),
-      [links, notificationFeedState, nowMs]
-    );
 
     useEffect(() => {
       const handleScroll = () => {
@@ -221,26 +194,24 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
 
     const handleMarkAllRead = () => {
       playRetroClick();
-      const visibleIds = activeNotifications.map((link) => link.id);
-      updateNotificationState((prev) => markAllNotificationsRead(prev, visibleIds));
+      onMarkAllNotificationsRead?.();
     };
 
     const handleClearAllNotifications = () => {
       playRetroClick();
-      const visibleIds = activeNotifications.map((link) => link.id);
-      updateNotificationState((prev) => clearAllNotifications(prev, visibleIds));
+      onClearAllNotifications?.();
       onShowToast?.('Notifications cleared.', 'info');
     };
 
     const handleDismissNotification = (id: string, e: React.MouseEvent) => {
       e.stopPropagation();
       playRetroClick();
-      updateNotificationState((prev) => dismissNotification(prev, id));
+      onDismissNotification?.(id);
     };
 
     const handleSelectNotification = (link: LinkItem) => {
       playRetroClick();
-      updateNotificationState((prev) => markNotificationRead(prev, link.id));
+      onMarkNotificationRead?.(link.id);
       setNotificationsOpen(false);
       setSelectedNotification(link);
     };
@@ -956,7 +927,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   playRetroClick();
                   setToolsOpen(false);
                   setSuggestionsOpen(false);
-                  setNowMs(Date.now());
+                  onRefreshNotificationClock?.();
                   setNotificationsOpen((prev) => !prev);
                 }}
                 aria-label="Recent notifications"
@@ -983,60 +954,64 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 <div
                   role="dialog"
                   aria-label="Recent notifications"
-                  className="absolute right-0 top-[calc(100%+8px)] w-[350px] max-w-[calc(100vw-2rem)] rounded-lg bg-[#14151C] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute right-0 top-[calc(100%+8px)] w-[380px] max-w-[calc(100vw-2rem)] rounded-xl bg-[#12131A] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
                 >
-                  <div className="px-4 py-3 border-b border-white/[0.08] flex items-center justify-between gap-2 bg-[#111218]">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-title text-[14px] font-bold text-white leading-tight">
+                  <div className="px-4 pt-3.5 pb-3 border-b border-white/[0.08] bg-[#101117]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-title text-[14.5px] font-bold text-white leading-tight whitespace-nowrap">
                           Notifications
                         </span>
                         {unreadCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF453A]/20 text-[#FF453A] border border-[#FF453A]/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FF453A]/18 text-[#FF5E54] border border-[#FF453A]/30 whitespace-nowrap shrink-0 tabular-nums">
                             {unreadCount} new
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-[#A5A5B5] mt-0.5">
-                        {activeNotifications.length > 0
-                          ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
-                          : 'All caught up'}
-                      </div>
-                    </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
-                      {unreadCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleMarkAllRead}
-                          className="px-2 py-1 rounded text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                          title="Mark all notifications as read"
-                        >
-                          Mark read
-                        </button>
-                      )}
-                      {activeNotifications.length > 0 && (
-                        <button
-                          type="button"
-                          onClick={handleClearAllNotifications}
-                          className="px-2 py-1 rounded text-[11px] font-medium text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer"
-                          title="Clear all notifications"
-                        >
-                          Clear all
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => setNotificationsOpen(false)}
                         aria-label="Close notifications"
-                        className="w-7 h-7 rounded text-[#A5A5B5] hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-md text-[#A5A5B5] hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       >
                         <HugeiconsIcon icon={Cancel01Icon} size={15} />
                       </button>
                     </div>
+
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <span className="text-[11.5px] text-[#9A9AAA] whitespace-nowrap tabular-nums">
+                        {activeNotifications.length > 0
+                          ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
+                          : 'All caught up'}
+                      </span>
+
+                      {activeNotifications.length > 0 && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {unreadCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={handleMarkAllRead}
+                              className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                              title="Mark all notifications as read"
+                            >
+                              Mark read
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={handleClearAllNotifications}
+                            className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                            title="Clear all notifications"
+                          >
+                            Clear all
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="max-h-[320px] overflow-y-auto divide-y divide-white/[0.06]">
+                  <div className="max-h-[340px] overflow-y-auto divide-y divide-white/[0.06]">
                     {activeNotifications.map((link) => {
                       const isUnread = !readNotificationIds.has(link.id);
                       const domain = extractDomain(link.url);
@@ -1076,7 +1051,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                             onClick={(e) => handleDismissNotification(link.id, e)}
                             title="Dismiss notification"
                             aria-label="Dismiss notification"
-                            className="opacity-0 group-hover:opacity-100 p-1 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.08] rounded transition-all shrink-0"
+                            className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.08] rounded-md transition-all shrink-0 cursor-pointer"
                           >
                             <PiXBold size={12} />
                           </button>
@@ -1085,15 +1060,15 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     })}
 
                     {activeNotifications.length === 0 && (
-                      <div className="px-4 py-8 flex flex-col items-center text-center gap-2">
-                        <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400">
-                          <HugeiconsIcon icon={Notification01Icon} size={18} strokeWidth={1.8} />
+                      <div className="px-6 py-10 flex flex-col items-center text-center">
+                        <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#ff9000]">
+                          <HugeiconsIcon icon={Notification01Icon} size={22} strokeWidth={1.85} />
                         </div>
-                        <div className="text-[13px] font-semibold text-white">
+                        <div className="font-title text-[14px] font-bold text-white mt-3.5">
                           No notifications
                         </div>
-                        <p className="text-[11.5px] text-[#9A9AAA] leading-relaxed max-w-[240px]">
-                          You're all caught up! When new bookmarks are added or shared, they'll appear here.
+                        <p className="text-[12px] text-[#9A9AAA] leading-relaxed max-w-[240px] mt-1">
+                          You&apos;re all caught up! Newly added or shared bookmarks will appear here.
                         </p>
                       </div>
                     )}

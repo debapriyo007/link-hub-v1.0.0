@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PiUserDuotone, PiCaretDownBold } from 'react-icons/pi';
@@ -15,20 +15,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { LinkItem, UserProfile } from '../../types.ts';
 import { getUserInitials, compressAvatarFile } from '../../utils/avatarUtils.ts';
-import {
-  filterLinksAddedWithinHours,
-  formatMobileRecentTime,
-} from '../../utils/mobileHelpers.ts';
-import {
-  loadNotificationState,
-  saveNotificationState,
-  computeNotificationFeed,
-  markNotificationRead,
-  markAllNotificationsRead,
-  dismissNotification,
-  clearAllNotifications,
-  type NotificationFeedState,
-} from '../../utils/notificationState.ts';
+import { formatMobileRecentTime } from '../../utils/mobileHelpers.ts';
 import { extractDomain } from '../../utils/vaultLogic.ts';
 import { playRetroClick } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
@@ -36,7 +23,7 @@ import { ToastVariant } from '../ui/Toast.tsx';
 
 interface MobileHeaderProps {
   user: UserProfile;
-  allLinks: LinkItem[];
+  allLinks?: LinkItem[];
   isMenuOpen: boolean;
   onToggleMenu: () => void;
   onOpenSearch: () => void;
@@ -47,12 +34,22 @@ interface MobileHeaderProps {
   onSignOut: () => void;
   onOpenLink: (link: LinkItem) => void;
   onShowToast?: (message: string, variant?: ToastVariant) => void;
+  notifications?: LinkItem[];
+  unreadNotificationCount?: number;
+  readNotificationIds?: Set<string>;
+  notificationNowMs?: number;
+  onRefreshNotificationClock?: () => void;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllNotificationsRead?: () => void;
+  onDismissNotification?: (id: string) => void;
+  onClearAllNotifications?: () => void;
 }
+
+const EMPTY_READ_SET = new Set<string>();
 
 export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
   ({
     user,
-    allLinks,
     isMenuOpen,
     onToggleMenu,
     onOpenSearch,
@@ -63,70 +60,57 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
     onSignOut,
     onOpenLink,
     onShowToast,
+    notifications = [],
+    unreadNotificationCount,
+    readNotificationIds = EMPTY_READ_SET,
+    notificationNowMs,
+    onRefreshNotificationClock,
+    onMarkNotificationRead,
+    onMarkAllNotificationsRead,
+    onDismissNotification,
+    onClearAllNotifications,
   }) => {
     const [notificationsOpen, setNotificationsOpen] = useState(false);
-    const [notificationFeedState, setNotificationFeedState] = useState<NotificationFeedState>(() =>
-      loadNotificationState(user.uid)
-    );
     const [selectedNotification, setSelectedNotification] = useState<LinkItem | null>(null);
-    const [nowMs, setNowMs] = useState<number>(() => Date.now());
     const [profileOpen, setProfileOpen] = useState(false);
     const [avatarFailed, setAvatarFailed] = useState(false);
     const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
-    const bellRef = useRef<HTMLDivElement>(null);
-    const notificationsPanelRef = useRef<HTMLDivElement>(null);
     const profileRef = useRef<HTMLDivElement>(null);
     const avatarInputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => {
-      setNotificationFeedState(loadNotificationState(user.uid));
-    }, [user.uid]);
-
-    const updateNotificationState = (
-      updater: (prev: NotificationFeedState) => NotificationFeedState
-    ) => {
-      setNotificationFeedState((prev) => {
-        const next = updater(prev);
-        saveNotificationState(user.uid, next);
-        return next;
-      });
-    };
+    const nowMs = notificationNowMs ?? Date.now();
+    const activeNotifications = notifications;
+    const unreadCount =
+      typeof unreadNotificationCount === 'number'
+        ? unreadNotificationCount
+        : activeNotifications.filter((link) => !readNotificationIds.has(link.id)).length;
 
     useEffect(() => {
       setAvatarFailed(false);
     }, [user.photoURL]);
 
-    // Refresh timestamp every 60s and whenever notification panel opens so time labels stay exact
+    // Refresh timestamp when mobile notification sheet opens so relative timestamps stay accurate
     useEffect(() => {
-      setNowMs(Date.now());
-      const id = window.setInterval(() => {
-        setNowMs(Date.now());
-      }, 60_000);
-      return () => window.clearInterval(id);
-    }, [notificationsOpen, allLinks.length]);
+      if (notificationsOpen) {
+        onRefreshNotificationClock?.();
+      }
+    }, [notificationsOpen, onRefreshNotificationClock]);
 
-    const {
-      items: activeNotifications,
-      unreadCount,
-      readSet: readNotificationIds,
-    } = useMemo(
-      () => computeNotificationFeed(allLinks, notificationFeedState, nowMs, 48),
-      [allLinks, notificationFeedState, nowMs]
-    );
+    // Lock background body scrolling while either mobile sheet is open
+    useEffect(() => {
+      if (!notificationsOpen && !selectedNotification) return;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }, [notificationsOpen, selectedNotification]);
 
     useEffect(() => {
       if (!notificationsOpen && !profileOpen && !selectedNotification) return;
       const handleOutside = (e: MouseEvent) => {
         const target = e.target as Node;
-        if (
-          notificationsOpen &&
-          bellRef.current &&
-          !bellRef.current.contains(target) &&
-          (!notificationsPanelRef.current || !notificationsPanelRef.current.contains(target))
-        ) {
-          setNotificationsOpen(false);
-        }
         if (
           profileOpen &&
           profileRef.current &&
@@ -175,26 +159,24 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
 
     const handleMarkAllRead = () => {
       playRetroClick();
-      const visibleIds = activeNotifications.map((link) => link.id);
-      updateNotificationState((prev) => markAllNotificationsRead(prev, visibleIds));
+      onMarkAllNotificationsRead?.();
     };
 
     const handleClearAllNotifications = () => {
       playRetroClick();
-      const visibleIds = activeNotifications.map((link) => link.id);
-      updateNotificationState((prev) => clearAllNotifications(prev, visibleIds));
+      onClearAllNotifications?.();
       onShowToast?.('Notifications cleared.', 'info');
     };
 
     const handleDismissNotification = (id: string, e: React.MouseEvent) => {
       e.stopPropagation();
       playRetroClick();
-      updateNotificationState((prev) => dismissNotification(prev, id));
+      onDismissNotification?.(id);
     };
 
     const handleSelectNotification = (link: LinkItem) => {
       playRetroClick();
-      updateNotificationState((prev) => markNotificationRead(prev, link.id));
+      onMarkNotificationRead?.(link.id);
       setNotificationsOpen(false);
       setSelectedNotification(link);
     };
@@ -264,7 +246,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
             </div>
           </div>
 
-          {/* Right: Search Icon, 3-Hour Notification Bell, Account Menu */}
+          {/* Right: Search Icon, Recent Notifications Bell, Account Menu */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -280,31 +262,29 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               <HugeiconsIcon icon={Search01Icon} size={21} strokeWidth={2} />
             </button>
 
-            {/* Notification Bell: Shows Bookmarks Added in the Last 3 Hours */}
-            <div ref={bellRef}>
-              <button
-                type="button"
-                onClick={() => {
-                  playRetroClick();
-                  setProfileOpen(false);
-                  setNowMs(Date.now());
-                  setNotificationsOpen((prev) => !prev);
-                }}
-                aria-label="Recent notifications"
-                aria-expanded={notificationsOpen}
-                className={`relative w-10 h-10 rounded-lg hover:bg-white/[0.06] active:bg-white/[0.08] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                  notificationsOpen ? 'text-[#FF9500] bg-white/[0.07]' : 'text-white/95 hover:text-[#FF9500]'
-                }`}
-              >
-                <HugeiconsIcon icon={Notification02Icon} size={21} strokeWidth={2} />
-                {unreadCount > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#08090D]"
-                  />
-                )}
-              </button>
-            </div>
+            {/* Notification Bell: Synchronized Recent Bookmarks Notification Center */}
+            <button
+              type="button"
+              onClick={() => {
+                playRetroClick();
+                setProfileOpen(false);
+                onRefreshNotificationClock?.();
+                setNotificationsOpen((prev) => !prev);
+              }}
+              aria-label="Recent notifications"
+              aria-expanded={notificationsOpen}
+              className={`relative w-10 h-10 rounded-lg hover:bg-white/[0.06] active:bg-white/[0.08] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                notificationsOpen ? 'text-[#FF9500] bg-white/[0.07]' : 'text-white/95 hover:text-[#FF9500]'
+              }`}
+            >
+              <HugeiconsIcon icon={Notification02Icon} size={21} strokeWidth={2} />
+              {unreadCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#08090D]"
+                />
+              )}
+            </button>
 
             {/* Profile Account Button */}
             <div className="relative pl-0.5" ref={profileRef}>
@@ -453,129 +433,150 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
           </div>
         </div>
 
-        {/* Notifications Popover: Anchored cleanly in the Top-Right Corner */}
-        {notificationsOpen && (
-          <div
-            ref={notificationsPanelRef}
-            role="dialog"
-            aria-label="Recent notifications"
-            className="absolute right-3.5 top-[calc(100%+6px)] w-[320px] max-w-[calc(100vw-28px)] rounded-lg bg-[#14151C] border border-white/[0.1] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
-          >
-            <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2 bg-[#111218]">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-title text-[14px] font-bold text-white leading-tight">
-                    Notifications
-                  </span>
-                  {unreadCount > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FF453A]/20 text-[#FF453A] border border-[#FF453A]/30">
-                      {unreadCount} new
-                    </span>
-                  )}
+        {/* Mobile Notifications Bottom Sheet (Portal with Backdrop Scrim) */}
+        {notificationsOpen &&
+          typeof document !== 'undefined' &&
+          createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Recent notifications"
+              onClick={() => setNotificationsOpen(false)}
+              className="fixed inset-0 z-[75] md:hidden bg-black/75 backdrop-blur-sm flex flex-col justify-end animate-in fade-in duration-150"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-h-[82dvh] bg-[#12131A] border-t border-white/[0.12] rounded-t-2xl shadow-[0_-16px_50px_rgba(0,0,0,0.92)] flex flex-col overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-6 duration-200"
+              >
+                {/* Sheet Drag Handle */}
+                <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+                  <span aria-hidden="true" className="w-10 h-1 rounded-full bg-white/[0.18]" />
                 </div>
-                <div className="text-[11px] text-[#A5A5B5] mt-0.5">
-                  {activeNotifications.length > 0
-                    ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
-                    : 'All caught up'}
-                </div>
-              </div>
 
-              <div className="flex items-center gap-1 shrink-0">
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleMarkAllRead}
-                    className="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
-                    title="Mark all as read"
-                  >
-                    Mark read
-                  </button>
-                )}
-                {activeNotifications.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClearAllNotifications}
-                    className="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.06] active:bg-white/[0.08] transition-colors cursor-pointer"
-                    title="Clear all notifications"
-                  >
-                    Clear all
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setNotificationsOpen(false)}
-                  aria-label="Close notifications"
-                  className="w-8 h-8 rounded-lg text-[#A5A5B5] hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} size={16} />
-                </button>
-              </div>
-            </div>
-
-            <div className="max-h-[300px] overflow-y-auto divide-y divide-white/[0.06]">
-              {activeNotifications.map((link) => {
-                const isUnread = !readNotificationIds.has(link.id);
-                const domain = extractDomain(link.url);
-                return (
-                  <div
-                    key={link.id}
-                    className="group relative flex items-start justify-between gap-2.5 px-4 py-3 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
-                    onClick={() => handleSelectNotification(link)}
-                  >
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <span
-                        aria-hidden="true"
-                        className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                          isUnread ? 'bg-[#FF9500]' : 'bg-transparent'
-                        }`}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`text-[13px] font-semibold leading-snug truncate ${
-                            isUnread ? 'text-white' : 'text-zinc-300'
-                          }`}
-                        >
-                          {link.title}
-                        </div>
-                        <div className="text-[11.5px] text-[#A5A5B5] mt-0.5 truncate">
-                          {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
-                        </div>
-                        {link.description ? (
-                          <div className="text-[11px] text-zinc-500 mt-1 line-clamp-1">
-                            {link.description}
-                          </div>
-                        ) : null}
-                      </div>
+                {/* Clean Two-Row Header */}
+                <div className="px-4 pt-2 pb-3 border-b border-white/[0.08] bg-[#101117] shrink-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-title text-[16px] font-bold text-white leading-tight whitespace-nowrap">
+                        Notifications
+                      </span>
+                      {unreadCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FF453A]/18 text-[#FF5E54] border border-[#FF453A]/30 whitespace-nowrap shrink-0 tabular-nums">
+                          {unreadCount} new
+                        </span>
+                      )}
                     </div>
+
                     <button
                       type="button"
-                      onClick={(e) => handleDismissNotification(link.id, e)}
-                      title="Dismiss notification"
-                      aria-label="Dismiss notification"
-                      className="p-1 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.08] rounded transition-all shrink-0"
+                      onClick={() => setNotificationsOpen(false)}
+                      aria-label="Close notifications"
+                      className="w-9 h-9 rounded-lg text-[#A5A5B5] hover:text-white hover:bg-white/[0.08] active:bg-white/[0.12] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
-                      <HugeiconsIcon icon={Cancel01Icon} size={13} />
+                      <HugeiconsIcon icon={Cancel01Icon} size={18} />
                     </button>
                   </div>
-                );
-              })}
 
-              {activeNotifications.length === 0 && (
-                <div className="px-4 py-8 flex flex-col items-center text-center gap-2">
-                  <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400">
-                    <HugeiconsIcon icon={Notification02Icon} size={18} strokeWidth={1.8} />
+                  <div className="mt-2.5 flex items-center justify-between gap-2 min-h-[36px]">
+                    <span className="text-[12px] text-[#9A9AAA] whitespace-nowrap tabular-nums">
+                      {activeNotifications.length > 0
+                        ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
+                        : 'All caught up'}
+                    </span>
+
+                    {activeNotifications.length > 0 && (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {unreadCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleMarkAllRead}
+                            className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.09] active:bg-white/[0.12] border border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                            title="Mark all notifications as read"
+                          >
+                            Mark read
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleClearAllNotifications}
+                          className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-300 hover:text-[#ff9000] bg-white/[0.05] hover:bg-white/[0.09] active:bg-white/[0.12] border border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                          title="Clear all notifications"
+                        >
+                          Clear all
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <div className="text-[13px] font-semibold text-white">
-                    No notifications
-                  </div>
-                  <p className="text-[11.5px] text-[#9A9AAA] leading-relaxed max-w-[240px]">
-                    You're all caught up! When new bookmarks are added or shared, they'll appear here.
-                  </p>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
+
+                {/* Scrollable Feed / Empty State */}
+                <div className="flex-1 min-h-0 max-h-[56dvh] overflow-y-auto overscroll-contain divide-y divide-white/[0.06]">
+                  {activeNotifications.map((link) => {
+                    const isUnread = !readNotificationIds.has(link.id);
+                    const domain = extractDomain(link.url);
+                    return (
+                      <div
+                        key={link.id}
+                        className="group relative flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
+                        onClick={() => handleSelectNotification(link)}
+                      >
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <span
+                            aria-hidden="true"
+                            className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                              isUnread ? 'bg-[#FF9500]' : 'bg-transparent'
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div
+                              className={`text-[13.5px] font-semibold leading-snug truncate ${
+                                isUnread ? 'text-white' : 'text-zinc-300'
+                              }`}
+                            >
+                              {link.title}
+                            </div>
+                            <div className="text-[12px] text-[#A5A5B5] mt-0.5 truncate">
+                              {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
+                            </div>
+                            {link.description ? (
+                              <div className="text-[11.5px] text-zinc-500 mt-1 line-clamp-1">
+                                {link.description}
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => handleDismissNotification(link.id, e)}
+                          title="Dismiss notification"
+                          aria-label="Dismiss notification"
+                          className="w-10 h-10 -mr-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.08] active:bg-white/[0.12] rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                        >
+                          <HugeiconsIcon icon={Cancel01Icon} size={15} />
+                        </button>
+                      </div>
+                    );
+                  })}
+
+                  {activeNotifications.length === 0 && (
+                    <div className="px-6 py-12 flex flex-col items-center justify-center text-center gap-3">
+                      <div className="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/[0.09] flex items-center justify-center text-[#FF9500]">
+                        <HugeiconsIcon icon={Notification02Icon} size={26} strokeWidth={1.8} />
+                      </div>
+                      <div className="font-title text-[15px] font-bold text-white">
+                        No notifications
+                      </div>
+                      <p className="text-[12.5px] text-[#9A9AAA] leading-relaxed max-w-[260px]">
+                        You&apos;re all caught up! When new bookmarks are added or shared, they&apos;ll appear here.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>,
+            document.body
+          )}
 
         {/* Android Notification Detail Sheet when clicking a notification */}
         {selectedNotification &&
@@ -586,11 +587,11 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               aria-modal="true"
               aria-label={`Notification: ${selectedNotification.title}`}
               onClick={() => setSelectedNotification(null)}
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
+              className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-[#14151C] border-t sm:border border-white/[0.1] rounded-t-xl sm:rounded-lg shadow-[0_-12px_40px_rgba(0,0,0,0.88)] pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-4 duration-200"
+                className="w-full max-w-md bg-[#14151C] border-t sm:border border-white/[0.1] rounded-t-2xl sm:rounded-lg shadow-[0_-12px_40px_rgba(0,0,0,0.88)] pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-4 duration-200"
               >
                 {/* Android Sheet Handle */}
                 <div className="flex justify-center pt-2.5 pb-1 sm:hidden">

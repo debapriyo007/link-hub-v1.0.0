@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
-  ArrowLeft02Icon,
+  LessThanIcon,
   Search01Icon,
   Cancel01Icon,
   Clock01Icon,
@@ -207,7 +207,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
             aria-label="Back to home"
             className="w-10 h-10 rounded-lg text-zinc-200 hover:text-white active:bg-white/[0.09] active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer touch-manipulation"
           >
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={20} strokeWidth={2.1} />
+            <HugeiconsIcon icon={LessThanIcon} size={20} strokeWidth={2.1} />
           </button>
 
           {/* Spacious Full-Width Search Input */}

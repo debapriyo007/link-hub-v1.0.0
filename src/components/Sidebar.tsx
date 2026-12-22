@@ -8,9 +8,8 @@ import React, {
 } from 'react';
 import { FolderOpen } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { AddCircleIcon, QrCodeIcon } from '@hugeicons/core-free-icons';
+import { AddCircleIcon, Home08Icon, QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
-  PiHouseDuotone,
   PiStarFill,
   PiClockCounterClockwiseDuotone,
   PiPlusBold,
@@ -47,6 +46,18 @@ import { LinkHubLogo, LinkHubCompactLogo } from './LinkHubLogo.tsx';
 import { CategoryIcon } from './CategoryIcon.tsx';
 
 export type SidebarNavSection = 'dashboard' | 'all' | 'starred' | 'recent';
+
+const DashboardHomeIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 18,
+  className,
+}) => (
+  <HugeiconsIcon
+    icon={Home08Icon}
+    size={size}
+    strokeWidth={1.9}
+    className={className}
+  />
+);
 
 const SidebarLinkFavicon: React.FC<{ link: LinkItem }> = React.memo(({ link }) => {
   const [attempt, setAttempt] = useState(0);
@@ -306,7 +317,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
               {
                 id: 'dashboard' as SidebarNavSection,
                 label: 'Dashboard',
-                icon: PiHouseDuotone,
+                icon: DashboardHomeIcon,
                 count: undefined as number | undefined,
                 iconClass: 'text-[#ff9000]',
               },
