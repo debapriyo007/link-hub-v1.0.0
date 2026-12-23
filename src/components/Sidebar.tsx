@@ -14,7 +14,6 @@ import {
   QrCodeIcon,
   PanelRightOpenIcon,
   FavouriteIcon,
-  ClockAddIcon,
 } from '@hugeicons/core-free-icons';
 import {
   PiPlusBold,
@@ -28,6 +27,7 @@ import {
   PiSignOutDuotone,
   PiCameraDuotone,
   PiSlidersHorizontalDuotone,
+  PiClockCounterClockwiseBold,
 } from 'react-icons/pi';
 import { Category, LinkItem, UserProfile } from '../types.ts';
 import { CategorySubfolder } from '../utils/dashboardMetrics.ts';
@@ -80,10 +80,8 @@ const SidebarRecentIcon: React.FC<{ size?: number; className?: string }> = ({
   size = 18,
   className,
 }) => (
-  <HugeiconsIcon
-    icon={ClockAddIcon}
+  <PiClockCounterClockwiseBold
     size={size}
-    strokeWidth={1.9}
     className={className}
   />
 );

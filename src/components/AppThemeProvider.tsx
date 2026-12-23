@@ -67,7 +67,7 @@ function applyThemeToDocument(themeId: AppThemeId): void {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', themeId === 'winter' ? '#0a182b' : '#08090D');
+    metaTheme.setAttribute('content', themeId === 'winter' ? '#040a14' : '#08090D');
   }
 }
 

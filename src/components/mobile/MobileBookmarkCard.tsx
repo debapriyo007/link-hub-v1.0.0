@@ -11,6 +11,7 @@ import {
   Delete02Icon,
   Globe02Icon,
   AnonymousIcon,
+  QrCodeIcon,
 } from '@hugeicons/core-free-icons';
 import { Category, LinkItem } from '../../types.ts';
 import {
@@ -37,6 +38,7 @@ interface MobileBookmarkCardProps {
   onTagClick: (tag: string) => void;
   onCopyUrl: (url: string) => void;
   onShowIncognito: (link: LinkItem) => void;
+  onShareQr: (link: LinkItem) => void;
 }
 
 export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
@@ -50,6 +52,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
     onTagClick,
     onCopyUrl,
     onShowIncognito,
+    onShareQr,
   }) => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [faviconAttempt, setFaviconAttempt] = useState(0);
@@ -528,6 +531,22 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               className="p-1 -m-1 rounded-md text-zinc-500 hover:text-[#d97706] hover:bg-zinc-100 dark:text-[#8F8FA0] dark:hover:text-[#FF9500] dark:hover:bg-white/[0.06] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
             >
               <HugeiconsIcon icon={AnonymousIcon} size={15} strokeWidth={1.85} />
+            </button>
+            <span className="text-zinc-300 dark:text-zinc-600 select-none shrink-0" aria-hidden="true">
+              •
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                playRetroClick();
+                onShareQr(link);
+              }}
+              title="Share bookmark via QR code"
+              aria-label={`Share ${link.title} via QR code`}
+              className="p-1 -m-1 rounded-md text-zinc-500 hover:text-[#d97706] hover:bg-zinc-100 dark:text-[#8F8FA0] dark:hover:text-[#FF9500] dark:hover:bg-white/[0.06] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+            >
+              <HugeiconsIcon icon={QrCodeIcon} size={15} strokeWidth={1.85} />
             </button>
           </div>
 

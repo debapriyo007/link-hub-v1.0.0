@@ -60,6 +60,7 @@ interface MobileAppShellProps {
   onResetFilters: () => void;
   onCopyUrl: (url: string) => void;
   onShowIncognito: (link: LinkItem) => void;
+  onShareLinkQr: (link: LinkItem) => void;
   onImportClick: () => void;
   onOpenScanQr: () => void;
   onLockVault: () => void;
@@ -117,6 +118,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   onResetFilters,
   onCopyUrl,
   onShowIncognito,
+  onShareLinkQr,
   onImportClick,
   onOpenScanQr,
   onLockVault,
@@ -387,6 +389,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                     onTagClick={onTagClick}
                     onCopyUrl={onCopyUrl}
                     onShowIncognito={onShowIncognito}
+                    onShareQr={onShareLinkQr}
                   />
                 );
               })}

@@ -3821,6 +3821,10 @@ export default function App() {
             );
             setIncognitoLink(targetLink);
           }}
+          onShareLinkQr={(targetLink) => {
+            playRetroClick();
+            setShareQrLink(targetLink);
+          }}
           onImportClick={() => setIsImportOpen(true)}
           onOpenScanQr={() => setIsScanQrOpen(true)}
           onLockVault={handleLockVault}
