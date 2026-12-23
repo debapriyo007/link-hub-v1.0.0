@@ -857,15 +857,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                       playRetroClick();
                       onOpenCommandSearch();
                     }}
-                    title="Open Spotlight Search (⌘ + K)"
+                    title="Open Spotlight Search (⌘K)"
                     aria-label="Open Spotlight Search"
-                    className={`font-mono shrink-0 inline-flex items-center gap-1.5 py-1 px-2.5 bg-white hover:bg-zinc-50 border border-zinc-300/80 text-zinc-700 hover:text-zinc-950 dark:bg-white/[0.10] dark:hover:bg-white/[0.16] dark:border-white/[0.16] shadow-sm text-[12px] font-bold dark:text-zinc-100 dark:hover:text-white transition-[border-radius,padding,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
-                      isScrolled ? 'rounded-[12px]' : 'rounded-[6px]'
+                    className={`font-mono shrink-0 h-6.5 inline-flex items-center gap-1 px-2 bg-zinc-200/75 hover:bg-zinc-200 border border-zinc-300/80 text-zinc-600 hover:text-zinc-950 dark:bg-white/[0.06] dark:hover:bg-white/[0.11] dark:border-white/[0.11] dark:hover:border-[#ff9000]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-[11px] font-semibold dark:text-zinc-300 dark:hover:text-[#ff9000] transition-[border-radius,color,background-color,border-color] duration-200 cursor-pointer ${
+                      isScrolled ? 'rounded-full' : 'rounded-[6px]'
                     }`}
                   >
-                    <PiCommandBold size={13} className="shrink-0 text-zinc-600 dark:text-zinc-200" />
-                    <span className="text-zinc-400 font-bold text-[11px] leading-none">+</span>
-                    <span className="font-bold text-zinc-900 dark:text-white tracking-wide leading-none">K</span>
+                    <PiCommandBold size={11.5} className="shrink-0 opacity-85" />
+                    <span className="tracking-wide leading-none">K</span>
                   </button>
                 )}
               </div>

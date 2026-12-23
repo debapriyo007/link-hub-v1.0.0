@@ -82,36 +82,36 @@
      ===================================================================== */
   html[data-app-theme="winter"],
   html[data-app-theme="winter"].dark {
-    --background: #040a14;
-    --surface: #0a1424;
-    --surface-elevated: #0f1c31;
+    --background: #0b192c;
+    --surface: #132844;
+    --surface-elevated: #1a3558;
     --foreground: #f0f9ff;
-    --card-bg: rgba(12, 24, 42, 0.68);
-    --card-border: rgba(186, 230, 253, 0.13);
-    --divider: rgba(186, 230, 253, 0.1);
+    --card-bg: rgba(20, 41, 70, 0.76);
+    --card-border: rgba(186, 230, 253, 0.16);
+    --divider: rgba(186, 230, 253, 0.12);
     --primary: #38bdf8;
     --primary-hover: #7dd3fc;
     --primary-foreground: #04101f;
     --warning: #38bdf8;
-    --muted: #94a3b8;
-    --muted-bg: rgba(16, 30, 52, 0.72);
-    --ambient-bg: #040a14;
-    --ambient-glow-1: rgba(56, 189, 248, 0.14);
-    --ambient-glow-2: rgba(186, 230, 253, 0.06);
-    --ambient-glow-3: rgba(14, 165, 233, 0.09);
-    --glass-panel-bg: rgba(9, 19, 34, 0.84);
-    --glass-panel-border: rgba(186, 230, 253, 0.14);
-    --glass-panel-shadow: 0 18px 46px rgba(2, 8, 20, 0.78), 0 0 0 1px rgba(125, 211, 252, 0.04);
-    --glass-sidebar-bg: rgba(7, 15, 28, 0.82);
-    --glass-sidebar-border: rgba(186, 230, 253, 0.13);
-    --glass-sidebar-shadow: 0 14px 38px rgba(2, 8, 20, 0.64);
-    --glass-card-bg: rgba(11, 22, 38, 0.78);
-    --glass-card-border: rgba(186, 230, 253, 0.13);
-    --glass-card-shadow: 0 10px 28px rgba(2, 8, 20, 0.48);
-    --glass-input-bg: rgba(12, 24, 42, 0.84);
-    --glass-input-border: rgba(186, 230, 253, 0.16);
-    --scroll-track: #040a14;
-    --scroll-thumb: #1e3a5f;
+    --muted: #a4b8cf;
+    --muted-bg: rgba(24, 48, 82, 0.72);
+    --ambient-bg: #0b192c;
+    --ambient-glow-1: rgba(56, 189, 248, 0.2);
+    --ambient-glow-2: rgba(186, 230, 253, 0.1);
+    --ambient-glow-3: rgba(14, 165, 233, 0.15);
+    --glass-panel-bg: rgba(16, 33, 58, 0.84);
+    --glass-panel-border: rgba(186, 230, 253, 0.17);
+    --glass-panel-shadow: 0 18px 46px rgba(4, 12, 26, 0.62), 0 0 0 1px rgba(125, 211, 252, 0.05);
+    --glass-sidebar-bg: rgba(14, 30, 54, 0.8);
+    --glass-sidebar-border: rgba(186, 230, 253, 0.16);
+    --glass-sidebar-shadow: 0 14px 38px rgba(4, 12, 26, 0.5);
+    --glass-card-bg: rgba(20, 41, 70, 0.78);
+    --glass-card-border: rgba(186, 230, 253, 0.17);
+    --glass-card-shadow: 0 10px 28px rgba(4, 12, 26, 0.38);
+    --glass-input-bg: rgba(22, 46, 78, 0.78);
+    --glass-input-border: rgba(186, 230, 253, 0.2);
+    --scroll-track: #0b192c;
+    --scroll-thumb: #2b4e78;
 
     --theme-accent: #38bdf8;
     --theme-accent-hover: #7dd3fc;
@@ -119,14 +119,14 @@
     --theme-accent-soft-text: #7dd3fc;
     --theme-accent-rgb: 56, 189, 248;
     --theme-accent-fg: #04101f;
-    --theme-tint-surface: #0d2238;
-    --theme-tint-surface-85: rgba(11, 28, 48, 0.85);
-    --theme-tint-surface-90: rgba(12, 32, 54, 0.9);
+    --theme-tint-surface: #132d4c;
+    --theme-tint-surface-85: rgba(18, 44, 76, 0.86);
+    --theme-tint-surface-90: rgba(20, 48, 82, 0.9);
     --hero-ambient-gradient: radial-gradient(
       ellipse 88% 92% at 82% 16%,
-      rgba(56, 189, 248, 0.28) 0%,
-      rgba(14, 116, 144, 0.16) 44%,
-      rgba(6, 15, 30, 1) 100%
+      rgba(56, 189, 248, 0.3) 0%,
+      rgba(14, 116, 144, 0.18) 44%,
+      rgba(10, 24, 44, 1) 100%
     );
   }
 }
@@ -373,29 +373,100 @@ html[data-app-theme]:not([data-app-theme="default"]) .shadow-\[\#ff9000\]\/25 {
   --tw-shadow-color: rgba(var(--theme-accent-rgb), 0.25);
 }
 
-/* Cool frosted tint for key dark obsidian modal/card/header shells in Winter Frost */
+/* Balanced frosted slate-blue tint for workspace, cards, header, pills & footer in Winter Frost */
+html[data-app-theme="winter"] div#root > div > div > div.hidden.md\:flex.flex-1.min-w-0.flex-col {
+  background-image:
+    radial-gradient(ellipse 68% 44% at 62% 14%, rgba(56, 189, 248, 0.08) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 42% at 78% 72%, rgba(125, 211, 252, 0.06) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(20, 44, 78, 0.24) 0%, rgba(15, 34, 62, 0.14) 55%, rgba(18, 40, 72, 0.22) 100%);
+}
+
+/* Primary elevated surfaces: bookmark cards, dialogs & settings container */
+html[data-app-theme="winter"] .dark\:bg-zinc-900\/90,
 html[data-app-theme="winter"] .bg-\[\#121215\],
+html[data-app-theme="winter"] .dark\:bg-\[\#121215\],
+html[data-app-theme="winter"] .dark\:bg-\[\#121215\]\/78 {
+  background-color: rgba(19, 39, 68, 0.78);
+  border-color: rgba(186, 230, 253, 0.16);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.06), 0 10px 28px rgba(4, 12, 26, 0.34);
+}
 html[data-app-theme="winter"] .bg-\[\#111115\],
-html[data-app-theme="winter"] .bg-\[\#121216\],
+html[data-app-theme="winter"] .dark\:bg-\[\#111115\]\/72 {
+  background-color: rgba(17, 36, 64, 0.74);
+  border-color: rgba(186, 230, 253, 0.15);
+}
+
+/* Top navbar bar (default + scrolled floating pill) */
+html[data-app-theme="winter"] .dark\:bg-\[\#101013\]\/78,
+html[data-app-theme="winter"] .dark\:bg-\[\#121216\]\/76 {
+  background-color: rgba(18, 38, 66, 0.76);
+  border-color: rgba(186, 230, 253, 0.16);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.07), 0 10px 28px rgba(4, 12, 26, 0.32);
+}
+
+/* Deep structural shells (modals, footer, count badges) */
 html[data-app-theme="winter"] .bg-\[\#0c0c10\],
+html[data-app-theme="winter"] .dark\:bg-\[\#0c0c10\] {
+  background-color: rgba(12, 28, 52, 0.78);
+  border-color: rgba(186, 230, 253, 0.12);
+}
 html[data-app-theme="winter"] .bg-\[\#0B0C11\],
 html[data-app-theme="winter"] .bg-\[\#08090D\],
 html[data-app-theme="winter"] .dark\:bg-\[\#08090D\] {
-  background-color: #07111f;
+  background-color: #0e2038;
+}
+html[data-app-theme="winter"] .dark\:bg-\[\#0d0d10\] {
+  background-color: rgba(13, 30, 54, 0.84);
+  border-color: rgba(186, 230, 253, 0.13);
+}
+html[data-app-theme="winter"] .bg-\[\#0c0d10\]\/85 {
+  background-color: rgba(12, 28, 52, 0.88);
+}
+
+/* Secondary raised controls: search box, category pills, tag chips, action buttons, dropdowns */
+html[data-app-theme="winter"] .bg-\[\#121216\],
+html[data-app-theme="winter"] .dark\:bg-\[\#121216\] {
+  background-color: rgba(20, 42, 74, 0.76);
+  border-color: rgba(186, 230, 253, 0.15);
 }
 html[data-app-theme="winter"] .bg-\[\#13141B\],
+html[data-app-theme="winter"] .bg-\[\#141418\],
+html[data-app-theme="winter"] .dark\:bg-\[\#141418\],
+html[data-app-theme="winter"] .bg-\[\#15151a\],
+html[data-app-theme="winter"] .dark\:bg-\[\#15151a\],
 html[data-app-theme="winter"] .bg-\[\#15151a\]\/80,
 html[data-app-theme="winter"] .bg-\[\#15151a\]\/85,
 html[data-app-theme="winter"] .bg-\[\#17171e\] {
-  background-color: rgba(12, 26, 46, 0.84);
+  background-color: rgba(21, 44, 76, 0.8);
+  border-color: rgba(186, 230, 253, 0.15);
 }
-html[data-app-theme="winter"] .bg-\[\#0c0d10\]\/85 {
-  background-color: rgba(6, 15, 28, 0.9);
+html[data-app-theme="winter"] .dark\:bg-\[\#16161a\],
+html[data-app-theme="winter"] .dark\:bg-\[\#16161b\] {
+  background-color: rgba(26, 52, 88, 0.74);
+  border-color: rgba(186, 230, 253, 0.16);
 }
+html[data-app-theme="winter"] .dark\:bg-\[\#19191e\],
+html[data-app-theme="winter"] .dark\:bg-\[\#1c1c23\] {
+  background-color: rgba(28, 56, 94, 0.76);
+  border-color: rgba(186, 230, 253, 0.18);
+}
+html[data-app-theme="winter"] .bg-\[\#0d0e13\]\/78 {
+  background-color: rgba(14, 32, 58, 0.74);
+  border-color: rgba(186, 230, 253, 0.22);
+}
+
+/* Hover states for frosted Winter Frost controls */
 html[data-app-theme="winter"] .bg-\[\#15151a\]\/80:hover,
-html[data-app-theme="winter"] .hover\:bg-\[\#191920\]:hover {
-  background-color: rgba(16, 34, 58, 0.9);
+html[data-app-theme="winter"] .hover\:bg-\[\#191920\]:hover,
+html[data-app-theme="winter"] .dark\:hover\:bg-\[\#1a1a1f\]:hover,
+html[data-app-theme="winter"] .hover\:bg-\[\#1c1c22\]:hover,
+html[data-app-theme="winter"] .dark\:hover\:bg-\[\#1c1c22\]:hover,
+html[data-app-theme="winter"] .dark\:hover\:bg-\[\#1c1c23\]:hover,
+html[data-app-theme="winter"] .dark\:hover\:bg-\[\#23232a\]:hover,
+html[data-app-theme="winter"] .hover\:bg-\[\#191a22\]\/90:hover {
+  background-color: rgba(34, 66, 110, 0.88);
 }
+
 html[data-app-theme="winter"] .shadow-\[0_0_12px_rgba\(255\,144\,0\,0\.35\)\],
 html[data-app-theme="winter"] .shadow-\[0_0_8px_rgba\(255\,149\,0\,0\.7\)\],
 html[data-app-theme="winter"] .shadow-\[0_6px_24px_rgba\(255\,149\,0\,0\.42\)\],
@@ -407,7 +478,51 @@ html[data-app-theme="winter"] .shadow-\[0_0_20px_rgba\(255\,144\,0\,0\.08\)\] {
   box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
 }
 html[data-app-theme="winter"] .dark\:ring-\[\#08090D\] {
-  --tw-ring-color: #07111f;
+  --tw-ring-color: #122640;
+}
+
+/* Custom sleek frosted range slider for Winter Snowfall Quantity */
+.winter-snow-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #38bdf8 0%,
+    #7dd3fc var(--slider-fill, 75%),
+    rgba(186, 230, 253, 0.16) var(--slider-fill, 75%),
+    rgba(186, 230, 253, 0.16) 100%
+  );
+  outline: none;
+  border: 1px solid rgba(186, 230, 253, 0.16);
+}
+.winter-snow-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #e0f2fe;
+  border: 2px solid #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 2px 8px rgba(4, 12, 26, 0.6);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.winter-snow-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.3), 0 2px 10px rgba(4, 12, 26, 0.65);
+}
+.winter-snow-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #e0f2fe;
+  border: 2px solid #0ea5e9;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22), 0 2px 8px rgba(4, 12, 26, 0.6);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.winter-snow-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.42);
 }
 
 /* Smooth circular View Transition for theme switching */
@@ -675,6 +790,49 @@ textarea::placeholder,
   animation: winter-santa-sparkle 0.95s ease-in-out infinite;
 }
 
+@keyframes winter-gift-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.45) rotate(0deg);
+  }
+  9% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.2), 18px, 0) scale(1.04) rotate(calc(var(--gift-spin, 14deg) * 0.4));
+  }
+  34% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gift-drift, 18px) * -0.55), 32vh, 0) scale(1) rotate(calc(var(--gift-spin, 14deg) * -0.6));
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.65), 62vh, 0) scale(1) rotate(calc(var(--gift-spin, 14deg) * 0.55));
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.25), calc(100vh - 150px), 0) scale(1) rotate(0deg);
+  }
+  85% {
+    opacity: 1;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.25), calc(100vh - 170px), 0) scale(1.03) rotate(calc(var(--gift-spin, 14deg) * -0.18));
+  }
+  91% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.25), calc(100vh - 150px), 0) scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--gift-drift, 18px) * 0.25), calc(100vh - 144px), 0) scale(0.86) rotate(0deg);
+  }
+}
+
+.winter-gift-drop {
+  opacity: 0;
+  animation-name: winter-gift-drop;
+  animation-timing-function: cubic-bezier(0.28, 0.08, 0.35, 1);
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
 /* Hide scrollbar for horizontal pill bars while keeping touch scroll */
 .no-scrollbar::-webkit-scrollbar,
 .scrollbar-none::-webkit-scrollbar {
@@ -912,13 +1070,15 @@ textarea::placeholder,
   .winter-aurora-band,
   .winter-santa-flyby,
   .winter-santa-bob,
-  .winter-santa-sparkle {
+  .winter-santa-sparkle,
+  .winter-gift-drop {
     animation: none !important;
     transform: none !important;
   }
   .winter-snowflake,
   .winter-crystal-flake,
-  .winter-santa-flyby {
+  .winter-santa-flyby,
+  .winter-gift-drop {
     display: none !important;
   }
   .lock-stage-zoom-in {

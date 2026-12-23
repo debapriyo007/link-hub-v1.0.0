@@ -9,6 +9,7 @@ import {
   APP_THEMES,
   AppThemeDefinition,
   AppThemeId,
+  getWinterSnowIntensityLabel,
 } from '../utils/appThemes.ts';
 import { useAppTheme } from './AppThemeProvider.tsx';
 import { LinkHubCompactLogo, LinkHubLogo } from './LinkHubLogo.tsx';
@@ -125,20 +126,28 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
 }) => {
   const {
     appTheme,
+    themeMode,
+    seasonalTheme,
     setAppTheme,
+    setAutoSeasonalTheme,
     winterSnowEnabled,
     setWinterSnowEnabled,
+    winterSnowIntensity,
+    setWinterSnowIntensity,
     replaySantaFlyby,
   } = useAppTheme();
   const [selectedThemeId, setSelectedThemeId] = useState<AppThemeId>(appTheme);
 
-  // Keep staged selection in sync if theme changes externally (e.g. another tab)
+  // Keep staged selection in sync if theme changes externally (e.g. another tab or month change)
   useEffect(() => {
     setSelectedThemeId(appTheme);
   }, [appTheme]);
 
   const selectedTheme =
     APP_THEMES.find((theme) => theme.id === selectedThemeId) ?? APP_THEMES[0];
+  const seasonalDef =
+    APP_THEMES.find((theme) => theme.id === seasonalTheme) ?? APP_THEMES[0];
+  const isAutoMode = themeMode === 'auto';
   const hasPendingChange = selectedThemeId !== appTheme;
 
   const handleApplyTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -149,11 +158,57 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
     });
-    onShowToast?.(`${selectedTheme.name} theme applied`, 'success');
+    onShowToast?.(`${selectedTheme.name} set as manual override`, 'success');
+  };
+
+  const handleUseAutoSeasonal = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (isAutoMode) return;
+    playRetroBeep();
+    const rect = event.currentTarget.getBoundingClientRect();
+    setAutoSeasonalTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+    onShowToast?.(`Auto seasonal mode enabled (${seasonalDef.name})`, 'success');
   };
 
   return (
     <div className={compact ? 'space-y-4' : 'space-y-5'}>
+      {/* Automatic Seasonal Schedule Banner */}
+      <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-title text-[13.5px] font-bold text-white leading-snug">
+              Auto Seasonal Mode
+            </span>
+            <span
+              className="text-[11px] font-semibold"
+              style={{ color: isAutoMode ? seasonalDef.accentHex : '#a1a1aa' }}
+            >
+              {isAutoMode ? 'Active' : 'Manual override'}
+            </span>
+          </div>
+          <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+            Uses <span className="text-zinc-200 font-medium">Winter Frost</span> in Dec–Feb and switches back to{' '}
+            <span className="text-zinc-200 font-medium">Obsidian Amber</span> in Mar–Nov automatically.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          data-auto-theme-btn="true"
+          disabled={isAutoMode}
+          onClick={handleUseAutoSeasonal}
+          className={`font-title h-8.5 px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all shrink-0 ${
+            isAutoMode
+              ? 'bg-white/[0.06] text-zinc-400 border border-white/[0.08] cursor-default'
+              : 'bg-[#ff9000]/16 hover:bg-[#ff9000]/25 border border-[#ff9000]/45 text-[#ff9000] cursor-pointer active:scale-[0.98]'
+          }`}
+        >
+          {isAutoMode ? `Auto · ${seasonalDef.name}` : 'Use Auto'}
+        </button>
+      </div>
+
       {/* Theme Cards Grid */}
       <div className={`grid grid-cols-1 ${compact ? 'gap-3.5' : 'sm:grid-cols-2 gap-4'}`}>
         {APP_THEMES.map((theme) => {
@@ -318,7 +373,85 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
         </div>
 
         {appTheme === 'winter' && (
-          <div className="pt-3 border-t border-white/[0.07] flex items-center justify-between gap-3">
+          <div className="pt-3.5 border-t border-white/[0.08] space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <label
+                htmlFor="winter-snow-intensity-slider"
+                className="text-xs font-semibold text-zinc-200"
+              >
+                Snowfall Quantity
+              </label>
+              <span
+                data-snow-intensity-readout="true"
+                className="text-xs font-semibold tabular-nums text-[#7dd3fc]"
+              >
+                {winterSnowEnabled ? `${getWinterSnowIntensityLabel(winterSnowIntensity)} · ${winterSnowIntensity}%` : 'Paused'}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <input
+                id="winter-snow-intensity-slider"
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                data-snow-intensity-slider="true"
+                aria-label="Snowfall quantity"
+                value={winterSnowEnabled ? winterSnowIntensity : 0}
+                onChange={(e) => {
+                  const next = Number(e.target.value);
+                  setWinterSnowIntensity(next);
+                  if (next === 0) {
+                    if (winterSnowEnabled) setWinterSnowEnabled(false);
+                  } else if (!winterSnowEnabled) {
+                    setWinterSnowEnabled(true);
+                  }
+                }}
+                className="winter-snow-slider w-full cursor-pointer"
+                style={
+                  {
+                    '--slider-fill': `${winterSnowEnabled ? winterSnowIntensity : 0}%`,
+                  } as React.CSSProperties
+                }
+              />
+
+              <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium">
+                {[
+                  { label: 'Off', value: 0 },
+                  { label: 'Light', value: 25 },
+                  { label: 'Gentle', value: 50 },
+                  { label: 'Lush', value: 75 },
+                  { label: 'Blizzard', value: 100 },
+                ].map((preset) => {
+                  const currentValue = winterSnowEnabled ? winterSnowIntensity : 0;
+                  const active = Math.abs(currentValue - preset.value) <= 10;
+                  return (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => {
+                        playRetroClick();
+                        setWinterSnowIntensity(preset.value);
+                        setWinterSnowEnabled(preset.value > 0);
+                      }}
+                      className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                        active
+                          ? 'text-[#7dd3fc] font-semibold'
+                          : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {appTheme === 'winter' && (
+          <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
             <span className="text-xs text-zinc-400">
               Want to see Santa and his reindeer glide across the sky again?
             </span>
@@ -339,7 +472,7 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
 
       {/* Extensibility Footer Note */}
       <p className="text-[11.5px] text-zinc-500 px-0.5 leading-relaxed">
-        Themes are saved to this browser and never change automatically. Future seasonal themes can be added directly to this gallery.
+        Automatic seasonal switching picks Winter Frost from December through February and returns to Obsidian Amber from March through November. Picking a theme manually overrides Auto until you switch back.
       </p>
     </div>
   );

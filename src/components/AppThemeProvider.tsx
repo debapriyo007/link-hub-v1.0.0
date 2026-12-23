@@ -1,11 +1,23 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  APP_THEME_MODE_STORAGE_KEY,
+  APP_THEME_STORAGE_KEY,
   AppThemeId,
-  DEFAULT_APP_THEME,
+  AppThemeMode,
+  WINTER_SNOW_INTENSITY_STORAGE_KEY,
+  WINTER_SNOW_STORAGE_KEY,
+  DEFAULT_WINTER_SNOW_INTENSITY,
+  clampWinterSnowIntensity,
+  getSeasonalDefaultTheme,
   getStoredAppTheme,
+  getStoredAppThemeMode,
   getStoredWinterSnow,
+  getStoredWinterSnowIntensity,
+  resolveEffectiveAppTheme,
   saveAppTheme,
+  saveAppThemeMode,
   saveWinterSnow,
+  saveWinterSnowIntensity,
 } from '../utils/appThemes.ts';
 
 export interface ThemeTransitionOrigin {
@@ -15,20 +27,32 @@ export interface ThemeTransitionOrigin {
 
 interface AppThemeContextValue {
   appTheme: AppThemeId;
+  themeMode: AppThemeMode;
+  seasonalTheme: AppThemeId;
   setAppTheme: (nextTheme: AppThemeId, origin?: ThemeTransitionOrigin) => void;
+  setAutoSeasonalTheme: (origin?: ThemeTransitionOrigin) => void;
   winterSnowEnabled: boolean;
   setWinterSnowEnabled: (enabled: boolean) => void;
+  winterSnowIntensity: number;
+  setWinterSnowIntensity: (intensity: number) => void;
   santaFlybyNonce: number;
   replaySantaFlyby: () => void;
+  stopSantaFlyby: () => void;
 }
 
 const DEFAULT_CONTEXT_VALUE: AppThemeContextValue = {
-  appTheme: DEFAULT_APP_THEME,
+  appTheme: getSeasonalDefaultTheme(),
+  themeMode: 'auto',
+  seasonalTheme: getSeasonalDefaultTheme(),
   setAppTheme: () => {},
+  setAutoSeasonalTheme: () => {},
   winterSnowEnabled: true,
   setWinterSnowEnabled: () => {},
+  winterSnowIntensity: DEFAULT_WINTER_SNOW_INTENSITY,
+  setWinterSnowIntensity: () => {},
   santaFlybyNonce: 0,
   replaySantaFlyby: () => {},
+  stopSantaFlyby: () => {},
 };
 
 const AppThemeContext = createContext<AppThemeContextValue>(DEFAULT_CONTEXT_VALUE);
@@ -43,49 +67,75 @@ function applyThemeToDocument(themeId: AppThemeId): void {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', themeId === 'winter' ? '#040a14' : '#08090D');
+    metaTheme.setAttribute('content', themeId === 'winter' ? '#0a182b' : '#08090D');
   }
 }
 
 export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [appTheme, setAppThemeState] = useState<AppThemeId>(() => getStoredAppTheme());
+  const [themeMode, setThemeModeState] = useState<AppThemeMode>(() => getStoredAppThemeMode());
+  const [manualTheme, setManualThemeState] = useState<AppThemeId>(() => getStoredAppTheme());
+  const [seasonalTheme, setSeasonalThemeState] = useState<AppThemeId>(() =>
+    getSeasonalDefaultTheme()
+  );
   const [winterSnowEnabled, setWinterSnowEnabledState] = useState<boolean>(() =>
     getStoredWinterSnow()
   );
+  const [winterSnowIntensity, setWinterSnowIntensityState] = useState<number>(() =>
+    getStoredWinterSnowIntensity()
+  );
   const [santaFlybyNonce, setSantaFlybyNonce] = useState<number>(0);
 
-  // Sync attribute on mount and whenever theme changes
+  const appTheme = useMemo(
+    () => resolveEffectiveAppTheme(themeMode, manualTheme, new Date()),
+    // Re-evaluate whenever seasonalTheme updates across month boundaries
+    [themeMode, manualTheme, seasonalTheme]
+  );
+
+  // Sync attribute on mount and whenever effective theme changes
   useEffect(() => {
     applyThemeToDocument(appTheme);
   }, [appTheme]);
 
+  // Automatically detect month changes (e.g., Feb 28 -> Mar 1 or Nov 30 -> Dec 1)
+  useEffect(() => {
+    const checkSeason = () => {
+      const nextSeasonal = getSeasonalDefaultTheme(new Date());
+      setSeasonalThemeState((prev) => (prev !== nextSeasonal ? nextSeasonal : prev));
+    };
+
+    const intervalId = window.setInterval(checkSeason, 60 * 60 * 1000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        checkSeason();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
+
   // Sync across multiple browser tabs
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
-      if (event.key === 'linkhub_app_theme') {
-        setAppThemeState(getStoredAppTheme());
-      } else if (event.key === 'linkhub_winter_snow') {
+      if (event.key === APP_THEME_MODE_STORAGE_KEY) {
+        setThemeModeState(getStoredAppThemeMode());
+      } else if (event.key === APP_THEME_STORAGE_KEY) {
+        setManualThemeState(getStoredAppTheme());
+      } else if (event.key === WINTER_SNOW_STORAGE_KEY) {
         setWinterSnowEnabledState(getStoredWinterSnow());
+      } else if (event.key === WINTER_SNOW_INTENSITY_STORAGE_KEY) {
+        setWinterSnowIntensityState(getStoredWinterSnowIntensity());
       }
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  const setAppTheme = useCallback(
-    (nextTheme: AppThemeId, origin?: ThemeTransitionOrigin) => {
-      if (nextTheme === appTheme) return;
-
-      const commit = () => {
-        saveAppTheme(nextTheme);
-        applyThemeToDocument(nextTheme);
-        setAppThemeState(nextTheme);
-        if (nextTheme === 'winter') {
-          setSantaFlybyNonce((n) => n + 1);
-        }
-      };
-
-      if (typeof document === 'undefined' || typeof window === 'undefined') {
+  const runWithTransition = useCallback(
+    (commit: () => void, shouldAnimate: boolean, origin?: ThemeTransitionOrigin) => {
+      if (!shouldAnimate || typeof document === 'undefined' || typeof window === 'undefined') {
         commit();
         return;
       }
@@ -94,10 +144,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         '(prefers-reduced-motion: reduce)'
       ).matches;
 
-      if (
-        prefersReducedMotion ||
-        typeof document.startViewTransition !== 'function'
-      ) {
+      if (prefersReducedMotion || typeof document.startViewTransition !== 'function') {
         commit();
         return;
       }
@@ -131,13 +178,43 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             );
           })
           .catch(() => {
-            // View transition aborted or unavailable; theme is already committed
+            // Transition aborted or unsupported; state is already committed
           });
       } catch {
         commit();
       }
     },
-    [appTheme]
+    []
+  );
+
+  const setAppTheme = useCallback(
+    (nextTheme: AppThemeId, origin?: ThemeTransitionOrigin) => {
+      const themeChanged = nextTheme !== appTheme;
+      const commit = () => {
+        saveAppThemeMode('manual');
+        saveAppTheme(nextTheme);
+        applyThemeToDocument(nextTheme);
+        setThemeModeState('manual');
+        setManualThemeState(nextTheme);
+      };
+      runWithTransition(commit, themeChanged, origin);
+    },
+    [appTheme, runWithTransition]
+  );
+
+  const setAutoSeasonalTheme = useCallback(
+    (origin?: ThemeTransitionOrigin) => {
+      const nextSeasonal = getSeasonalDefaultTheme(new Date());
+      const themeChanged = nextSeasonal !== appTheme;
+      const commit = () => {
+        saveAppThemeMode('auto');
+        setSeasonalThemeState(nextSeasonal);
+        setThemeModeState('auto');
+        applyThemeToDocument(nextSeasonal);
+      };
+      runWithTransition(commit, themeChanged, origin);
+    },
+    [appTheme, runWithTransition]
   );
 
   const setWinterSnowEnabled = useCallback((enabled: boolean) => {
@@ -145,20 +222,49 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setWinterSnowEnabledState(enabled);
   }, []);
 
+  const setWinterSnowIntensity = useCallback((intensity: number) => {
+    const clamped = clampWinterSnowIntensity(intensity);
+    saveWinterSnowIntensity(clamped);
+    setWinterSnowIntensityState(clamped);
+  }, []);
+
   const replaySantaFlyby = useCallback(() => {
     setSantaFlybyNonce((n) => n + 1);
+  }, []);
+
+  const stopSantaFlyby = useCallback(() => {
+    setSantaFlybyNonce(0);
   }, []);
 
   const value = useMemo(
     () => ({
       appTheme,
+      themeMode,
+      seasonalTheme,
       setAppTheme,
+      setAutoSeasonalTheme,
       winterSnowEnabled,
       setWinterSnowEnabled,
+      winterSnowIntensity,
+      setWinterSnowIntensity,
       santaFlybyNonce,
       replaySantaFlyby,
+      stopSantaFlyby,
     }),
-    [appTheme, setAppTheme, winterSnowEnabled, setWinterSnowEnabled, santaFlybyNonce, replaySantaFlyby]
+    [
+      appTheme,
+      themeMode,
+      seasonalTheme,
+      setAppTheme,
+      setAutoSeasonalTheme,
+      winterSnowEnabled,
+      setWinterSnowEnabled,
+      winterSnowIntensity,
+      setWinterSnowIntensity,
+      santaFlybyNonce,
+      replaySantaFlyby,
+      stopSantaFlyby,
+    ]
   );
 
   return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;

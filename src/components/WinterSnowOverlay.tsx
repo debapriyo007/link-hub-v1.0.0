@@ -17,8 +17,8 @@ function seeded(index: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 72 }, (_, i) => {
-  const layer = i < 16 ? 'fg' : i < 50 ? 'mid' : 'bg';
+const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 96 }, (_, i) => {
+  const layer = i < 24 ? 'fg' : i < 66 ? 'mid' : 'bg';
   const r1 = seeded(i, 1);
   const r2 = seeded(i, 2);
   const r3 = seeded(i, 3);
@@ -27,7 +27,7 @@ const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 72 }, (_, i) =
 
   if (layer === 'fg') {
     return {
-      left: Number(((i / 16) * 96 + r1 * 4).toFixed(2)),
+      left: Number(((i / 24) * 96 + r1 * 4).toFixed(2)),
       size: Number((4.0 + r2 * 2.2).toFixed(2)),
       duration: Number((9.5 + r3 * 4.5).toFixed(2)),
       delay: Number((-r4 * 14).toFixed(2)),
@@ -38,7 +38,7 @@ const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 72 }, (_, i) =
   }
   if (layer === 'mid') {
     return {
-      left: Number((((i - 16) / 34) * 98 + r1 * 2.5).toFixed(2)),
+      left: Number((((i - 24) / 42) * 98 + r1 * 2.5).toFixed(2)),
       size: Number((2.4 + r2 * 1.6).toFixed(2)),
       duration: Number((13.5 + r3 * 6.5).toFixed(2)),
       delay: Number((-r4 * 20).toFixed(2)),
@@ -48,7 +48,7 @@ const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 72 }, (_, i) =
     };
   }
   return {
-    left: Number((((i - 50) / 22) * 98 + r1 * 3).toFixed(2)),
+    left: Number((((i - 66) / 30) * 98 + r1 * 3).toFixed(2)),
     size: Number((1.5 + r2 * 1.3).toFixed(2)),
     duration: Number((20 + r3 * 11).toFixed(2)),
     delay: Number((-r4 * 28).toFixed(2)),
@@ -64,7 +64,67 @@ const CRYSTAL_FLAKES = [
   { left: 48, size: 13, duration: 24, delay: -8, drift: 26, opacity: 0.3 },
   { left: 72, size: 15, duration: 21, delay: -15, drift: -34, opacity: 0.38 },
   { left: 89, size: 12, duration: 25, delay: -2, drift: 24, opacity: 0.4 },
+  { left: 36, size: 12, duration: 23, delay: -10, drift: 22, opacity: 0.34 },
+  { left: 61, size: 14, duration: 27, delay: -18, drift: -26, opacity: 0.36 },
 ] as const;
+
+interface GiftDropSpec {
+  left: number;
+  size: number;
+  delay: number;
+  duration: number;
+  drift: number;
+  spin: number;
+  body: string;
+  lid: string;
+  ribbon: string;
+}
+
+// Gift boxes released sequentially along Santa's flight path across the sky
+const GIFT_DROPS: readonly GiftDropSpec[] = [
+  { left: 16, size: 32, delay: 1.5, duration: 3.4, drift: -20, spin: -18, body: '#dc2626', lid: '#ef4444', ribbon: '#facc15' },
+  { left: 30, size: 28, delay: 2.3, duration: 3.2, drift: 24, spin: 16, body: '#059669', lid: '#10b981', ribbon: '#fde047' },
+  { left: 45, size: 34, delay: 3.1, duration: 3.5, drift: -18, spin: -14, body: '#0284c7', lid: '#38bdf8', ribbon: '#f8fafc' },
+  { left: 59, size: 29, delay: 3.85, duration: 3.3, drift: 22, spin: 20, body: '#9f1239', lid: '#e11d48', ribbon: '#fef3c7' },
+  { left: 72, size: 31, delay: 4.55, duration: 3.2, drift: -22, spin: -16, body: '#1d4ed8', lid: '#60a5fa', ribbon: '#fde047' },
+  { left: 85, size: 27, delay: 5.2, duration: 3.0, drift: 16, spin: 14, body: '#d97706', lid: '#fbbf24', ribbon: '#dc2626' },
+] as const;
+
+const GiftBoxSvg: React.FC<{ gift: GiftDropSpec }> = ({ gift }) => (
+  <svg
+    width={gift.size}
+    height={gift.size}
+    viewBox="0 0 36 36"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    className="drop-shadow-[0_6px_14px_rgba(2,8,20,0.65)]"
+  >
+    {/* Bow loops */}
+    <path
+      d="M18 11 C 14 5, 9 6, 10.5 10 C 11.2 11.8, 15 12, 18 11 Z"
+      fill={gift.ribbon}
+    />
+    <path
+      d="M18 11 C 22 5, 27 6, 25.5 10 C 24.8 11.8, 21 12, 18 11 Z"
+      fill={gift.ribbon}
+    />
+    {/* Gift box body */}
+    <rect x="6" y="16" width="24" height="16" rx="2.5" fill={gift.body} />
+    {/* Subtle body shading */}
+    <rect x="6" y="16" width="24" height="3" fill="rgba(0,0,0,0.18)" />
+    {/* Gift lid */}
+    <rect x="4" y="11" width="28" height="6" rx="2" fill={gift.lid} />
+    {/* Vertical ribbon */}
+    <rect x="16" y="11" width="4" height="21" fill={gift.ribbon} />
+    {/* Horizontal ribbon */}
+    <rect x="6" y="22.2" width="24" height="3.2" fill={gift.ribbon} opacity="0.92" />
+    {/* Bow center knot */}
+    <circle cx="18" cy="11" r="2.2" fill={gift.ribbon} />
+    {/* Soft top highlight */}
+    <path d="M7 13.5 H14" stroke="rgba(255,255,255,0.45)" strokeWidth="1.2" strokeLinecap="round" />
+  </svg>
+);
 
 const CrystalSnowflakeSvg: React.FC<{ size: number }> = ({ size }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -273,12 +333,12 @@ const SantaSleighGraphic: React.FC = () => (
 );
 
 export const WinterSnowOverlay: React.FC = React.memo(() => {
-  const { appTheme, winterSnowEnabled, santaFlybyNonce } = useAppTheme();
+  const { appTheme, winterSnowEnabled, winterSnowIntensity, santaFlybyNonce } = useAppTheme();
   const [showSanta, setShowSanta] = useState(false);
 
-  // Trigger a single short Santa & sleigh flyby each time Winter Frost activates or user clicks Replay
+  // Play a single short Santa & sleigh flyby with gift drops ONLY when explicitly triggered (e.g., on unlock to home screen)
   useEffect(() => {
-    if (appTheme !== 'winter') {
+    if (appTheme !== 'winter' || santaFlybyNonce <= 0) {
       setShowSanta(false);
       return;
     }
@@ -291,14 +351,18 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
       return;
     }
 
-    // Brief stagger so the circular theme reveal finishes cleanly before Santa glides in
+    // Brief stagger so unlock/theme reveal settles cleanly, then clean up after last gift lands
     setShowSanta(false);
     const startTimer = window.setTimeout(() => {
       setShowSanta(true);
-    }, 350);
+    }, 280);
+    const cleanupTimer = window.setTimeout(() => {
+      setShowSanta(false);
+    }, 9800);
 
     return () => {
       window.clearTimeout(startTimer);
+      window.clearTimeout(cleanupTimer);
     };
   }, [appTheme, santaFlybyNonce]);
 
@@ -306,20 +370,27 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
     return null;
   }
 
+  const ratio = Math.max(0, Math.min(1, winterSnowIntensity / 100));
+  const bgFlakeCount = Math.round(SNOWFLAKES.length * ratio);
+  const crystalCount = Math.round(CRYSTAL_FLAKES.length * ratio);
+  const fgFlakeCount = Math.round(28 * ratio);
+  const showSnow = winterSnowEnabled && bgFlakeCount > 0;
+
   return (
     <>
-      {winterSnowEnabled && (
+      {showSnow && (
         <>
           <div
             aria-hidden="true"
             data-winter-snow="active"
+            data-snow-count={bgFlakeCount}
             className="winter-snow-overlay fixed inset-0 pointer-events-none z-[5] overflow-hidden select-none"
           >
             {/* Subtle arctic frost aurora wash at top corners */}
-            <div className="winter-aurora-band absolute inset-x-0 top-0 h-[42vh] pointer-events-none" />
+            <div className="winter-aurora-band absolute inset-x-0 top-0 h-[44vh] pointer-events-none" />
 
-            {/* Lush 3-layer GPU-composited snowfall particles (72 flakes) */}
-            {SNOWFLAKES.map((flake, idx) => (
+            {/* Lush 3-layer GPU-composited snowfall particles scaled by user intensity */}
+            {SNOWFLAKES.slice(0, bgFlakeCount).map((flake, idx) => (
               <span
                 key={idx}
                 className="winter-snowflake"
@@ -339,7 +410,7 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
             ))}
 
             {/* Delicate spinning 6-point crystal snowflakes */}
-            {CRYSTAL_FLAKES.map((crystal, idx) => (
+            {CRYSTAL_FLAKES.slice(0, crystalCount).map((crystal, idx) => (
               <span
                 key={`crystal-${idx}`}
                 className="winter-crystal-flake"
@@ -361,9 +432,10 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
           {/* Gentle light foreground snow drifting smoothly over headers/cards (especially visible on small screens) */}
           <div
             aria-hidden="true"
+            data-snow-fg-count={fgFlakeCount}
             className="winter-snow-foreground fixed inset-0 pointer-events-none z-[38] overflow-hidden select-none"
           >
-            {SNOWFLAKES.slice(0, 20).map((flake, idx) => (
+            {SNOWFLAKES.slice(0, fgFlakeCount).map((flake, idx) => (
               <span
                 key={`fg-${idx}`}
                 className="winter-snowflake"
@@ -384,23 +456,51 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
         </>
       )}
 
-      {/* One-time short Santa & sleigh with reindeer sky flyby */}
+      {/* One-time short Santa & sleigh with reindeer sky flyby + dropped gift boxes */}
       {showSanta && (
-        <div
-          key={`santa-${santaFlybyNonce}`}
-          aria-hidden="true"
-          data-santa-flyby="active"
-          onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget) {
-              setShowSanta(false);
-            }
-          }}
-          className="winter-santa-flyby fixed left-0 top-[7.5%] sm:top-[7%] z-[60] pointer-events-none will-change-transform"
-        >
-          <div className="winter-santa-bob">
-            <SantaSleighGraphic />
+        <>
+          <div
+            key={`santa-${santaFlybyNonce}`}
+            aria-hidden="true"
+            data-santa-flyby="active"
+            className="winter-santa-flyby fixed left-0 top-[7.5%] sm:top-[7%] z-[60] pointer-events-none will-change-transform"
+          >
+            <div className="winter-santa-bob">
+              <SantaSleighGraphic />
+            </div>
           </div>
-        </div>
+
+          <div
+            key={`gifts-${santaFlybyNonce}`}
+            aria-hidden="true"
+            data-santa-gifts="active"
+            className="fixed inset-0 z-[59] pointer-events-none overflow-hidden select-none"
+          >
+            {GIFT_DROPS.map((gift, idx) => (
+              <div
+                key={idx}
+                className="winter-gift-drop fixed top-[11%] sm:top-[10.5%] will-change-transform"
+                style={
+                  {
+                    left: `${gift.left}%`,
+                    animationDuration: `${gift.duration}s`,
+                    animationDelay: `${gift.delay}s`,
+                    '--gift-drift': `${gift.drift}px`,
+                    '--gift-spin': `${gift.spin}deg`,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="relative">
+                  <GiftBoxSvg gift={gift} />
+                  <span
+                    className="winter-santa-sparkle absolute -top-1.5 -right-1 w-1.5 h-1.5 rounded-full bg-[#fef08a] shadow-[0_0_8px_#fde047]"
+                    style={{ animationDelay: `${idx * 0.14}s` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
       )}
     </>
   );

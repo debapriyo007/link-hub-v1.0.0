@@ -126,6 +126,7 @@ import { Chip } from './components/ui/Chip.tsx';
 import { GlassSelect } from './components/ui/GlassSelect.tsx';
 import { Toast, ToastData, ToastVariant } from './components/ui/Toast.tsx';
 import { LinkHubLogo } from './components/LinkHubLogo.tsx';
+import { useAppTheme } from './components/AppThemeProvider.tsx';
 import { LoginPage } from './components/LoginPage.tsx';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen.tsx';
 import { ProfileSettingsPage } from './components/ProfileSettingsPage.tsx';
@@ -179,6 +180,8 @@ declare global {
 }
 
 export default function App() {
+  const { appTheme, replaySantaFlyby, stopSantaFlyby } = useAppTheme();
+
   // Authentication & Firestore State
   const [authReady, setAuthReady] = useState<boolean>(false);
   const [pendingVerificationUser, setPendingVerificationUser] = useState<FirebaseUser | null>(null);
@@ -2413,6 +2416,7 @@ export default function App() {
   // Lock and PBKDF2 PIN / Recovery verification operations
   const handleLockVault = () => {
     playRetroLock();
+    stopSantaFlyby();
     clearAllActiveCategoryDeks();
     setIsLocked(true);
     setUnlockedPrivateSlugs(new Set());
@@ -2942,10 +2946,17 @@ export default function App() {
   // 4. Session PIN Lock Screen when Locked
   if (isLocked) {
     const providerIds = auth.currentUser?.providerData.map((p) => p.providerId) || [];
+    const unlockAndCelebrate = () => {
+      setIsSettingsOpen(false);
+      setIsLocked(false);
+      if (appTheme === 'winter') {
+        replaySantaFlyby();
+      }
+    };
     return (
       <>
         <LockedScreen
-          onUnlock={() => setIsLocked(false)}
+          onUnlock={unlockAndCelebrate}
           hasPin={Boolean(userProfile.pinVerifier || userProfile.pin)}
           onVerifyPin={handleVerifyVaultPin}
           userName={userProfile.displayName}
@@ -2957,7 +2968,7 @@ export default function App() {
           canReauthenticateGoogle={providerIds.includes('google.com')}
           onResetPin={async (newPin, recovery) => {
             await handleSavePin(newPin, recovery);
-            setIsLocked(false);
+            unlockAndCelebrate();
           }}
           onShowToast={showToast}
         />

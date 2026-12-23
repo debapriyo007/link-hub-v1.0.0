@@ -131,7 +131,7 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
   onSignOut,
   onShowToast,
 }) => {
-  const { appTheme } = useAppTheme();
+  const { appTheme, themeMode } = useAppTheme();
   const activeThemeDef = getAppThemeDefinition(appTheme);
 
   // Support Android hardware / gesture back inside sub-pages
@@ -788,7 +788,10 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
                       className="w-2 h-2 rounded-full inline-block shrink-0"
                       style={{ backgroundColor: activeThemeDef.accentHex }}
                     />
-                    <span>{activeThemeDef.name}</span>
+                    <span>
+                      {activeThemeDef.name}
+                      {themeMode === 'auto' ? ' · Auto' : ''}
+                    </span>
                   </div>
                 </div>
               </div>

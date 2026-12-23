@@ -16,8 +16,13 @@
           root.classList.remove('light');
           root.removeAttribute('data-theme');
           root.removeAttribute('data-theme-mode');
+          var savedMode = localStorage.getItem('linkhub_app_theme_mode');
           var savedAppTheme = localStorage.getItem('linkhub_app_theme');
-          var activeAppTheme = savedAppTheme === 'winter' ? 'winter' : 'default';
+          var month = new Date().getMonth();
+          var seasonalTheme = (month === 11 || month === 0 || month === 1) ? 'winter' : 'default';
+          var activeAppTheme = savedMode === 'manual'
+            ? (savedAppTheme === 'winter' ? 'winter' : 'default')
+            : seasonalTheme;
           root.setAttribute('data-app-theme', activeAppTheme);
           root.style.colorScheme = 'dark';
           var metaTheme = document.querySelector('meta[name="theme-color"]');
