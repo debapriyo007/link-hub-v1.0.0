@@ -4,7 +4,7 @@ import { BookmarkPlus } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   QrCodeIcon,
-  Configuration02Icon,
+  PreferenceHorizontalIcon,
   Notification01Icon,
   Cancel01Icon,
 } from '@hugeicons/core-free-icons';
@@ -361,9 +361,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
       <div
         role="menu"
         aria-label="Vault management tools"
-        className="absolute right-0 top-[calc(100%+8px)] w-52 max-w-[calc(100vw-1.5rem)] bg-[#141418] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.9)] rounded-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
+        className="absolute right-0 top-[calc(100%+8px)] w-52 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/[0.12] shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.9)] rounded-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150"
       >
-        <div className="px-3.5 py-2 text-[10px] uppercase font-semibold text-zinc-400 tracking-[0.1em] border-b border-white/[0.08] mb-1">
+        <div className="px-3.5 py-2 text-[10px] uppercase font-semibold text-zinc-500 dark:text-zinc-400 tracking-[0.1em] border-b border-zinc-200/80 dark:border-white/[0.08] mb-1">
           Vault Management
         </div>
 
@@ -376,9 +376,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onAddLink();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <BookmarkPlus size={15} strokeWidth={2} className="text-zinc-400 group-hover:text-white shrink-0 transition-colors" />
+            <BookmarkPlus size={15} strokeWidth={2} className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors" />
             <span>Add Bookmark</span>
           </button>
 
@@ -391,13 +391,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 closeMenu();
                 onShareCategoryQr();
               }}
-              className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
             >
               <HugeiconsIcon
                 icon={QrCodeIcon}
                 size={16}
                 strokeWidth={1.85}
-                className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+                className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
               />
               <span>Share QR</span>
             </button>
@@ -411,11 +411,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onScanQr();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiScanDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+              className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
             />
             <span>Scan Code</span>
           </button>
@@ -428,11 +428,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onSetPin();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiKeyDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+              className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
             />
             <span>{hasPin ? 'Change PIN' : 'Set PIN'}</span>
           </button>
@@ -445,11 +445,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onImport();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiUploadSimpleDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+              className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
             />
             <span>Import Links</span>
           </button>
@@ -462,17 +462,17 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onExport();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiDownloadSimpleDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+              className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
             />
             <span>Export Backup</span>
           </button>
         </div>
 
-        <div className="my-1.5 border-t border-white/[0.08]" />
+        <div className="my-1.5 border-t border-zinc-200/80 dark:border-white/[0.08]" />
 
         <div className="px-1.5">
           <button
@@ -483,11 +483,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               closeMenu();
               onLockVault();
             }}
-            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-200 hover:bg-white/[0.07] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="group w-full px-2.5 py-2 rounded-md text-left text-[12.5px] font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.07] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap"
           >
             <PiLockKeyDuotone
               size={16}
-              className="text-zinc-400 group-hover:text-white shrink-0 transition-colors"
+              className="text-zinc-500 group-hover:text-zinc-900 dark:text-zinc-400 dark:group-hover:text-white shrink-0 transition-colors"
             />
             <span>Lock Vault</span>
           </button>
@@ -539,9 +539,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
       if (!suggestionsOpen || !normalizedQuery) return null;
 
       return (
-        <div className="absolute left-0 right-0 top-[calc(100%+6px)] bg-[#141418] border border-white/[0.12] rounded-lg shadow-[0_20px_50px_rgba(0,0,0,0.9)] py-2 z-50 max-h-[340px] overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150">
+        <div className="absolute left-0 right-0 top-[calc(100%+6px)] bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/[0.12] rounded-lg shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.9)] py-2 z-50 max-h-[340px] overflow-y-auto overscroll-contain animate-in fade-in zoom-in-95 duration-150">
           {!hasSuggestions ? (
-            <div className="px-4 py-4 text-center text-xs text-zinc-400">
+            <div className="px-4 py-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No matching links or categories for &ldquo;{searchQuery.trim()}&rdquo;
             </div>
           ) : (
@@ -551,7 +551,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   <div className="px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-500">
                     Suggested Links
                   </div>
-                  <div className="divide-y divide-white/[0.04]">
+                  <div className="divide-y divide-zinc-200/70 dark:divide-white/[0.04]">
                     {matchedLinks.map((link) => {
                       const domain = extractDomain(link.url);
                       return (
@@ -565,10 +565,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                               onOpenLink(link);
                             }
                           }}
-                          className="w-full px-3.5 py-2 text-left hover:bg-white/[0.07] active:bg-white/[0.1] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
+                          className="w-full px-3.5 py-2 text-left hover:bg-zinc-100 active:bg-zinc-200 dark:hover:bg-white/[0.07] dark:active:bg-white/[0.1] flex items-center justify-between gap-2.5 transition-colors cursor-pointer"
                         >
                           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <div className="w-7 h-7 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-lg bg-zinc-100 border border-zinc-200 dark:bg-white/[0.05] dark:border-white/[0.08] flex items-center justify-center shrink-0">
                               {link.faviconUrl ? (
                                 <img
                                   src={link.faviconUrl}
@@ -583,15 +583,15 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-semibold text-white truncate">
+                              <div className="text-xs font-semibold text-zinc-900 dark:text-white truncate">
                                 {link.title}
                               </div>
-                              <div className="text-[10px] font-mono text-zinc-400 truncate">
+                              <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
                                 {domain}
                               </div>
                             </div>
                           </div>
-                          <PiArrowUpRightBold size={12} className="text-zinc-500 shrink-0" />
+                          <PiArrowUpRightBold size={12} className="text-zinc-400 dark:text-zinc-500 shrink-0" />
                         </button>
                       );
                     })}
@@ -785,8 +785,8 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
         <div
           className={`hidden md:flex items-center justify-between gap-4 mx-auto w-full transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isScrolled
-              ? 'navbar-morph-to-pill max-w-[940px] px-5 py-2.5 rounded-[32px] bg-[#121216]/76 backdrop-blur-2xl backdrop-saturate-150 border border-white/[0.16] shadow-[0_16px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]'
-              : `${hasScrollMorphed ? 'navbar-morph-to-square ' : ''}max-w-[1380px] px-4 py-2.5 rounded-[8px] bg-[#101013]/78 backdrop-blur-md border border-white/[0.08] shadow-none`
+              ? 'navbar-morph-to-pill max-w-[940px] px-5 py-2.5 rounded-[32px] bg-white/85 dark:bg-[#121216]/76 backdrop-blur-2xl backdrop-saturate-150 border border-zinc-200 dark:border-white/[0.16] shadow-[0_12px_32px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]'
+              : `${hasScrollMorphed ? 'navbar-morph-to-square ' : ''}max-w-[1380px] px-4 py-2.5 rounded-[8px] bg-white/85 dark:bg-[#101013]/78 backdrop-blur-md border border-zinc-200/90 dark:border-white/[0.08] shadow-[0_4px_14px_rgba(15,23,42,0.04)] dark:shadow-none`
           }`}
         >
           {/* Left: Tablet Menu Trigger + Morphing Search Input */}
@@ -799,7 +799,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   onOpenMobileSidebar();
                 }}
                 aria-label="Open navigation menu"
-                className={`lg:hidden w-9.5 h-9.5 text-zinc-200 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center shrink-0 cursor-pointer transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`lg:hidden w-9.5 h-9.5 text-zinc-700 hover:bg-black/[0.06] dark:text-zinc-200 hover:text-[#ff9000] dark:hover:bg-white/[0.07] flex items-center justify-center shrink-0 cursor-pointer transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
                 }`}
               >
@@ -816,13 +816,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               className="relative flex-1 max-w-[540px] min-w-[200px]"
             >
               <div
-                className={`relative flex items-center gap-2.5 w-full h-10 border border-white/[0.09] focus-within:border-[#ff9000] transition-[border-radius,padding,background-color,border-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`relative flex items-center gap-2.5 w-full h-10 border border-zinc-200 dark:border-white/[0.09] focus-within:border-[#ff9000] transition-[border-radius,padding,background-color,border-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isScrolled
-                    ? 'px-4 rounded-[20px] bg-white/[0.05] hover:bg-white/[0.075] focus-within:bg-[#16161b]/90'
-                    : 'px-3.5 rounded-[8px] bg-[#16161a] hover:bg-[#1a1a1f]'
+                    ? 'px-4 rounded-[20px] bg-zinc-100/90 hover:bg-zinc-200/70 focus-within:bg-white dark:bg-white/[0.05] dark:hover:bg-white/[0.075] dark:focus-within:bg-[#16161b]/90'
+                    : 'px-3.5 rounded-[8px] bg-zinc-100/90 hover:bg-zinc-100 dark:bg-[#16161a] dark:hover:bg-[#1a1a1f]'
                 }`}
               >
-                <PiMagnifyingGlassBold size={15} className="text-zinc-400 shrink-0" />
+                <PiMagnifyingGlassBold size={15} className="text-zinc-500 dark:text-zinc-400 shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -833,7 +833,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     setSuggestionsOpen(true);
                   }}
                   placeholder="Search links..."
-                  className="w-full min-w-0 bg-transparent text-[13.5px] text-white font-title font-semibold tracking-[-0.01em] placeholder:font-title placeholder:font-semibold placeholder:tracking-[-0.01em] placeholder:text-zinc-400 outline-none caret-[#ff9000] selection:bg-[#ff9000] selection:text-black"
+                  className="w-full min-w-0 bg-transparent text-[13.5px] text-zinc-900 dark:text-white font-title font-semibold tracking-[-0.01em] placeholder:font-title placeholder:font-semibold placeholder:tracking-[-0.01em] placeholder:text-zinc-500 dark:placeholder:text-zinc-400 outline-none caret-[#ff9000] selection:bg-[#ff9000] selection:text-black"
                   aria-label="Search links"
                 />
                 {searchQuery ? (
@@ -843,7 +843,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                       onSearchChange('');
                       setSuggestionsOpen(false);
                     }}
-                    className={`text-zinc-400 hover:text-white p-1 shrink-0 cursor-pointer transition-[border-radius,color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white p-1 shrink-0 cursor-pointer transition-[border-radius,color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isScrolled ? 'rounded-[12px]' : 'rounded-[6px]'
                     }`}
                     aria-label="Clear search"
@@ -859,13 +859,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     }}
                     title="Open Spotlight Search (⌘ + K)"
                     aria-label="Open Spotlight Search"
-                    className={`font-mono shrink-0 inline-flex items-center gap-1.5 py-1 px-2.5 bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.16] shadow-sm text-[12px] font-bold text-zinc-100 hover:text-white transition-[border-radius,padding,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                    className={`font-mono shrink-0 inline-flex items-center gap-1.5 py-1 px-2.5 bg-white hover:bg-zinc-50 border border-zinc-300/80 text-zinc-700 hover:text-zinc-950 dark:bg-white/[0.10] dark:hover:bg-white/[0.16] dark:border-white/[0.16] shadow-sm text-[12px] font-bold dark:text-zinc-100 dark:hover:text-white transition-[border-radius,padding,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                       isScrolled ? 'rounded-[12px]' : 'rounded-[6px]'
                     }`}
                   >
-                    <PiCommandBold size={13} className="shrink-0 text-zinc-200" />
+                    <PiCommandBold size={13} className="shrink-0 text-zinc-600 dark:text-zinc-200" />
                     <span className="text-zinc-400 font-bold text-[11px] leading-none">+</span>
-                    <span className="font-bold text-white tracking-wide leading-none">K</span>
+                    <span className="font-bold text-zinc-900 dark:text-white tracking-wide leading-none">K</span>
                   </button>
                 )}
               </div>
@@ -874,7 +874,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
             </div>
           </div>
 
-          {/* Right: Clean Unboxed Utility Icons + Morphing Add Link CTA */}
+          {/* Right: QR Code, Vault Tools, Notifications Bell, Add Link CTA */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -882,11 +882,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 playRetroClick();
                 setNotificationsOpen(false);
                 setToolsOpen(false);
-                onScanQr();
+                setSuggestionsOpen(false);
+                if (onShareCategoryQr) {
+                  onShareCategoryQr();
+                } else {
+                  onScanQr();
+                }
               }}
-              aria-label="Scan or enter share code"
-              title="Scan QR / Share Code"
-              className={`w-9.5 h-9.5 text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 ${
+              aria-label={onShareCategoryQr ? 'Share category QR code' : 'Scan QR code'}
+              title={onShareCategoryQr ? 'Share QR code' : 'Scan QR code'}
+              className={`w-9.5 h-9.5 flex items-center justify-center transition-[border-radius,color,background-color] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0 text-zinc-600 hover:bg-black/[0.06] dark:text-zinc-300 hover:text-[#ff9000] dark:hover:bg-white/[0.07] ${
                 isScrolled ? 'rounded-[19px]' : 'rounded-[8px]'
               }`}
             >
@@ -910,10 +915,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 } ${
                   toolsOpen
                     ? 'bg-[#ff9000]/16 text-[#ff9000]'
-                    : 'text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07]'
+                    : 'text-zinc-600 hover:bg-black/[0.06] dark:text-zinc-300 hover:text-[#ff9000] dark:hover:bg-white/[0.07]'
                 }`}
               >
-                <HugeiconsIcon icon={Configuration02Icon} size={19} strokeWidth={1.85} />
+                <HugeiconsIcon icon={PreferenceHorizontalIcon} size={19} strokeWidth={1.85} />
               </button>
 
               {toolsOpen && renderToolsDropdown(() => setToolsOpen(false))}
@@ -938,14 +943,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 } ${
                   notificationsOpen
                     ? 'bg-[#ff9000]/16 text-[#ff9000]'
-                    : 'text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.07]'
+                    : 'text-zinc-600 hover:bg-black/[0.06] dark:text-zinc-300 hover:text-[#ff9000] dark:hover:bg-white/[0.07]'
                 }`}
               >
                 <HugeiconsIcon icon={Notification01Icon} size={19} strokeWidth={1.85} />
                 {unreadCount > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#101013]"
+                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-white dark:ring-[#101013]"
                   />
                 )}
               </button>
@@ -954,16 +959,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                 <div
                   role="dialog"
                   aria-label="Recent notifications"
-                  className="absolute right-0 top-[calc(100%+8px)] w-[380px] max-w-[calc(100vw-2rem)] rounded-xl bg-[#12131A] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute right-0 top-[calc(100%+8px)] w-[380px] max-w-[calc(100vw-2rem)] rounded-xl bg-white dark:bg-[#12131A] border border-zinc-200 dark:border-white/[0.12] shadow-[0_18px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 origin-top-right animate-in fade-in zoom-in-95 duration-150"
                 >
-                  <div className="px-4 pt-3.5 pb-3 border-b border-white/[0.08] bg-[#101117]">
+                  <div className="px-4 pt-3.5 pb-3 border-b border-zinc-200/80 dark:border-white/[0.08] bg-zinc-50 dark:bg-[#101117]">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-title text-[14.5px] font-bold text-white leading-tight whitespace-nowrap">
+                        <span className="font-title text-[14.5px] font-bold text-zinc-950 dark:text-white leading-tight whitespace-nowrap">
                           Notifications
                         </span>
                         {unreadCount > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FF453A]/18 text-[#FF5E54] border border-[#FF453A]/30 whitespace-nowrap shrink-0 tabular-nums">
+                          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FF453A]/12 text-[#D92D20] dark:bg-[#FF453A]/18 dark:text-[#FF5E54] border border-[#FF453A]/30 whitespace-nowrap shrink-0 tabular-nums">
                             {unreadCount} new
                           </span>
                         )}
@@ -973,14 +978,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                         type="button"
                         onClick={() => setNotificationsOpen(false)}
                         aria-label="Close notifications"
-                        className="w-7 h-7 rounded-md text-[#A5A5B5] hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="w-7 h-7 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-200/70 dark:text-[#A5A5B5] dark:hover:text-white dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                       >
                         <HugeiconsIcon icon={Cancel01Icon} size={15} />
                       </button>
                     </div>
 
                     <div className="mt-2 flex items-center justify-between gap-2">
-                      <span className="text-[11.5px] text-[#9A9AAA] whitespace-nowrap tabular-nums">
+                      <span className="text-[11.5px] text-zinc-500 dark:text-[#9A9AAA] whitespace-nowrap tabular-nums">
                         {activeNotifications.length > 0
                           ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
                           : 'All caught up'}
@@ -992,7 +997,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                             <button
                               type="button"
                               onClick={handleMarkAllRead}
-                              className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                              className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-200/70 dark:text-zinc-200 dark:hover:text-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
                               title="Mark all notifications as read"
                             >
                               Mark read
@@ -1001,7 +1006,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                           <button
                             type="button"
                             onClick={handleClearAllNotifications}
-                            className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                            className="px-2 py-1 rounded-md text-[11px] font-semibold text-zinc-500 hover:text-[#c96e00] hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:text-[#ff9000] dark:hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
                             title="Clear all notifications"
                           >
                             Clear all
@@ -1011,14 +1016,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     </div>
                   </div>
 
-                  <div className="max-h-[340px] overflow-y-auto divide-y divide-white/[0.06]">
+                  <div className="max-h-[340px] overflow-y-auto divide-y divide-zinc-200/70 dark:divide-white/[0.06]">
                     {activeNotifications.map((link) => {
                       const isUnread = !readNotificationIds.has(link.id);
                       const domain = extractDomain(link.url);
                       return (
                         <div
                           key={link.id}
-                          className="group relative flex items-start justify-between gap-2.5 px-4 py-3 hover:bg-white/[0.04] transition-colors cursor-pointer"
+                          className="group relative flex items-start justify-between gap-2.5 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
                           onClick={() => handleSelectNotification(link)}
                         >
                           <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -1031,12 +1036,12 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                             <div className="min-w-0 flex-1">
                               <div
                                 className={`text-[13px] font-semibold leading-snug truncate ${
-                                  isUnread ? 'text-white' : 'text-zinc-300'
+                                  isUnread ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-300'
                                 }`}
                               >
                                 {link.title}
                               </div>
-                              <div className="text-[11.5px] text-[#A5A5B5] mt-0.5 truncate">
+                              <div className="text-[11.5px] text-zinc-500 dark:text-[#A5A5B5] mt-0.5 truncate">
                                 {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
                               </div>
                               {link.description ? (
@@ -1051,7 +1056,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                             onClick={(e) => handleDismissNotification(link.id, e)}
                             title="Dismiss notification"
                             aria-label="Dismiss notification"
-                            className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.08] rounded-md transition-all shrink-0 cursor-pointer"
+                            className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/70 dark:text-zinc-500 dark:hover:text-zinc-200 dark:hover:bg-white/[0.08] rounded-md transition-all shrink-0 cursor-pointer"
                           >
                             <PiXBold size={12} />
                           </button>
@@ -1061,13 +1066,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
 
                     {activeNotifications.length === 0 && (
                       <div className="px-6 py-10 flex flex-col items-center text-center">
-                        <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-[#ff9000]">
+                        <div className="w-12 h-12 rounded-2xl bg-zinc-100 border border-zinc-200 dark:bg-white/[0.04] dark:border-white/[0.08] flex items-center justify-center text-[#c96e00] dark:text-[#ff9000]">
                           <HugeiconsIcon icon={Notification01Icon} size={22} strokeWidth={1.85} />
                         </div>
-                        <div className="font-title text-[14px] font-bold text-white mt-3.5">
+                        <div className="font-title text-[14px] font-bold text-zinc-950 dark:text-white mt-3.5">
                           No notifications
                         </div>
-                        <p className="text-[12px] text-[#9A9AAA] leading-relaxed max-w-[240px] mt-1">
+                        <p className="text-[12px] text-zinc-500 dark:text-[#9A9AAA] leading-relaxed max-w-[240px] mt-1">
                           You&apos;re all caught up! Newly added or shared bookmarks will appear here.
                         </p>
                       </div>
@@ -1106,18 +1111,18 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               aria-modal="true"
               aria-label={`Notification: ${selectedNotification.title}`}
               onClick={() => setSelectedNotification(null)}
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
+              className="fixed inset-0 z-[70] bg-black/50 dark:bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-[#14151C] border-t sm:border border-white/[0.1] rounded-t-xl sm:rounded-lg shadow-[0_24px_60px_rgba(0,0,0,0.9)] pb-5 animate-in fade-in zoom-in-95 duration-150"
+                className="w-full max-w-md bg-white dark:bg-[#14151C] border-t sm:border border-zinc-200 dark:border-white/[0.1] rounded-t-xl sm:rounded-lg shadow-[0_24px_60px_rgba(15,23,42,0.2)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.9)] pb-5 animate-in fade-in zoom-in-95 duration-150"
               >
-                <div className="px-5 pt-4 pb-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3">
+                <div className="px-5 pt-4 pb-3.5 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#ff9000]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#c96e00] dark:text-[#ff9000]">
                       Bookmark Added
                     </div>
-                    <div className="text-[12px] text-zinc-400 mt-0.5">
+                    <div className="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                       Added {formatMobileRecentTime(selectedNotification.createdAt, nowMs)}
                     </div>
                   </div>
@@ -1125,7 +1130,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                     type="button"
                     onClick={() => setSelectedNotification(null)}
                     aria-label="Close notification details"
-                    className="w-9 h-9 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.1] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-lg text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.06] dark:active:bg-white/[0.1] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   >
                     <HugeiconsIcon icon={Cancel01Icon} size={18} />
                   </button>
@@ -1133,20 +1138,20 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
 
                 <div className="px-5 py-4 space-y-3.5">
                   <div>
-                    <h3 className="font-title text-[16px] font-bold text-white leading-snug">
+                    <h3 className="font-title text-[16px] font-bold text-zinc-950 dark:text-white leading-snug">
                       {selectedNotification.title}
                     </h3>
-                    <div className="text-[12px] text-zinc-400 mt-1">
+                    <div className="text-[12px] text-zinc-500 dark:text-zinc-400 mt-1">
                       {extractDomain(selectedNotification.url)}
                     </div>
                   </div>
 
-                  <div className="px-3.5 py-2.5 rounded-lg bg-[#0B0C10] border border-white/[0.08] font-mono text-[12px] text-[#ff9000] break-all">
+                  <div className="px-3.5 py-2.5 rounded-lg bg-zinc-100 dark:bg-[#0B0C10] border border-zinc-200 dark:border-white/[0.08] font-mono text-[12px] text-[#c96e00] dark:text-[#ff9000] break-all">
                     {selectedNotification.url}
                   </div>
 
                   {selectedNotification.description ? (
-                    <p className="text-[13px] text-zinc-300 leading-relaxed">
+                    <p className="text-[13px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
                       {selectedNotification.description}
                     </p>
                   ) : null}
@@ -1156,7 +1161,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                       {selectedNotification.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11px] text-zinc-300"
+                          className="px-2 py-0.5 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-600 dark:bg-white/[0.05] dark:border-white/[0.08] text-[11px] dark:text-zinc-300"
                         >
                           #{tag}
                         </span>
@@ -1180,7 +1185,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   <button
                     type="button"
                     onClick={() => handleCopyNotificationUrl(selectedNotification.url)}
-                    className="h-10 px-4 rounded-lg bg-[#1B1C25] hover:bg-[#222430] border border-white/[0.1] active:bg-white/[0.1] text-zinc-100 font-medium text-[13.5px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="h-10 px-4 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 dark:bg-[#1B1C25] dark:hover:bg-[#222430] dark:border-white/[0.1] dark:active:bg-white/[0.1] dark:text-zinc-100 font-medium text-[13.5px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   >
                     Copy URL
                   </button>

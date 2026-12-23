@@ -3,7 +3,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
   Settings02Icon,
   UserCircleIcon,
-  ShieldKeyIcon,
+  SecurityIcon,
   SecurityCheckIcon,
   PreferenceHorizontalIcon,
   Notification03Icon,
@@ -19,12 +19,14 @@ import {
   EyeIcon,
   ViewOffSlashIcon,
   Key01Icon,
+  PaintBoardIcon,
 } from '@hugeicons/core-free-icons';
 import { UserProfile } from '../types.ts';
 import { playRetroClick, playRetroBeep } from '../utils/sound.ts';
 import { compressAvatarFile } from '../utils/avatarUtils.ts';
 import { GlassSelect } from './ui/GlassSelect.tsx';
 import { ToastVariant } from './ui/Toast.tsx';
+import { ThemeGalleryPanel } from './ThemeGalleryPanel.tsx';
 import {
   MobileAndroidSettings,
   MobileSettingsSubView,
@@ -49,7 +51,7 @@ interface ProfileSettingsPageProps {
   onClose: () => void;
 }
 
-type SettingsSection = 'account' | 'security' | 'tools' | 'notifications';
+type SettingsSection = 'account' | 'security' | 'themes' | 'tools' | 'notifications';
 
 const TIMEZONES = [
   { value: 'IST (GMT+05:30)', label: 'India Standard Time — Kolkata (GMT+05:30)' },
@@ -292,7 +294,13 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         id: 'security',
         label: 'Security',
         subtitle: 'Set your 6-digit PIN and recovery question.',
-        icon: ShieldKeyIcon,
+        icon: SecurityIcon,
+      },
+      {
+        id: 'themes',
+        label: 'Themes',
+        subtitle: 'Switch between visual palettes and seasonal themes.',
+        icon: PaintBoardIcon,
       },
       {
         id: 'tools',
@@ -676,6 +684,26 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
         );
       }
 
+      if (activeSection === 'themes') {
+        return (
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6">
+              <ThemeGalleryPanel onShowToast={onShowToast} />
+            </div>
+
+            <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center justify-end shrink-0">
+              <button
+                type="button"
+                onClick={onClose}
+                className="h-9 px-4 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        );
+      }
+
       if (activeSection === 'tools') {
         const tools = [
           {
@@ -929,6 +957,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
           onExportClick={onExportClick}
           onScanQrClick={onScanQrClick}
           onSignOut={onSignOut}
+          onShowToast={onShowToast}
         />
 
         {/* =================================================================

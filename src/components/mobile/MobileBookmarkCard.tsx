@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PiPencilSimpleDuotone } from 'react-icons/pi';
 import {
-  StarIcon,
+  FavouriteIcon,
   MoreVerticalIcon,
   Clock01Icon,
   LinkSquare01Icon,
@@ -167,8 +167,8 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
       <div
         className={`relative w-10 h-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden border transition-colors ${
           activeFaviconSrc
-            ? 'bg-[#F4F5F7] border-white/25'
-            : 'bg-[#1D1D24] border-white/[0.1] text-[#FF9500]'
+            ? 'bg-[#F4F5F7] border-zinc-200 dark:border-white/25'
+            : 'bg-zinc-100 border-zinc-200 text-[#d97706] dark:bg-[#1D1D24] dark:border-white/[0.1] dark:text-[#FF9500]'
         }`}
       >
         {activeFaviconSrc ? (
@@ -228,11 +228,11 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
 
     const renderActionButtons = (overImage: boolean) => {
       const btnBase = overImage
-        ? 'bg-[#0D0E13]/78 backdrop-blur-md border-white/[0.18] shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
-        : 'bg-[#1B1B22] border-white/[0.1]';
+        ? 'bg-[#0D0E13]/78 backdrop-blur-md border-white/[0.18] text-zinc-100 shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
+        : 'bg-zinc-100 border-zinc-200 text-zinc-700 dark:bg-[#1B1B22] dark:border-white/[0.1] dark:text-zinc-200';
       const favActive = overImage
         ? 'bg-[#261E11]/90 backdrop-blur-md border-[#FF9500]/60 text-[#FF9500] shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
-        : 'bg-[#231F18] border-[#FF9500]/45 text-[#FF9500]';
+        : 'bg-[#FF9500]/15 border-[#FF9500]/45 text-[#d97706] dark:bg-[#231F18] dark:text-[#FF9500]';
 
       return (
         <div className="flex items-center gap-1.5 shrink-0">
@@ -246,12 +246,12 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
             aria-label={link.isFavorite ? `Unfavorite ${link.title}` : `Favorite ${link.title}`}
             aria-pressed={link.isFavorite}
             className={`w-8.5 h-8.5 rounded-lg border flex items-center justify-center transition-colors active:scale-90 cursor-pointer ${
-              link.isFavorite ? favActive : `${btnBase} text-zinc-200 hover:text-[#FF9500]`
+              link.isFavorite ? favActive : `${btnBase} hover:text-[#FF9500]`
             }`}
           >
             <HugeiconsIcon
-              icon={StarIcon}
-              size={15}
+              icon={FavouriteIcon}
+              size={15.5}
               strokeWidth={link.isFavorite ? 2.2 : 1.9}
               className={link.isFavorite ? '[&_path]:fill-[#FF9500]' : ''}
             />
@@ -265,7 +265,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               onEdit(link);
             }}
             aria-label={`Edit ${link.title}`}
-            className={`w-8.5 h-8.5 rounded-lg border ${btnBase} text-zinc-200 hover:text-[#FF9500] flex items-center justify-center transition-colors active:scale-90 cursor-pointer`}
+            className={`w-8.5 h-8.5 rounded-lg border ${btnBase} hover:text-[#FF9500] flex items-center justify-center transition-colors active:scale-90 cursor-pointer`}
           >
             <PiPencilSimpleDuotone size={15.5} />
           </button>
@@ -282,8 +282,8 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               aria-expanded={menuOpen}
               className={`w-8.5 h-8.5 rounded-lg border flex items-center justify-center transition-colors active:scale-90 cursor-pointer ${
                 menuOpen
-                  ? 'bg-[#262630] border-[#FF9500]/55 text-[#FF9500]'
-                  : `${btnBase} text-zinc-200 hover:text-white`
+                  ? 'bg-zinc-200 border-[#FF9500]/65 text-[#d97706] dark:bg-[#262630] dark:border-[#FF9500]/55 dark:text-[#FF9500]'
+                  : `${btnBase} ${overImage ? 'hover:text-white' : 'hover:text-zinc-950 dark:hover:text-white'}`
               }`}
             >
               <HugeiconsIcon icon={MoreVerticalIcon} size={15} strokeWidth={2.1} />
@@ -292,7 +292,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
             {menuOpen && (
               <div
                 role="menu"
-                className="absolute right-0 top-[calc(100%+6px)] w-44 rounded-xl bg-[#1D1D25] border border-[#343440] shadow-[0_16px_40px_rgba(0,0,0,0.92)] py-1 z-40 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute right-0 top-[calc(100%+6px)] w-44 rounded-xl bg-white border border-zinc-200 shadow-[0_16px_40px_rgba(15,23,42,0.16)] dark:bg-[#1D1D25] dark:border-[#343440] dark:shadow-[0_16px_40px_rgba(0,0,0,0.92)] py-1 z-40 animate-in fade-in zoom-in-95 duration-150"
               >
                 <button
                   type="button"
@@ -303,7 +303,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                     playRetroClick();
                     onCopyUrl(link.url);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
                   <HugeiconsIcon icon={CopyIcon} size={14} strokeWidth={1.85} />
                   <span>Copy URL</span>
@@ -316,7 +316,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                     e.stopPropagation();
                     void handleNativeShare();
                   }}
-                  className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
                   <HugeiconsIcon icon={Share01Icon} size={14} />
                   <span>Share Link</span>
@@ -331,13 +331,13 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                     playRetroClick();
                     onShowIncognito(link);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs text-zinc-200 hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07] flex items-center gap-2 cursor-pointer"
                 >
                   <HugeiconsIcon icon={AnonymousIcon} size={14} strokeWidth={1.85} />
                   <span>Private Launch</span>
                 </button>
 
-                <div className="my-1 border-t border-white/[0.08]" />
+                <div className="my-1 border-t border-zinc-200 dark:border-white/[0.08]" />
 
                 <button
                   type="button"
@@ -348,7 +348,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                     playRetroClick();
                     onDelete(link.id);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs text-red-400 hover:bg-red-500/15 flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15 flex items-center gap-2 cursor-pointer"
                 >
                   <HugeiconsIcon icon={Delete02Icon} size={14} />
                   <span>Delete</span>
@@ -363,18 +363,18 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
     return (
       <article
         data-testid={showImageHeader ? 'bookmark-image-card' : 'bookmark-standard-card'}
-        className={`relative flex flex-col rounded-[16px] bg-[#141418] border border-white/[0.09] transition-colors active:border-[#FF9500]/45 min-w-0 ${
+        className={`relative flex flex-col rounded-[16px] bg-white border border-zinc-200/90 shadow-xs dark:shadow-none dark:bg-[#141418] dark:border-white/[0.09] transition-colors active:border-[#FF9500]/55 min-w-0 ${
           menuOpen ? 'z-30' : 'z-0'
         }`}
       >
         {showImageHeader ? (
           /* TOP IMAGE BANNER: Edge-to-edge clipped backdrop + unclipped overlaid controls */
           <div className="relative h-[168px] min-[375px]:h-[176px] w-full shrink-0">
-            <div className="absolute inset-0 overflow-hidden rounded-t-[15px] bg-[#101014]">
+            <div className="absolute inset-0 overflow-hidden rounded-t-[15px] bg-zinc-200 dark:bg-[#101014]">
               {imageStatus === 'loading' && (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-[#1B1B22] animate-pulse"
+                  className="absolute inset-0 bg-zinc-200 dark:bg-[#1B1B22] animate-pulse"
                 />
               )}
               <img
@@ -399,11 +399,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               {/* Top legibility scrim + bottom card surface blend */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(10,10,14,0.42) 0%, rgba(10,10,14,0.06) 44%, rgba(20,20,24,0.82) 86%, #141418 100%)',
-                }}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent via-50% to-white dark:from-[#0a0a0e]/42 dark:via-[#0a0a0e]/6 dark:to-[#141418]"
               />
             </div>
 
@@ -413,12 +409,12 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
           </div>
         ) : (
           /* STANDARD HEADER: Clean favicon + domain + category + actions */
-          <div className="px-3.5 py-3 border-b border-white/[0.07] flex items-center justify-between gap-2.5">
+          <div className="px-3.5 py-3 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               {renderFaviconBadge()}
 
               <div className="min-w-0 flex-1">
-                <div className="font-code-mono text-[13px] font-medium text-white leading-tight tracking-[-0.01em] truncate">
+                <div className="font-code-mono text-[13px] font-medium text-zinc-900 dark:text-white leading-tight tracking-[-0.01em] truncate">
                   {domain}
                 </div>
                 <div className="flex items-center gap-1.5 mt-1 min-w-0">
@@ -427,7 +423,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                     className="w-[7px] h-[7px] rounded-full shrink-0"
                     style={{ backgroundColor: category?.color || '#FF9500' }}
                   />
-                  <span className="text-[11.5px] font-medium text-[#A5A5B5] leading-none truncate">
+                  <span className="text-[11.5px] font-medium text-zinc-500 dark:text-[#A5A5B5] leading-none truncate">
                     {categoryLabel}
                   </span>
                 </div>
@@ -452,7 +448,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
             }}
             className="text-left focus:outline-none cursor-pointer"
           >
-            <h3 className="font-title text-[15.5px] font-bold text-white leading-[1.32] line-clamp-2 break-words">
+            <h3 className="font-title text-[15.5px] font-bold text-zinc-950 dark:text-white leading-[1.32] line-clamp-2 break-words">
               {link.title}
             </h3>
           </button>
@@ -464,20 +460,20 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                 className="w-[7px] h-[7px] rounded-full shrink-0"
                 style={{ backgroundColor: category?.color || '#FF9500' }}
               />
-              <span className="text-[12px] font-medium text-zinc-300 leading-none truncate shrink-0 max-w-[48%]">
+              <span className="text-[12px] font-medium text-zinc-700 dark:text-zinc-300 leading-none truncate shrink-0 max-w-[48%]">
                 {categoryLabel}
               </span>
-              <span aria-hidden="true" className="text-zinc-600 text-[11px] shrink-0">
+              <span aria-hidden="true" className="text-zinc-400 dark:text-zinc-600 text-[11px] shrink-0">
                 ·
               </span>
-              <span className="font-code-mono text-[11.5px] text-[#8F8FA2] leading-none truncate min-w-0">
+              <span className="font-code-mono text-[11.5px] text-zinc-500 dark:text-[#8F8FA2] leading-none truncate min-w-0">
                 {domain}
               </span>
             </div>
           )}
 
           {link.description && (
-            <p className="text-[12.5px] text-[#A5A5B5] leading-[1.48] line-clamp-2 mt-2 break-words">
+            <p className="text-[12.5px] text-zinc-600 dark:text-[#A5A5B5] leading-[1.48] line-clamp-2 mt-2 break-words">
               {link.description}
             </p>
           )}
@@ -495,7 +491,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
                       playRetroClick();
                       onTagClick(tag);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-[#1A1A21] hover:bg-[#23232D] border border-white/[0.11] font-code-mono text-[11.5px] font-medium text-zinc-200 leading-none truncate max-w-[170px] cursor-pointer transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-700 dark:bg-[#1A1A21] dark:hover:bg-[#23232D] dark:border-white/[0.11] font-code-mono text-[11.5px] font-medium dark:text-zinc-200 leading-none truncate max-w-[170px] cursor-pointer transition-colors"
                   >
                     {formattedTag}
                   </button>
@@ -506,18 +502,18 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
         </div>
 
         {/* BOTTOM AREA: Date + Privacy Indicator + Orange Open Button */}
-        <div className="px-3.5 py-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[12px] text-[#A5A5B5] min-w-0">
+        <div className="px-3.5 py-2.5 border-t border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[12px] text-zinc-500 dark:text-[#A5A5B5] min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <HugeiconsIcon
                 icon={Clock01Icon}
                 size={13}
                 strokeWidth={1.9}
-                className="shrink-0 text-[#8F8FA0]"
+                className="shrink-0 text-zinc-400 dark:text-[#8F8FA0]"
               />
               <span className="whitespace-nowrap truncate font-code-mono">{relativeDate}</span>
             </div>
-            <span className="text-zinc-600 select-none shrink-0" aria-hidden="true">
+            <span className="text-zinc-300 dark:text-zinc-600 select-none shrink-0" aria-hidden="true">
               •
             </span>
             <button
@@ -529,7 +525,7 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
               }}
               title="Open in Private / Incognito tab"
               aria-label={`Private launch ${link.title}`}
-              className="p-1 -m-1 rounded-md text-[#8F8FA0] hover:text-[#FF9500] hover:bg-white/[0.06] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
+              className="p-1 -m-1 rounded-md text-zinc-500 hover:text-[#d97706] hover:bg-zinc-100 dark:text-[#8F8FA0] dark:hover:text-[#FF9500] dark:hover:bg-white/[0.06] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
             >
               <HugeiconsIcon icon={AnonymousIcon} size={15} strokeWidth={1.85} />
             </button>

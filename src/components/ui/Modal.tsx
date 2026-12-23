@@ -41,7 +41,7 @@ export const Modal: React.FC<ModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5">
       {/* Industry-standard Frosted Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-md transition-opacity animate-in fade-in duration-150"
+        className="fixed inset-0 bg-zinc-950/45 dark:bg-black/70 backdrop-blur-md transition-opacity animate-in fade-in duration-150"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -50,7 +50,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${sizeClasses} rounded-lg bg-[#121215] border border-white/[0.1] shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden z-10 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90dvh] ${className}`}
+        className={`relative w-full ${sizeClasses} rounded-lg bg-white border border-zinc-200 shadow-[0_24px_64px_rgba(15,23,42,0.2)] dark:bg-[#121215] dark:border-white/[0.1] dark:shadow-[0_24px_64px_rgba(0,0,0,0.88)] overflow-hidden z-10 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90dvh] ${className}`}
       >
         {children}
       </div>
@@ -66,14 +66,14 @@ export const ModalHeader: React.FC<{
   <div
     className={`px-4 sm:px-5 py-3.5 flex items-center justify-between gap-2 shrink-0 ${className}`}
   >
-    <div className="text-sm font-title font-bold text-white tracking-tight min-w-0 truncate">
+    <div className="text-sm font-title font-bold text-zinc-900 dark:text-white tracking-tight min-w-0 truncate">
       {children}
     </div>
     {onClose && (
       <button
         type="button"
         onClick={onClose}
-        className="w-7 h-7 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        className="w-7 h-7 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
         aria-label="Close modal"
       >
         <X size={15} />
@@ -98,7 +98,7 @@ export const ModalFooter: React.FC<{
   const justifyClass = className.includes('justify-') ? '' : 'justify-end';
   return (
     <div
-      className={`px-4 sm:px-5 py-3 border-t border-white/[0.07] bg-[#0c0d10]/85 flex items-center flex-wrap ${justifyClass} gap-2.5 shrink-0 ${className}`}
+      className={`px-4 sm:px-5 py-3 border-t border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0c0d10]/85 flex items-center flex-wrap ${justifyClass} gap-2.5 shrink-0 ${className}`}
     >
       {children}
     </div>

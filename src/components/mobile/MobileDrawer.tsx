@@ -4,7 +4,7 @@ import {
   Cancel01Icon,
   Home08Icon,
   FolderOpenIcon,
-  StarIcon,
+  FavouriteIcon,
   FileAddIcon,
   GithubIcon,
   NewTwitterIcon,
@@ -121,26 +121,26 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
       {/* Animated Dimmed Backdrop */}
       <div
         onClick={handleAnimatedClose}
-        className={`absolute inset-0 bg-black/72 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+        className={`absolute inset-0 bg-zinc-950/45 dark:bg-black/72 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
       {/* Animated Slide-In Left Navigation Drawer */}
       <aside
-        className={`relative z-10 h-[100dvh] w-[82vw] max-w-[312px] bg-[#0B0C11] border-r border-white/[0.09] shadow-[18px_0_48px_rgba(0,0,0,0.92)] flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative z-10 h-[100dvh] w-[82vw] max-w-[312px] bg-white border-r border-zinc-200 shadow-[18px_0_48px_rgba(15,23,42,0.18)] dark:bg-[#0B0C11] dark:border-white/[0.09] dark:shadow-[18px_0_48px_rgba(0,0,0,0.92)] flex flex-col transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Top Drawer Header with Animated Cross Button */}
-        <div className="px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-3 border-b border-white/[0.07] flex items-center justify-between gap-2 shrink-0 bg-[#0E0F15]">
+        <div className="px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3.5 border-b border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0E0F15] flex items-center justify-between gap-2 shrink-0">
           <LinkHubLogo size="md" />
 
           <button
             type="button"
             onClick={handleAnimatedClose}
             aria-label="Close navigation menu"
-            className="w-9 h-9 rounded-lg bg-[#17171F] hover:bg-[#22222C] border border-white/[0.1] hover:border-[#ff9000]/50 text-zinc-200 hover:text-[#ff9000] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-9 h-9 rounded-lg bg-white hover:bg-zinc-100 border border-zinc-200 text-zinc-700 hover:text-[#d97706] dark:bg-[#17171F] dark:hover:bg-[#22222C] dark:border-white/[0.1] hover:border-[#ff9000]/50 dark:text-zinc-200 dark:hover:text-[#ff9000] flex items-center justify-center cursor-pointer transition-colors"
           >
             <span
               className={`inline-flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -175,7 +175,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                 className={`w-full h-10 px-3 rounded-lg flex items-center justify-between gap-2 text-[13px] transition-colors cursor-pointer border ${
                   activeCategory === 'all' && !starredOnly
                     ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                    : 'bg-transparent border-transparent text-zinc-200 hover:bg-white/[0.05] font-medium'
+                    : 'bg-transparent border-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.05] font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -195,7 +195,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md ${
                     activeCategory === 'all' && !starredOnly
                       ? 'bg-black/20 text-black font-bold'
-                      : 'bg-[#17171F] text-zinc-400'
+                      : 'bg-zinc-100 text-zinc-600 dark:bg-[#17171F] dark:text-zinc-400'
                   }`}
                 >
                   {totalLinksCount}
@@ -209,7 +209,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   onSelectCategory('all');
                   onClose();
                 }}
-                className="w-full h-10 px-3 rounded-lg flex items-center justify-between gap-2 text-[13px] font-medium text-zinc-200 hover:bg-white/[0.05] transition-colors cursor-pointer"
+                className="w-full h-10 px-3 rounded-lg flex items-center justify-between gap-2 text-[13px] font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.05] transition-colors cursor-pointer"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <HugeiconsIcon
@@ -220,7 +220,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   />
                   <span className="truncate">All Links</span>
                 </span>
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-[#17171F] text-zinc-400">
+                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-md bg-zinc-100 text-zinc-600 dark:bg-[#17171F] dark:text-zinc-400">
                   {totalLinksCount}
                 </span>
               </button>
@@ -235,18 +235,18 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                 className={`w-full h-10 px-3 rounded-lg flex items-center justify-between gap-2 text-[13px] transition-colors cursor-pointer border ${
                   activeCategory === 'starred' || starredOnly
                     ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                    : 'bg-transparent border-transparent text-zinc-200 hover:bg-white/[0.05] font-medium'
+                    : 'bg-transparent border-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.05] font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <HugeiconsIcon
-                    icon={StarIcon}
+                    icon={FavouriteIcon}
                     size={17}
                     strokeWidth={2}
                     className={
                       activeCategory === 'starred' || starredOnly
-                        ? 'text-black shrink-0'
-                        : 'text-[#ff9000] shrink-0'
+                        ? 'text-black [&_path]:fill-current shrink-0'
+                        : 'text-[#ff9000] [&_path]:fill-current shrink-0'
                     }
                   />
                   <span className="truncate">Favorites</span>
@@ -255,7 +255,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                   className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md ${
                     activeCategory === 'starred' || starredOnly
                       ? 'bg-black/20 text-black font-bold'
-                      : 'bg-[#17171F] text-zinc-400'
+                      : 'bg-zinc-100 text-zinc-600 dark:bg-[#17171F] dark:text-zinc-400'
                   }`}
                 >
                   {starredCount}
@@ -277,7 +277,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     onNewCategory();
                   }}
                   aria-label="Create category from menu"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#ff9000] hover:text-[#ffa826] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#d97706] hover:text-[#b45309] dark:text-[#ff9000] dark:hover:text-[#ffa826] cursor-pointer"
                 >
                   <HugeiconsIcon icon={FileAddIcon} size={13.5} strokeWidth={2} />
                   <span>New</span>
@@ -299,8 +299,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                       }}
                       className={`w-full h-9.5 px-3 rounded-lg flex items-center justify-between gap-2 text-[12.5px] transition-colors cursor-pointer border ${
                         isActive
-                          ? 'bg-[#ff9000]/16 border-[#ff9000]/45 text-[#ff9000] font-semibold'
-                          : 'bg-transparent border-transparent text-zinc-300 hover:bg-white/[0.05] font-medium'
+                          ? 'bg-[#ff9000]/16 border-[#ff9000]/45 text-[#b45309] dark:text-[#ff9000] font-semibold'
+                          : 'bg-transparent border-transparent text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/[0.05] font-medium'
                       }`}
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
@@ -311,7 +311,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                         />
                         <span className="truncate">{formatCategoryName(cat.name)}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-zinc-400 shrink-0">{count}</span>
+                      <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">{count}</span>
                     </button>
                   );
                 })}
@@ -322,11 +322,11 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
           {/* Drawer Footer: App Logo & Follow Social Handles */}
           <footer
             aria-label="About LinkHub"
-            className="mt-auto border-t border-white/[0.08] bg-[#090A0E] px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5"
+            className="mt-auto border-t border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#090A0E] px-4 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-3.5"
           >
             <div className="flex items-center justify-between gap-2">
               <LinkHubLogo size="sm" />
-              <span className="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-[#17171F] border border-white/[0.09] text-zinc-300">
+              <span className="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-700 dark:bg-[#17171F] dark:border-white/[0.09] dark:text-zinc-300">
                 v{LINKHUB_APP_VERSION}
               </span>
             </div>
@@ -344,7 +344,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
                     rel="noopener noreferrer"
                     title={`${social.name} (${social.handle})`}
                     aria-label={`Follow on ${social.name} ${social.handle}`}
-                    className="w-9 h-9 rounded-lg bg-[#14151D] hover:bg-[#ff9000] border border-white/[0.09] hover:border-[#ff9000] text-zinc-300 hover:text-black flex items-center justify-center transition-colors"
+                    className="w-9 h-9 rounded-lg bg-white hover:bg-[#ff9000] border border-zinc-200 hover:border-[#ff9000] text-zinc-600 hover:text-black dark:bg-[#14151D] dark:border-white/[0.09] dark:text-zinc-300 flex items-center justify-center transition-colors"
                   >
                     <HugeiconsIcon icon={social.icon} size={17} strokeWidth={1.9} className="shrink-0" />
                   </a>

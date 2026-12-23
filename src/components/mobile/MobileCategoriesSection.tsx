@@ -4,7 +4,7 @@ import {
   DashboardSquare01Icon,
   GridViewIcon,
   FolderOpenIcon,
-  StarIcon,
+  FavouriteIcon,
   FileAddIcon,
   ArrowRight01Icon,
 } from '@hugeicons/core-free-icons';
@@ -84,7 +84,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
               strokeWidth={2}
               className="text-[#ff9000] shrink-0"
             />
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 truncate select-none">
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate select-none">
               CATEGORIES ({categories.length})
             </h2>
           </div>
@@ -97,7 +97,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 onNewCategory();
               }}
               aria-label="New Category"
-              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#ff9000]/[0.09] hover:bg-[#ff9000]/[0.18] border border-[#ff9000]/45 hover:border-[#ff9000] text-[#ff9000] font-title text-[11px] font-bold uppercase tracking-[0.05em] active:scale-[0.97] transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#ff9000]/[0.1] hover:bg-[#ff9000]/[0.18] dark:bg-[#ff9000]/[0.09] dark:hover:bg-[#ff9000]/[0.18] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#b45309] dark:text-[#ff9000] font-title text-[11px] font-bold uppercase tracking-[0.05em] active:scale-[0.97] transition-all cursor-pointer shrink-0"
             >
               <HugeiconsIcon icon={FileAddIcon} size={13.5} strokeWidth={2} className="shrink-0" />
               <span>New</span>
@@ -109,7 +109,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 playRetroClick();
                 onViewAllCategories();
               }}
-              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-[#16161b] hover:bg-[#1c1c23] border border-white/[0.11] hover:border-[#ff9000]/50 text-[11.5px] font-semibold text-zinc-100 active:scale-[0.97] transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 dark:bg-[#16161b] dark:hover:bg-[#1c1c23] dark:border-white/[0.11] hover:border-[#ff9000]/50 text-[11.5px] font-semibold dark:text-zinc-100 active:scale-[0.97] transition-all cursor-pointer shrink-0"
             >
               <HugeiconsIcon
                 icon={GridViewIcon}
@@ -122,14 +122,14 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 icon={ArrowRight01Icon}
                 size={13}
                 strokeWidth={2.2}
-                className="text-zinc-400 shrink-0"
+                className="text-zinc-500 dark:text-zinc-400 shrink-0"
               />
             </button>
           </div>
         </div>
 
         {/* Organized Full-Width Category Tray: Core 2-Col Bar + Smooth Horizontal Scrollable Category Rail */}
-        <div className="w-full rounded-xl bg-[#111115] border border-white/[0.09] p-1.5 space-y-1.5">
+        <div className="w-full rounded-xl bg-white border border-zinc-200/90 shadow-xs dark:shadow-none dark:bg-[#111115] dark:border-white/[0.09] p-1.5 space-y-1.5">
           {/* Row 1: Primary Core Views (All Links | Favorites) */}
           <div className="grid grid-cols-2 gap-1.5">
             <button
@@ -142,7 +142,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
               className={`flex items-center justify-between gap-2 h-9.5 px-2.5 rounded-lg text-[12.5px] transition-all cursor-pointer active:scale-[0.98] border min-w-0 ${
                 isAllSelected
                   ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                  : 'bg-[#16161b] border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                  : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:bg-[#16161b] dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">
@@ -158,7 +158,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 className={`font-mono min-w-[22px] h-[20px] px-1.5 rounded-md text-[10.5px] font-semibold leading-none tabular-nums inline-flex items-center justify-center shrink-0 ${
                   isAllSelected
                     ? 'bg-black/20 text-black'
-                    : 'bg-[#0c0c10] border border-white/[0.07] text-zinc-300'
+                    : 'bg-white border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.07] dark:text-zinc-300'
                 }`}
               >
                 {totalLinksCount}
@@ -175,16 +175,18 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
               className={`flex items-center justify-between gap-2 h-9.5 px-2.5 rounded-lg text-[12.5px] transition-all cursor-pointer active:scale-[0.98] border min-w-0 ${
                 isFavoritesSelected
                   ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                  : 'bg-[#16161b] border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                  : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:bg-[#16161b] dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">
                 <HugeiconsIcon
-                  icon={StarIcon}
+                  icon={FavouriteIcon}
                   size={16}
                   strokeWidth={2}
                   className={
-                    isFavoritesSelected ? 'text-black shrink-0' : 'text-[#ff9000] shrink-0'
+                    isFavoritesSelected
+                      ? 'text-black [&_path]:fill-current shrink-0'
+                      : 'text-[#ff9000] [&_path]:fill-current shrink-0'
                   }
                 />
                 <span className="truncate">Favorites</span>
@@ -193,7 +195,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 className={`font-mono min-w-[22px] h-[20px] px-1.5 rounded-md text-[10.5px] font-semibold leading-none tabular-nums inline-flex items-center justify-center shrink-0 ${
                   isFavoritesSelected
                     ? 'bg-black/20 text-black'
-                    : 'bg-[#0c0c10] border border-white/[0.07] text-zinc-300'
+                    : 'bg-white border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.07] dark:text-zinc-300'
                 }`}
               >
                 {starredCount}
@@ -202,7 +204,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
           </div>
 
           {/* Hairline Divider */}
-          <div aria-hidden="true" className="h-px bg-white/[0.07]" />
+          <div aria-hidden="true" className="h-px bg-zinc-200 dark:bg-white/[0.07]" />
 
           {/* Row 2: Scalable User Categories (Full-width when <=2, Horizontal Scrollable Rail when 3+) */}
           {categories.length === 0 ? (
@@ -213,7 +215,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                 onNewCategory();
               }}
               aria-label="Create new category"
-              className="w-full flex items-center justify-center gap-1.5 h-9.5 px-2.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/45 hover:border-[#ff9000] text-[#ff9000] font-title text-[11.5px] font-bold uppercase tracking-[0.06em] active:scale-[0.98] transition-all cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 h-9.5 px-2.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/45 hover:border-[#ff9000] text-[#b45309] dark:text-[#ff9000] font-title text-[11.5px] font-bold uppercase tracking-[0.06em] active:scale-[0.98] transition-all cursor-pointer"
             >
               <HugeiconsIcon icon={FileAddIcon} size={15} strokeWidth={2} className="shrink-0" />
               <span>New Category</span>
@@ -238,7 +240,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                     className={`flex items-center justify-between gap-2 h-9.5 px-2.5 rounded-lg text-[12.5px] transition-all cursor-pointer active:scale-[0.98] border min-w-0 ${
                       isSelected
                         ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                        : 'bg-[#16161b] border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                        : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:bg-[#16161b] dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
                     }`}
                   >
                     <span className="flex items-center gap-2 min-w-0">
@@ -254,7 +256,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                       className={`font-mono min-w-[22px] h-[20px] px-1.5 rounded-md text-[10.5px] font-semibold leading-none tabular-nums inline-flex items-center justify-center shrink-0 ${
                         isSelected
                           ? 'bg-black/20 text-black'
-                          : 'bg-[#0c0c10] border border-white/[0.07] text-zinc-300'
+                          : 'bg-white border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.07] dark:text-zinc-300'
                       }`}
                     >
                       {count}
@@ -288,7 +290,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                       className={`flex items-center justify-between gap-2 h-9.5 px-2.5 rounded-lg text-[12.5px] transition-all cursor-pointer active:scale-[0.98] border shrink-0 snap-start whitespace-nowrap ${
                         isSelected
                           ? 'bg-[#ff9000] border-[#ff9000] text-black font-bold'
-                          : 'bg-[#16161b] border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                          : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:bg-[#16161b] dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
                       }`}
                     >
                       <span className="flex items-center gap-1.5">
@@ -304,7 +306,7 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
                         className={`font-mono min-w-[20px] h-[19px] px-1.5 rounded-md text-[10.5px] font-semibold leading-none tabular-nums inline-flex items-center justify-center shrink-0 ${
                           isSelected
                             ? 'bg-black/20 text-black'
-                            : 'bg-[#0c0c10] border border-white/[0.07] text-zinc-300'
+                            : 'bg-white border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.07] dark:text-zinc-300'
                         }`}
                       >
                         {count}
@@ -317,13 +319,13 @@ export const MobileCategoriesSection: React.FC<MobileCategoriesSectionProps> = R
               {/* Subtle Edge Fade Cues Indicating Smooth Horizontal Scroll */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#111115] to-transparent transition-opacity duration-200 ${
+                className={`pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-white dark:from-[#111115] to-transparent transition-opacity duration-200 ${
                   canScrollLeft ? 'opacity-100' : 'opacity-0'
                 }`}
               />
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#111115] to-transparent transition-opacity duration-200 ${
+                className={`pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-white dark:from-[#111115] to-transparent transition-opacity duration-200 ${
                   canScrollRight ? 'opacity-100' : 'opacity-0'
                 }`}
               />

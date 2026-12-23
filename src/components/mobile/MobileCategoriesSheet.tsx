@@ -5,7 +5,7 @@ import {
   DashboardSquare01Icon,
   FileAddIcon,
   FolderOpenIcon,
-  StarIcon,
+  FavouriteIcon,
   Delete02Icon,
   QrCodeIcon,
 } from '@hugeicons/core-free-icons';
@@ -68,20 +68,20 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="All Categories"
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/75 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex flex-col justify-end bg-zinc-950/45 dark:bg-black/75 backdrop-blur-sm animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-h-[86dvh] rounded-t-[26px] bg-[#121217] border-t border-white/[0.1] flex flex-col overflow-hidden shadow-[0_-18px_50px_rgba(0,0,0,0.92)]"
+        className="w-full max-h-[86dvh] rounded-t-[26px] bg-white border-t border-zinc-200 shadow-[0_-18px_44px_rgba(15,23,42,0.16)] dark:bg-[#121217] dark:border-white/[0.1] dark:shadow-[0_-18px_50px_rgba(0,0,0,0.92)] flex flex-col overflow-hidden"
       >
         {/* Sheet Drag Handle */}
         <div className="pt-2.5 pb-1 flex justify-center shrink-0">
-          <span className="w-10 h-1 rounded-full bg-white/[0.16]" aria-hidden="true" />
+          <span className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-white/[0.16]" aria-hidden="true" />
         </div>
 
         {/* Sheet Header */}
-        <div className="px-4 py-3 border-b border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 border-b border-zinc-200 dark:border-white/[0.07] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <HugeiconsIcon
               icon={DashboardSquare01Icon}
@@ -89,7 +89,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
               strokeWidth={2}
               className="text-[#FF9500] shrink-0"
             />
-            <h2 className="font-title text-[16px] font-bold text-white truncate">
+            <h2 className="font-title text-[16px] font-bold text-zinc-900 dark:text-white truncate">
               All Categories ({categories.length})
             </h2>
           </div>
@@ -123,7 +123,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
             className={`w-full rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
               activeCategory === 'all' && !starredOnly
                 ? 'bg-[#FF9500] border-[#FF9500] text-[#08090D]'
-                : 'bg-[#17171D] border-[#2B2B35] text-white'
+                : 'bg-zinc-50 border-zinc-200 text-zinc-900 dark:bg-[#17171D] dark:border-[#2B2B35] dark:text-white'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -138,7 +138,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
             </div>
             <span
               className={`font-mono text-xs font-bold tabular-nums ${
-                activeCategory === 'all' && !starredOnly ? 'text-[#08090D]' : 'text-[#C4C4D2]'
+                activeCategory === 'all' && !starredOnly ? 'text-[#08090D]' : 'text-zinc-500 dark:text-[#C4C4D2]'
               }`}
             >
               {totalLinksCount}
@@ -156,22 +156,24 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
             className={`w-full rounded-2xl px-3.5 py-3 flex items-center justify-between gap-3 border transition-colors cursor-pointer ${
               activeCategory === 'starred' || starredOnly
                 ? 'bg-[#FF9500] border-[#FF9500] text-[#08090D]'
-                : 'bg-[#17171D] border-[#2B2B35] text-white'
+                : 'bg-zinc-50 border-zinc-200 text-zinc-900 dark:bg-[#17171D] dark:border-[#2B2B35] dark:text-white'
             }`}
           >
             <div className="flex items-center gap-3 min-w-0">
               <HugeiconsIcon
-                icon={StarIcon}
+                icon={FavouriteIcon}
                 size={18}
                 className={
-                  activeCategory === 'starred' || starredOnly ? 'text-[#08090D]' : 'text-[#FF9500]'
+                  activeCategory === 'starred' || starredOnly
+                    ? 'text-[#08090D] [&_path]:fill-current'
+                    : 'text-[#FF9500] [&_path]:fill-current'
                 }
               />
               <span className="font-title text-[14px] font-bold truncate">Favorites</span>
             </div>
             <span
               className={`font-mono text-xs font-bold tabular-nums ${
-                activeCategory === 'starred' || starredOnly ? 'text-[#08090D]' : 'text-[#C4C4D2]'
+                activeCategory === 'starred' || starredOnly ? 'text-[#08090D]' : 'text-zinc-500 dark:text-[#C4C4D2]'
               }`}
             >
               {starredCount}
@@ -190,7 +192,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                 className={`rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 border transition-colors ${
                   isSelected
                     ? 'bg-[#FF9500]/14 border-[#FF9500]/65'
-                    : 'bg-[#17171D] border-[#2B2B35]'
+                    : 'bg-zinc-50 border-zinc-200 dark:bg-[#17171D] dark:border-[#2B2B35]'
                 }`}
               >
                 <button
@@ -209,11 +211,11 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                   />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-title text-[14px] font-bold text-white truncate">
+                      <span className="font-title text-[14px] font-bold text-zinc-900 dark:text-white truncate">
                         {label}
                       </span>
                     </div>
-                    <div className="text-[11px] text-[#A5A5B5] font-mono">
+                    <div className="text-[11px] text-zinc-500 dark:text-[#A5A5B5] font-mono">
                       {count} {count === 1 ? 'bookmark' : 'bookmarks'}
                     </div>
                   </div>
@@ -228,7 +230,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                       onShareCategoryQr(cat);
                     }}
                     aria-label={`Share ${label} QR`}
-                    className="w-8 h-8 rounded-full bg-[#22222B] text-zinc-300 hover:text-[#FF9500] flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-zinc-200/80 text-zinc-600 hover:text-[#d97706] dark:bg-[#22222B] dark:text-zinc-300 dark:hover:text-[#FF9500] flex items-center justify-center cursor-pointer"
                   >
                     <HugeiconsIcon icon={QrCodeIcon} size={14} />
                   </button>
@@ -240,7 +242,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                       onEditCategory(cat);
                     }}
                     aria-label={`Edit ${label}`}
-                    className="w-8 h-8 rounded-full bg-[#22222B] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-zinc-200/80 text-zinc-600 hover:text-zinc-950 dark:bg-[#22222B] dark:text-zinc-300 dark:hover:text-white flex items-center justify-center cursor-pointer"
                   >
                     <PiPencilSimpleDuotone size={14.5} />
                   </button>
@@ -252,7 +254,7 @@ export const MobileCategoriesSheet: React.FC<MobileCategoriesSheetProps> = ({
                       onDeleteCategory(cat);
                     }}
                     aria-label={`Delete ${label}`}
-                    className="w-8 h-8 rounded-full bg-[#22222B] text-zinc-300 hover:text-red-400 flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-zinc-200/80 text-zinc-600 hover:text-red-600 dark:bg-[#22222B] dark:text-zinc-300 dark:hover:text-red-400 flex items-center justify-center cursor-pointer"
                   >
                     <HugeiconsIcon icon={Delete02Icon} size={14} />
                   </button>

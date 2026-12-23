@@ -4,10 +4,10 @@ import {
   LayoutListIcon,
   CopyIcon,
   AnonymousIcon,
+  QrCodeIcon,
+  FavouriteIcon,
 } from '@hugeicons/core-free-icons';
 import {
-  PiStarDuotone,
-  PiStarFill,
   PiArrowSquareOutBold,
   PiGlobeHemisphereWestDuotone,
   PiPencilSimpleDuotone,
@@ -40,6 +40,7 @@ interface LinkCardProps {
   onTagClick: (tag: string) => void;
   onCopyUrl: (url: string) => void;
   onShowIncognito: (link: LinkItem) => void;
+  onShareQr: (link: LinkItem) => void;
 }
 
 export const LinkCard: React.FC<LinkCardProps> = React.memo(
@@ -54,6 +55,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     onTagClick,
     onCopyUrl,
     onShowIncognito,
+    onShareQr,
   }) => {
     const [menuOpen, setMenuOpen] = useState(false);
     const [faviconAttempt, setFaviconAttempt] = useState(0);
@@ -172,8 +174,8 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             bordered
               ? overImage
                 ? 'w-8.5 h-8.5 rounded-lg bg-[#0d0e13]/78 hover:bg-[#191a22]/90 backdrop-blur-md border border-white/[0.18] hover:border-[#ff9000]/55 text-zinc-200 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
-                : 'w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-300 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0'
-              : 'w-8 h-8 rounded-lg text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer'
+                : 'w-8.5 h-8.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-600 dark:bg-[#19191e] dark:hover:bg-[#23232a] dark:border-white/[0.12] hover:border-[#ff9000]/50 dark:text-zinc-300 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer shrink-0'
+              : 'w-8 h-8 rounded-lg text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 hover:text-[#ff9000] dark:hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer'
           }
           title="Bookmark actions"
           aria-label={`More options for ${link.title}`}
@@ -187,7 +189,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
             role="menu"
             className={`absolute right-0 ${
               placement === 'up' ? 'bottom-10' : 'top-10'
-            } w-44 bg-[#141418] border border-white/[0.12] shadow-[0_18px_46px_rgba(0,0,0,0.9)] rounded-lg py-1.5 z-40 animate-in fade-in zoom-in-95 duration-150`}
+            } w-44 bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/[0.12] shadow-[0_18px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.9)] rounded-lg py-1.5 z-40 animate-in fade-in zoom-in-95 duration-150`}
           >
             <button
               type="button"
@@ -196,7 +198,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 setMenuOpen(false);
                 onEdit(link);
               }}
-              className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
+              className="w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white flex items-center gap-2 cursor-pointer"
             >
               <PiPencilSimpleDuotone size={14} />
               <span>Edit Link</span>
@@ -208,7 +210,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 setMenuOpen(false);
                 onCopyUrl(link.url);
               }}
-              className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
+              className="w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white flex items-center gap-2 cursor-pointer"
             >
               <HugeiconsIcon icon={CopyIcon} size={14} strokeWidth={1.85} />
               <span>Copy URL</span>
@@ -226,12 +228,12 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 onShowIncognito(link);
               }}
               title="Open in Private / Incognito tab"
-              className="w-full px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2 cursor-pointer"
+              className="w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white flex items-center gap-2 cursor-pointer"
             >
               <HugeiconsIcon icon={AnonymousIcon} size={14} strokeWidth={1.85} />
               <span>Private Launch</span>
             </a>
-            <div className="my-1 border-t border-white/[0.08]" />
+            <div className="my-1 border-t border-zinc-200/80 dark:border-white/[0.08]" />
             <button
               type="button"
               role="menuitem"
@@ -239,7 +241,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 setMenuOpen(false);
                 onDelete(link.id);
               }}
-              className="w-full px-3 py-1.5 text-left text-xs text-red-400 hover:bg-red-500/15 hover:text-red-300 flex items-center gap-2 cursor-pointer"
+              className="w-full px-3 py-1.5 text-left text-xs text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/15 dark:hover:text-red-300 flex items-center gap-2 cursor-pointer"
             >
               <PiTrashDuotone size={14} />
               <span>Delete</span>
@@ -253,8 +255,8 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
       <div
         className={`relative w-11 h-11 rounded-lg flex items-center justify-center shrink-0 overflow-hidden transition-all duration-150 ${
           activeFaviconSrc
-            ? 'bg-[#F4F5F7] border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(0,0,0,0.35)] group-hover:border-[#ff9000]/65'
-            : 'bg-[#1A1B22] border border-white/[0.14] group-hover:border-[#ff9000]/55'
+            ? 'bg-[#F4F5F7] border border-zinc-200 dark:border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_6px_rgba(15,23,42,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_rgba(0,0,0,0.35)] group-hover:border-[#ff9000]/65'
+            : 'bg-zinc-100 border border-zinc-200 dark:bg-[#1A1B22] dark:border-white/[0.14] group-hover:border-[#ff9000]/55'
         }`}
       >
         {activeFaviconSrc ? (
@@ -314,7 +316,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     const renderGridActionsRow = (overImage: boolean) => {
       const btnClass = overImage
         ? 'w-8.5 h-8.5 rounded-lg bg-[#0d0e13]/78 hover:bg-[#191a22]/90 backdrop-blur-md border border-white/[0.18] hover:border-[#ff9000]/55 flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-[0_4px_12px_rgba(0,0,0,0.45)]'
-        : 'w-8.5 h-8.5 rounded-lg bg-[#19191e] hover:bg-[#23232a] border border-white/[0.12] hover:border-[#ff9000]/50 flex items-center justify-center transition-colors cursor-pointer shrink-0';
+        : 'w-8.5 h-8.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 dark:bg-[#19191e] dark:hover:bg-[#23232a] dark:border-white/[0.12] hover:border-[#ff9000]/50 flex items-center justify-center transition-colors cursor-pointer shrink-0';
 
       return (
         <div className="flex items-center gap-1.5 shrink-0">
@@ -334,11 +336,18 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 : `Favorite ${link.title}`
             }
           >
-            {link.isFavorite ? (
-              <PiStarFill size={16} className="text-[#ff9000]" />
-            ) : (
-              <PiStarDuotone size={16} className="text-zinc-200 hover:text-[#ff9000]" />
-            )}
+            <HugeiconsIcon
+              icon={FavouriteIcon}
+              size={16}
+              strokeWidth={link.isFavorite ? 2 : 1.85}
+              className={
+                link.isFavorite
+                  ? 'text-[#ff9000] [&_path]:fill-[#ff9000]'
+                  : overImage
+                    ? 'text-zinc-200 hover:text-[#ff9000]'
+                    : 'text-zinc-600 dark:text-zinc-200 hover:text-[#ff9000]'
+              }
+            />
           </button>
 
           <button
@@ -347,7 +356,11 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               e.stopPropagation();
               onEdit(link);
             }}
-            className={`${btnClass} text-zinc-200 hover:text-[#ff9000]`}
+            className={`${btnClass} ${
+              overImage
+                ? 'text-zinc-200 hover:text-[#ff9000]'
+                : 'text-zinc-600 dark:text-zinc-200 hover:text-[#ff9000]'
+            }`}
             title="Edit bookmark"
             aria-label={`Edit ${link.title}`}
           >
@@ -364,9 +377,9 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     // =========================================================================
     if (viewMode === 'list') {
       return (
-        <div className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-[#121215]/78 backdrop-blur-md border border-white/[0.08] hover:border-[#ff9000]/50 rounded-lg transition-all duration-150">
+        <div className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#121215]/78 backdrop-blur-md border border-zinc-200 dark:border-white/[0.08] hover:border-[#ff9000]/60 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-none rounded-lg transition-all duration-150">
           <div className="flex items-center gap-3.5 min-w-0 flex-1">
-            <div className="w-10 h-10 rounded-md bg-white/[0.96] flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
+            <div className="w-10 h-10 rounded-md bg-zinc-50 border border-zinc-200/80 dark:border-transparent dark:bg-white/[0.96] flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
               {activeFaviconSrc ? (
                 <img
                   src={activeFaviconSrc}
@@ -391,14 +404,14 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                     e.preventDefault();
                     onOpen(link);
                   }}
-                  className="font-title font-semibold text-[15px] text-zinc-100 hover:text-[#ff9000] tracking-[-0.01em] truncate transition-colors"
+                  className="font-title font-semibold text-[15px] text-zinc-950 dark:text-zinc-100 hover:text-[#c96e00] dark:hover:text-[#ff9000] tracking-[-0.01em] truncate transition-colors"
                 >
                   {link.title}
                 </a>
               </div>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-0.5 text-xs text-zinc-400">
-                <span className="font-medium text-[12px] text-zinc-300 truncate">{domain}</span>
-                <span className="font-sans inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-400">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="font-medium text-[12px] text-zinc-700 dark:text-zinc-300 truncate">{domain}</span>
+                <span className="font-sans inline-flex items-center gap-1.5 text-[12px] font-medium text-zinc-500 dark:text-zinc-400">
                   <span
                     className="w-1.5 h-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: category?.color || '#ff9000' }}
@@ -421,7 +434,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                     key={tag}
                     type="button"
                     onClick={() => onTagClick(tag)}
-                    className="text-[11px] font-medium px-2.5 py-1 rounded-[5px] bg-white/[0.06] hover:bg-[#ff9000]/18 text-zinc-300 hover:text-[#ff9000] transition-colors cursor-pointer"
+                    className="text-[11px] font-medium px-2.5 py-1 rounded-[5px] bg-zinc-100 text-zinc-600 dark:bg-white/[0.06] hover:bg-[#ff9000]/18 dark:text-zinc-300 hover:text-[#c96e00] dark:hover:text-[#ff9000] transition-colors cursor-pointer"
                   >
                     #{tag}
                   </button>
@@ -435,7 +448,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 e.stopPropagation();
                 onToggleFavorite(link.id);
               }}
-              className="w-8 h-8 rounded-lg text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 hover:text-[#ff9000] dark:hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer"
               title={link.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               aria-label={
                 link.isFavorite
@@ -443,11 +456,12 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                   : `Favorite ${link.title}`
               }
             >
-              {link.isFavorite ? (
-                <PiStarFill size={16} className="text-[#ff9000]" />
-              ) : (
-                <PiStarDuotone size={16} />
-              )}
+              <HugeiconsIcon
+                icon={FavouriteIcon}
+                size={16}
+                strokeWidth={link.isFavorite ? 2 : 1.85}
+                className={link.isFavorite ? 'text-[#ff9000] [&_path]:fill-[#ff9000]' : ''}
+              />
             </button>
 
             <button
@@ -455,7 +469,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               onClick={() => onOpen(link)}
               aria-label={`Open ${link.title}`}
               title={`Open ${domain}`}
-              className="w-8 h-8 rounded-lg text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 hover:text-[#ff9000] dark:hover:bg-white/[0.07] flex items-center justify-center transition-colors cursor-pointer"
             >
               <PiArrowSquareOutBold size={17} />
             </button>
@@ -472,18 +486,18 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     return (
       <Card
         data-testid={showImageHeader ? 'bookmark-image-card' : 'bookmark-standard-card'}
-        className={`group relative flex flex-col justify-between overflow-visible bg-[#121215] backdrop-blur-md border border-white/[0.11] hover:border-[#ff9000]/55 hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-all duration-150 ${
+        className={`group relative flex flex-col justify-between overflow-visible bg-white dark:bg-[#121215] backdrop-blur-md border border-zinc-200 dark:border-white/[0.11] hover:border-[#ff9000]/65 shadow-[0_6px_20px_rgba(15,23,42,0.055)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] dark:shadow-none dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-all duration-150 ${
           menuOpen ? 'z-30' : 'z-0'
         }`}
       >
         {showImageHeader ? (
           /* Image Banner Header: clipped backdrop + unclipped top-left favicon & top-right action bar */
           <div className="relative h-[160px] lg:h-[168px] w-full shrink-0">
-            <div className="absolute inset-0 overflow-hidden rounded-t-[7px] bg-[#0e0f14]">
+            <div className="absolute inset-0 overflow-hidden rounded-t-[7px] bg-zinc-200 dark:bg-[#0e0f14]">
               {imageStatus === 'loading' && (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 bg-[#1A1B22] animate-pulse"
+                  className="absolute inset-0 bg-zinc-200 dark:bg-[#1A1B22] animate-pulse"
                 />
               )}
               <img
@@ -507,11 +521,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(180deg, rgba(10,10,14,0.44) 0%, rgba(10,10,14,0.06) 44%, rgba(18,18,21,0.84) 86%, #121215 100%)',
-                }}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent via-50% to-white dark:from-[#0a0a0e]/45 dark:via-[#0a0a0e]/10 dark:to-[#121215]"
               />
             </div>
 
@@ -521,13 +531,13 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
           </div>
         ) : (
           /* Standard Structured Header Row when no image is provided or load fails */
-          <div className="relative z-20 w-full px-4.5 py-4 border-b border-white/[0.08]">
+          <div className="relative z-20 w-full px-4.5 py-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {renderGridFaviconTile()}
 
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="font-mono text-[13px] font-medium text-white truncate tracking-[-0.01em] leading-tight">
+                  <span className="font-mono text-[13px] font-medium text-zinc-900 dark:text-white truncate tracking-[-0.01em] leading-tight">
                     {domain}
                   </span>
                   <div className="flex items-center gap-1.5 mt-1 min-w-0">
@@ -535,7 +545,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                       className="w-1.5 h-1.5 rounded-full shrink-0"
                       style={{ backgroundColor: category?.color || '#ff9000' }}
                     />
-                    <span className="font-sans text-[12px] font-medium text-zinc-400 truncate leading-none">
+                    <span className="font-sans text-[12px] font-medium text-zinc-500 dark:text-zinc-400 truncate leading-none">
                       {categoryLabel}
                     </span>
                   </div>
@@ -562,7 +572,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                 e.preventDefault();
                 onOpen(link);
               }}
-              className="font-title font-semibold text-[15.5px] text-zinc-100 hover:text-[#ff9000] tracking-[-0.01em] line-clamp-2 leading-[1.35] transition-colors block"
+              className="font-title font-semibold text-[15.5px] text-zinc-950 dark:text-zinc-100 hover:text-[#c96e00] dark:hover:text-[#ff9000] tracking-[-0.01em] line-clamp-2 leading-[1.35] transition-colors block"
               title={link.title}
             >
               {link.title}
@@ -574,20 +584,20 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                   className="w-1.5 h-1.5 rounded-full shrink-0"
                   style={{ backgroundColor: category?.color || '#ff9000' }}
                 />
-                <span className="font-sans text-[12px] font-medium text-zinc-300 truncate leading-none shrink-0 max-w-[48%]">
+                <span className="font-sans text-[12px] font-medium text-zinc-700 dark:text-zinc-300 truncate leading-none shrink-0 max-w-[48%]">
                   {categoryLabel}
                 </span>
-                <span className="text-zinc-600 text-[11px] shrink-0" aria-hidden="true">
+                <span className="text-zinc-400 dark:text-zinc-600 text-[11px] shrink-0" aria-hidden="true">
                   ·
                 </span>
-                <span className="font-mono text-[11.5px] text-zinc-400 truncate leading-none min-w-0">
+                <span className="font-mono text-[11.5px] text-zinc-500 dark:text-zinc-400 truncate leading-none min-w-0">
                   {domain}
                 </span>
               </div>
             )}
 
             {link.description && (
-              <p className="font-sans text-[12.5px] text-zinc-400 line-clamp-2 mt-2 leading-[1.52]">
+              <p className="font-sans text-[12.5px] text-zinc-600 dark:text-zinc-400 line-clamp-2 mt-2 leading-[1.52]">
                 {link.description}
               </p>
             )}
@@ -600,7 +610,7 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
                   key={tag}
                   type="button"
                   onClick={() => onTagClick(tag)}
-                  className="font-mono text-[11.5px] font-medium px-2.5 py-1 rounded-md bg-[#16161b] hover:bg-[#ff9000]/15 border border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-300 hover:text-[#ff9000] transition-colors cursor-pointer"
+                  className="font-mono text-[11.5px] font-medium px-2.5 py-1 rounded-md bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-[#16161b] hover:bg-[#ff9000]/15 dark:border-white/[0.12] hover:border-[#ff9000]/50 dark:text-zinc-300 hover:text-[#c96e00] dark:hover:text-[#ff9000] transition-colors cursor-pointer"
                 >
                   #{tag}
                 </button>
@@ -615,13 +625,13 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
         </CardBody>
 
         {/* Footer Row */}
-        <CardFooter className="relative z-10 border-t border-white/[0.08] px-4.5 py-3 flex items-center justify-between text-xs text-zinc-400 font-medium">
+        <CardFooter className="relative z-10 border-t border-zinc-200/80 dark:border-white/[0.08] px-4.5 py-3 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 font-medium">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-zinc-400">
-              <PiClockDuotone size={13} className="text-zinc-500" />
+            <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-zinc-500 dark:text-zinc-400">
+              <PiClockDuotone size={13} className="text-zinc-400 dark:text-zinc-500" />
               {formatTimeAgo(link.createdAt)}
             </span>
-            <span className="text-zinc-600 select-none" aria-hidden="true">
+            <span className="text-zinc-300 dark:text-zinc-600 select-none" aria-hidden="true">
               •
             </span>
             <a
@@ -636,10 +646,25 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
               }}
               title="Open in Private / Incognito tab"
               aria-label={`Private launch ${link.title}`}
-              className="p-1 -m-1 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] transition-colors cursor-pointer inline-flex items-center justify-center"
+              className="p-1 -m-1 rounded-md text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 hover:text-[#ff9000] dark:hover:bg-white/[0.07] transition-colors cursor-pointer inline-flex items-center justify-center"
             >
               <HugeiconsIcon icon={AnonymousIcon} size={16} strokeWidth={1.85} />
             </a>
+            <span className="text-zinc-300 dark:text-zinc-600 select-none" aria-hidden="true">
+              •
+            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onShareQr(link);
+              }}
+              title="Share bookmark via QR code"
+              aria-label={`Share ${link.title} via QR code`}
+              className="p-1 -m-1 rounded-md text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 hover:text-[#ff9000] dark:hover:bg-white/[0.07] transition-colors cursor-pointer inline-flex items-center justify-center"
+            >
+              <HugeiconsIcon icon={QrCodeIcon} size={16} strokeWidth={1.85} />
+            </button>
           </div>
 
           <button

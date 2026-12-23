@@ -9,11 +9,9 @@ import {
 } from 'lucide-react';
 import { BsBookmarks } from 'react-icons/bs';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { Home08Icon, QrCodeIcon } from '@hugeicons/core-free-icons';
+import { Home08Icon, QrCodeIcon, FavouriteIcon } from '@hugeicons/core-free-icons';
 import {
   PiLockKeyOpenFill,
-  PiStarFill,
-  PiStarDuotone,
   PiClockCounterClockwiseDuotone,
   PiClockDuotone,
   PiSquaresFourDuotone,
@@ -280,6 +278,7 @@ export default function App() {
   const [incognitoLink, setIncognitoLink] = useState<LinkItem | null>(null);
   const [isShareCategoryQrOpen, setIsShareCategoryQrOpen] = useState(false);
   const [shareCategorySlug, setShareCategorySlug] = useState<string>('');
+  const [shareQrLink, setShareQrLink] = useState<LinkItem | null>(null);
   const [isScanQrOpen, setIsScanQrOpen] = useState(false);
   const [pendingSharedBundle, setPendingSharedBundle] = useState<SharedCategoryBundle | null>(null);
   const [pendingShareToken, setPendingShareToken] = useState<string | null>(null);
@@ -354,13 +353,15 @@ export default function App() {
     [scheduleToastDismiss]
   );
 
-  // Ensure dark theme on root element & check for ?share= QR redirect URL on mount
+  // Enforce dark-only mode and check for ?share= QR redirect URL on mount
   useEffect(() => {
     document.documentElement.classList.add('dark');
     document.documentElement.classList.remove('light');
+    document.documentElement.style.colorScheme = 'dark';
 
-    // Clear any leftover browser storage from prior passwordless email-link attempts
+    // Clear any leftover browser storage from prior theme or passwordless email-link attempts
     try {
+      localStorage.removeItem('linkhub_theme_mode');
       localStorage.removeItem('linkhub_pending_signup_email');
       sessionStorage.removeItem('linkhub_active_verify_session');
     } catch {}
@@ -2973,7 +2974,7 @@ export default function App() {
 
   // 4. Authenticated Production Cloud Vault Dashboard & Profile Settings
   return (
-    <div className="min-h-[100dvh] vault-ambient-bg text-white flex flex-col font-sans transition-colors relative overflow-x-clip">
+    <div className="min-h-[100dvh] vault-ambient-bg text-zinc-900 dark:text-white flex flex-col font-sans transition-colors relative overflow-x-clip">
       {/* Two-Column Black & Yellow Vault Shell */}
       <div className="relative z-10 flex min-h-[100dvh] w-full">
         {/* Persistent Collapsible Left Sidebar (Desktop) & Slide-Over Drawer (Tablet/Mobile) */}
@@ -3109,7 +3110,12 @@ export default function App() {
                       {dashboardHeaderInfo.iconType === 'category' ? (
                         <CategoryIcon name={dashboardHeaderInfo.categoryIcon} size={26} />
                       ) : dashboardHeaderInfo.iconType === 'starred' ? (
-                        <PiStarFill size={25} />
+                        <HugeiconsIcon
+                          icon={FavouriteIcon}
+                          size={26}
+                          strokeWidth={1.9}
+                          className="[&_path]:fill-current"
+                        />
                       ) : dashboardHeaderInfo.iconType === 'recent' ? (
                         <PiClockCounterClockwiseDuotone size={27} />
                       ) : dashboardHeaderInfo.iconType === 'all' ? (
@@ -3119,14 +3125,14 @@ export default function App() {
                       )}
                     </span>
 
-                    <h1 className="font-title font-extrabold text-[25px] sm:text-[28px] text-white uppercase tracking-[0.03em] leading-none shrink-0">
+                    <h1 className="font-title font-extrabold text-[25px] sm:text-[28px] text-zinc-950 dark:text-white uppercase tracking-[0.03em] leading-none shrink-0">
                       <button
                         type="button"
                         onClick={() => {
                           playRetroClick();
                           handleSelectNavSection('dashboard');
                         }}
-                        className="hover:text-[#ff9000] transition-colors cursor-pointer uppercase focus:outline-none"
+                        className="hover:text-[#d97706] dark:hover:text-[#ff9000] transition-colors cursor-pointer uppercase focus:outline-none"
                         title="Return to Dashboard"
                       >
                         Dashboard
@@ -3140,7 +3146,7 @@ export default function App() {
                       /
                     </span>
 
-                    <span className="font-title font-bold text-[19px] sm:text-[21px] text-zinc-300 uppercase tracking-[0.04em] leading-none truncate">
+                    <span className="font-title font-bold text-[19px] sm:text-[21px] text-zinc-600 dark:text-zinc-300 uppercase tracking-[0.04em] leading-none truncate">
                       {dashboardHeaderInfo.breadcrumbLabel}
                     </span>
 
@@ -3148,18 +3154,18 @@ export default function App() {
                       <>
                         <span
                           aria-hidden="true"
-                          className="font-title font-light text-[20px] sm:text-[22px] text-zinc-600 leading-none select-none shrink-0"
+                          className="font-title font-light text-[20px] sm:text-[22px] text-zinc-400 dark:text-zinc-600 leading-none select-none shrink-0"
                         >
                           /
                         </span>
-                        <span className="font-mono font-semibold text-[15px] sm:text-[16px] text-[#ff9000] leading-none truncate">
+                        <span className="font-mono font-semibold text-[15px] sm:text-[16px] text-[#d97706] dark:text-[#ff9000] leading-none truncate">
                           #{activeTag}
                         </span>
                       </>
                     )}
                   </div>
 
-                  <p className="text-[13.5px] text-zinc-400 font-normal tracking-normal leading-snug mt-2 truncate">
+                  <p className="text-[13.5px] text-zinc-600 dark:text-zinc-400 font-normal tracking-normal leading-snug mt-2 truncate">
                     {dashboardHeaderInfo.subtitle}
                   </p>
                 </div>
@@ -3169,7 +3175,7 @@ export default function App() {
                   <div
                     role="group"
                     aria-label="Bookmark view mode"
-                    className="inline-flex items-center p-1 rounded-lg bg-[#131317] border border-white/[0.1] gap-0.5"
+                    className="inline-flex items-center p-1 rounded-lg bg-white border border-zinc-200 dark:bg-[#131317] dark:border-white/[0.1] gap-0.5 shadow-xs dark:shadow-none"
                   >
                     <button
                       type="button"
@@ -3182,8 +3188,8 @@ export default function App() {
                       title="Grid view"
                       className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                         viewMode === 'grid'
-                          ? 'bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/45'
-                          : 'text-zinc-400 hover:text-white border border-transparent'
+                          ? 'bg-[#ff9000]/18 text-[#d97706] border border-[#ff9000]/45 dark:bg-[#ff9000]/20 dark:text-[#ff9000]'
+                          : 'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white border border-transparent'
                       }`}
                     >
                       <PiSquaresFourDuotone size={17} />
@@ -3199,8 +3205,8 @@ export default function App() {
                       title="List view"
                       className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors cursor-pointer ${
                         viewMode === 'list'
-                          ? 'bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/45'
-                          : 'text-zinc-400 hover:text-white border border-transparent'
+                          ? 'bg-[#ff9000]/18 text-[#d97706] border border-[#ff9000]/45 dark:bg-[#ff9000]/20 dark:text-[#ff9000]'
+                          : 'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white border border-transparent'
                       }`}
                     >
                       <PiListBulletsDuotone size={17} />
@@ -3287,7 +3293,7 @@ export default function App() {
               {/* Mobile-Only Bookmarks Sub-bar (< md): Matches Reference Screenshot */}
               <div className="flex md:hidden flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-title text-[13px] font-semibold text-zinc-200 whitespace-nowrap">
+                  <span className="font-title text-[13px] font-semibold text-zinc-900 dark:text-zinc-200 whitespace-nowrap">
                     {paginationMeta.totalPages > 1
                       ? `${paginationMeta.rangeStart}–${paginationMeta.rangeEnd}`
                       : filteredLinks.length}{' '}
@@ -3316,10 +3322,15 @@ export default function App() {
                       className={`w-9.5 h-9.5 rounded-xl border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                         starredOnly
                           ? 'bg-[#ff9000]/18 border-[#ff9000]/65 text-[#ff9000]'
-                          : 'bg-[#141418] hover:bg-[#1c1c22] border-white/[0.12] text-[#ff9000]'
+                          : 'bg-white hover:bg-zinc-100 border-black/[0.1] dark:bg-[#141418] dark:hover:bg-[#1c1c22] dark:border-white/[0.12] text-[#ff9000]'
                       }`}
                     >
-                      {starredOnly ? <PiStarFill size={16} /> : <PiStarDuotone size={16} />}
+                      <HugeiconsIcon
+                        icon={FavouriteIcon}
+                        size={16}
+                        strokeWidth={starredOnly ? 2 : 1.85}
+                        className={starredOnly ? '[&_path]:fill-current' : ''}
+                      />
                     </button>
 
                     <GlassSelect
@@ -3327,7 +3338,7 @@ export default function App() {
                       align="right"
                       ariaLabel="Sort bookmarks"
                       className="min-w-[106px]"
-                      buttonClassName="!h-9.5 !px-3 !rounded-xl !text-[12.5px] !bg-[#141418] !border-white/[0.12]"
+                      buttonClassName="!h-9.5 !px-3 !rounded-xl !text-[12.5px] !bg-white dark:!bg-[#141418] !border-black/[0.1] dark:!border-white/[0.12]"
                       value={sortOption}
                       onChange={(val) => handleSortChange(val as SortOption)}
                       options={[
@@ -3399,7 +3410,7 @@ export default function App() {
                         size="sm"
                         variant="flat"
                         onClose={() => setActiveTag(null)}
-                        className="glass-input text-zinc-300"
+                        className="glass-input text-zinc-700 dark:text-zinc-300"
                       >
                         Tag: #{activeTag}
                       </Chip>
@@ -3410,7 +3421,7 @@ export default function App() {
                         size="sm"
                         variant="flat"
                         onClose={() => setStarredOnly(false)}
-                        className="bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/40 font-semibold"
+                        className="bg-[#ff9000]/20 text-[#d97706] dark:text-[#ff9000] border border-[#ff9000]/40 font-semibold"
                       >
                         Favorites Only
                       </Chip>
@@ -3425,7 +3436,7 @@ export default function App() {
                           onClick={() => handleLockPrivateCategory(activeCategory)}
                           title="Lock Private Category"
                           aria-label="Lock Private Category"
-                          className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                          className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-700 dark:text-zinc-300 hover:text-[#ff9000] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
                         >
                           <PiLockKeyOpenFill size={13} />
                           <span>Lock Category</span>
@@ -3442,7 +3453,7 @@ export default function App() {
                           setActiveCategory('all');
                           setActiveNavSection('dashboard');
                         }}
-                        className="text-[11px] text-zinc-400 hover:text-white underline ml-1 cursor-pointer"
+                        className="text-[11px] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white underline ml-1 cursor-pointer"
                       >
                         Reset filters
                       </button>
@@ -3454,15 +3465,15 @@ export default function App() {
               {/* Desktop Results Count & Active Filter Chips Row (md+) */}
               <div className="hidden md:flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-medium text-zinc-400">
+                  <span className="font-medium text-zinc-600 dark:text-zinc-400">
                     Showing{' '}
-                    <span className="font-title font-semibold text-zinc-200">
+                    <span className="font-title font-semibold text-zinc-900 dark:text-zinc-200">
                       {paginationMeta.totalPages > 1
                         ? `${paginationMeta.rangeStart}–${paginationMeta.rangeEnd}`
                         : filteredLinks.length}
                     </span>{' '}
                     of{' '}
-                    <span className="font-title font-semibold text-zinc-200">
+                    <span className="font-title font-semibold text-zinc-900 dark:text-zinc-200">
                       {privateCategorySlugs.has(activeCategory)
                         ? categoryCounts[activeCategory] || 0
                         : publicLinks.length}
@@ -3480,7 +3491,7 @@ export default function App() {
                       size="sm"
                       variant="flat"
                       onClose={() => setSearchQuery('')}
-                      className="glass-input text-[#ff9000] font-semibold"
+                      className="glass-input text-[#d97706] dark:text-[#ff9000] font-semibold"
                     >
                       Search: &quot;{searchQuery}&quot;
                     </Chip>
@@ -3491,7 +3502,7 @@ export default function App() {
                       size="sm"
                       variant="flat"
                       onClose={() => setActiveTag(null)}
-                      className="glass-input text-zinc-300"
+                      className="glass-input text-zinc-700 dark:text-zinc-300"
                     >
                       Tag: #{activeTag}
                     </Chip>
@@ -3502,7 +3513,7 @@ export default function App() {
                       size="sm"
                       variant="flat"
                       onClose={() => setStarredOnly(false)}
-                      className="bg-[#ff9000]/20 text-[#ff9000] border border-[#ff9000]/40 font-semibold"
+                      className="bg-[#ff9000]/20 text-[#b45309] dark:text-[#ff9000] border border-[#ff9000]/40 font-semibold"
                     >
                       Favorites Only
                     </Chip>
@@ -3518,7 +3529,7 @@ export default function App() {
                         setActiveCategory('all');
                         setActiveNavSection('dashboard');
                       }}
-                      className="text-[11px] text-zinc-400 hover:text-white underline ml-1 cursor-pointer"
+                      className="text-[11px] text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white underline ml-1 cursor-pointer"
                     >
                       Reset filters
                     </button>
@@ -3535,7 +3546,7 @@ export default function App() {
                         onClick={() => handleLockPrivateCategory(activeCategory)}
                         title="Lock Private Category"
                         aria-label="Lock Private Category"
-                        className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-300 hover:text-[#ff9000] hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
+                        className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 border glass-input text-[11px] text-zinc-700 hover:text-[#d97706] hover:bg-zinc-900/[0.06] dark:text-zinc-300 dark:hover:text-[#ff9000] dark:hover:bg-white/[0.08] transition-colors cursor-pointer shrink-0"
                       >
                         <PiLockKeyOpenFill size={13} />
                         <span>Lock Category</span>
@@ -3548,7 +3559,7 @@ export default function App() {
           {filteredLinks.length === 0 ? (
             <div className="w-full glass-panel rounded-lg p-8 sm:p-12 flex flex-col items-center justify-center text-center">
               <div className="mb-5 flex items-center justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#ff9000]/30 bg-[#151519] text-[#ff9000]">
+                <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#ff9000]/35 bg-[#ff9000]/10 dark:border-[#ff9000]/30 dark:bg-[#151519] text-[#d97706] dark:text-[#ff9000]">
                   {searchQuery || activeTag || starredOnly ? (
                     <TbBookmarksOff size={26} strokeWidth={1.75} aria-hidden="true" />
                   ) : (
@@ -3556,10 +3567,10 @@ export default function App() {
                   )}
                 </div>
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-1.5">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight mb-1.5">
                 No Bookmarks Found
               </h3>
-              <p className="text-xs sm:text-[13px] text-zinc-400 max-w-sm mb-6 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 max-w-sm mb-6 leading-relaxed">
                 {searchQuery || activeTag || starredOnly
                   ? 'No saved bookmarks match your current search criteria or tags.'
                   : 'Your cloud vault is currently empty for this category. Add a link or import your browser bookmarks.'}
@@ -3623,6 +3634,10 @@ export default function App() {
                         );
                         setIncognitoLink(targetLink);
                       }}
+                      onShareQr={(targetLink) => {
+                        playRetroClick();
+                        setShareQrLink(targetLink);
+                      }}
                     />
                   );
                 })}
@@ -3633,15 +3648,15 @@ export default function App() {
           )}
         </main>
 
-      {/* Clean Minimal LINKHUB Black Footer (Desktop md+) */}
-      <footer className="hidden md:block mt-10 relative z-10 border-t border-white/[0.08] bg-[#0d0d10] text-zinc-400">
+      {/* Clean Minimal LINKHUB Footer (Desktop md+) */}
+      <footer className="hidden md:block mt-10 relative z-10 border-t border-zinc-200 bg-white/80 text-zinc-600 dark:border-white/[0.08] dark:bg-[#0d0d10] dark:text-zinc-400 transition-colors">
 
         <div className="max-w-[1440px] mx-auto px-5 lg:px-7 py-5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-white/[0.07]">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-white/[0.07]">
             <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 text-center sm:text-left">
               <LinkHubLogo size="sm" />
-              <span className="hidden sm:inline text-white/15">|</span>
-              <p className="font-title text-xs text-zinc-400 max-w-md">
+              <span className="hidden sm:inline text-zinc-300 dark:text-white/15">|</span>
+              <p className="font-title text-xs text-zinc-600 dark:text-zinc-400 max-w-md">
                 Encrypted personal cloud bookmark vault built for organizing, searching, and
                 launching your web resources from anywhere.
               </p>
@@ -3677,7 +3692,7 @@ export default function App() {
                     rel="noopener noreferrer"
                     aria-label={social.label}
                     title={social.title}
-                    className="w-8 h-8 rounded-lg bg-white/[0.04] hover:bg-[#ff9000] text-zinc-300 hover:text-black border border-white/[0.08] hover:border-[#ff9000] flex items-center justify-center transition-all"
+                    className="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-[#ff9000] text-zinc-600 hover:text-black border border-zinc-200 hover:border-[#ff9000] dark:bg-white/[0.04] dark:text-zinc-300 dark:border-white/[0.08] flex items-center justify-center transition-all"
                   >
                     <IconComponent size={14} />
                   </a>
@@ -3686,7 +3701,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-400">
             <div>© 2026 LINKHUB. All rights reserved.</div>
             <div className="flex items-center gap-1.5 text-xs text-zinc-500">
               <span>Designed &amp; engineered by</span>
@@ -3694,7 +3709,7 @@ export default function App() {
                 href="https://github.com/debapriyo007"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium text-zinc-300 hover:text-[#ff9000] transition-colors underline decoration-white/15 underline-offset-4 hover:decoration-[#ff9000]/60"
+                className="font-medium text-zinc-800 hover:text-[#d97706] dark:text-zinc-300 dark:hover:text-[#ff9000] transition-colors underline decoration-zinc-300 dark:decoration-white/15 underline-offset-4 hover:decoration-[#ff9000]/60"
               >
                 debapriyo007
               </a>
@@ -3856,7 +3871,7 @@ export default function App() {
           aria-modal="true"
           aria-label="Settings"
           onClick={() => setIsSettingsOpen(false)}
-          className="fixed inset-0 z-50 bg-[#08090D] md:bg-black/75 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-6 animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 bg-[#F4F4F6] dark:bg-[#08090D] md:bg-black/50 md:dark:bg-black/75 md:backdrop-blur-sm md:flex md:items-center md:justify-center md:p-6 animate-in fade-in duration-150"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -3941,6 +3956,17 @@ export default function App() {
           categories={shareableCategories}
           links={searchableLinks}
           initialCategorySlug={shareCategorySlug}
+          onShowToast={showToast}
+        />
+      )}
+
+      {shareQrLink && (
+        <ShareQrModal
+          isOpen={Boolean(shareQrLink)}
+          onClose={() => setShareQrLink(null)}
+          categories={shareableCategories}
+          links={[shareQrLink]}
+          singleLink={shareQrLink}
           onShowToast={showToast}
         />
       )}

@@ -153,7 +153,7 @@ export const DashboardHero: React.FC<DashboardHeroProps> = React.memo(
             className="absolute inset-0 pointer-events-none select-none"
             style={{
               background:
-                'radial-gradient(ellipse 85% 90% at 85% 20%, rgba(255, 144, 0, 0.22) 0%, rgba(120, 62, 10, 0.12) 45%, rgba(13, 14, 21, 1) 100%)',
+                'var(--hero-ambient-gradient, radial-gradient(ellipse 85% 90% at 85% 20%, rgba(255, 144, 0, 0.22) 0%, rgba(120, 62, 10, 0.12) 45%, rgba(13, 14, 21, 1) 100%))',
             }}
           />
 

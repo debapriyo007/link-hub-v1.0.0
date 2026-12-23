@@ -50,7 +50,7 @@ export const Button: React.FC<ButtonProps> = ({
         colorVariantClasses = 'bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e07f00] text-black font-bold shadow-sm shadow-[#ff9000]/25';
         break;
       case 'secondary':
-        colorVariantClasses = 'bg-zinc-800 hover:bg-zinc-700 text-white';
+        colorVariantClasses = 'bg-zinc-200 hover:bg-zinc-300 text-zinc-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-white';
         break;
       case 'success':
         colorVariantClasses = 'bg-[#17c964] hover:bg-[#13a853] text-white shadow-sm';
@@ -62,38 +62,38 @@ export const Button: React.FC<ButtonProps> = ({
         colorVariantClasses = 'bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-sm';
         break;
       default:
-        colorVariantClasses = 'bg-zinc-800 hover:bg-zinc-700 text-white shadow-sm border border-zinc-700';
+        colorVariantClasses = 'bg-zinc-200 hover:bg-zinc-300 text-zinc-900 border border-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-white shadow-sm dark:border-zinc-700';
     }
   } else if (variant === 'flat') {
     switch (color) {
       case 'primary':
-        colorVariantClasses = 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#ff9000] font-semibold';
+        colorVariantClasses = 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#b45309] dark:text-[#ff9000] font-semibold';
         break;
       case 'secondary':
-        colorVariantClasses = 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200';
+        colorVariantClasses = 'bg-zinc-200/80 hover:bg-zinc-300 text-zinc-800 dark:bg-zinc-800/80 dark:hover:bg-zinc-700 dark:text-zinc-200';
         break;
       case 'success':
-        colorVariantClasses = 'bg-[#17c964]/15 hover:bg-[#17c964]/25 text-[#17c964]';
+        colorVariantClasses = 'bg-[#17c964]/15 hover:bg-[#17c964]/25 text-[#15803d] dark:text-[#17c964]';
         break;
       case 'warning':
-        colorVariantClasses = 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#ff9000]';
+        colorVariantClasses = 'bg-[#ff9000]/15 hover:bg-[#ff9000]/25 text-[#b45309] dark:text-[#ff9000]';
         break;
       case 'danger':
-        colorVariantClasses = 'bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#ef4444]';
+        colorVariantClasses = 'bg-[#ef4444]/15 hover:bg-[#ef4444]/25 text-[#dc2626] dark:text-[#ef4444]';
         break;
       default:
-        colorVariantClasses = 'bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200';
+        colorVariantClasses = 'bg-zinc-200/80 hover:bg-zinc-300 text-zinc-800 dark:bg-zinc-800/80 dark:hover:bg-zinc-700 dark:text-zinc-200';
     }
   } else if (variant === 'bordered') {
     switch (color) {
       case 'primary':
-        colorVariantClasses = 'border border-[#ff9000] hover:bg-[#ff9000]/10 text-[#ff9000] font-semibold';
+        colorVariantClasses = 'border border-[#ff9000] hover:bg-[#ff9000]/10 text-[#b45309] dark:text-[#ff9000] font-semibold';
         break;
       case 'danger':
-        colorVariantClasses = 'border border-[#ef4444] hover:bg-[#ef4444]/10 text-[#ef4444]';
+        colorVariantClasses = 'border border-[#ef4444] hover:bg-[#ef4444]/10 text-[#dc2626] dark:text-[#ef4444]';
         break;
       default:
-        colorVariantClasses = 'border border-zinc-700 hover:bg-zinc-800/60 text-zinc-300';
+        colorVariantClasses = 'border border-zinc-300 hover:bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:hover:bg-zinc-800/60 dark:text-zinc-300';
     }
   } else if (variant === 'light') {
     switch (color) {

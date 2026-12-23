@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Loader2, Eye, RefreshCw, Trash2, AlertCircle } from 'lucide-react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { FavouriteIcon } from '@hugeicons/core-free-icons';
 import {
   PiLinkSimpleDuotone,
   PiBookmarkSimpleDuotone,
-  PiStarFill,
   PiSparkleDuotone,
   PiImageDuotone,
 } from 'react-icons/pi';
@@ -335,7 +336,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl">
       <ModalHeader onClose={onClose}>
-        <span className="font-title font-bold text-white tracking-tight text-sm">
+        <span className="font-title font-bold text-zinc-900 dark:text-white tracking-tight text-sm">
           {initialLink ? 'Edit Bookmark' : 'Add Bookmark'}
         </span>
       </ModalHeader>
@@ -422,8 +423,8 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                   aria-label="Preview image URL"
                   className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
                     imageUrl.trim()
-                      ? 'bg-[#ff9000]/20 hover:bg-[#ff9000] text-[#ff9000] hover:text-black border border-[#ff9000]/40'
-                      : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border border-white/[0.1]'
+                      ? 'bg-[#ff9000]/20 hover:bg-[#ff9000] text-[#b45309] dark:text-[#ff9000] hover:text-black border border-[#ff9000]/40'
+                      : 'bg-black/[0.05] hover:bg-black/[0.1] text-zinc-700 border border-black/[0.1] dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:text-zinc-300 dark:border-white/[0.1]'
                   }`}
                 >
                   {previewStatus === 'loading' ? (
@@ -440,14 +441,14 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
             {hasPreviewPanel && (
               <div
                 data-testid="image-url-preview-panel"
-                className="rounded-xl border border-white/[0.1] bg-[#0c0d11] overflow-hidden"
+                className="rounded-xl border border-black/[0.1] dark:border-white/[0.1] bg-zinc-50 dark:bg-[#0c0d11] overflow-hidden"
               >
                 {previewImageUrl && previewStatus !== 'error' && (
-                  <div className="relative w-full h-36 sm:h-40 bg-[#141418] overflow-hidden">
+                  <div className="relative w-full h-36 sm:h-40 bg-zinc-200 dark:bg-[#141418] overflow-hidden">
                     {previewStatus === 'loading' && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#141418] z-10">
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-zinc-100 dark:bg-[#141418] z-10">
                         <Loader2 size={20} className="animate-spin text-[#ff9000]" />
-                        <span className="text-[11px] font-medium text-zinc-400">
+                        <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
                           Loading preview...
                         </span>
                       </div>
@@ -490,13 +491,13 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0c0d11]/90 to-transparent"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/50 dark:from-[#0c0d11]/90 to-transparent"
                     />
                   </div>
                 )}
 
                 {previewStatus === 'error' && (
-                  <div className="px-3.5 py-3 flex items-center gap-2.5 text-xs text-red-400 bg-red-500/[0.06] border-b border-white/[0.06]">
+                  <div className="px-3.5 py-3 flex items-center gap-2.5 text-xs text-red-600 dark:text-red-400 bg-red-500/[0.08] dark:bg-red-500/[0.06] border-b border-black/[0.06] dark:border-white/[0.06]">
                     <AlertCircle size={15} className="shrink-0" />
                     <span className="flex-1 leading-snug">
                       {imageError || 'Image preview could not be loaded.'}
@@ -505,11 +506,11 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                 )}
 
                 {/* Focal Position + Replace / Remove Bar */}
-                <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-[#0f1015] border-t border-white/[0.06]">
+                <div className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-zinc-100/90 dark:bg-[#0f1015] border-t border-black/[0.08] dark:border-white/[0.06]">
                   <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                     {previewStatus === 'loaded' && (
                       <>
-                        <span className="text-[11px] font-medium text-zinc-400 mr-0.5">
+                        <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mr-0.5">
                           Crop:
                         </span>
                         {IMAGE_POSITION_OPTIONS.map((opt) => (
@@ -524,7 +525,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                             className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
                               imagePosition === opt.value
                                 ? 'bg-[#ff9000] text-black'
-                                : 'bg-white/[0.05] text-zinc-300 hover:bg-white/[0.1]'
+                                : 'bg-black/[0.06] text-zinc-700 hover:bg-black/[0.12] dark:bg-white/[0.05] dark:text-zinc-300 dark:hover:bg-white/[0.1]'
                             }`}
                           >
                             {opt.label}
@@ -543,7 +544,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                     <button
                       type="button"
                       onClick={handleReplaceImage}
-                      className="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-[11px] font-semibold text-zinc-200 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-white hover:bg-zinc-200/70 border border-black/[0.1] text-zinc-800 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:border-white/[0.09] text-[11px] font-semibold dark:text-zinc-200 inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <RefreshCw size={11} />
                       <span>Replace</span>
@@ -551,7 +552,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                     <button
                       type="button"
                       onClick={handleRemoveImage}
-                      className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[11px] font-semibold text-red-400 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-[11px] font-semibold text-red-600 dark:text-red-400 inline-flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       <Trash2 size={11} />
                       <span>Remove</span>
@@ -575,7 +576,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
           {/* 4. Category selection grid */}
           <div className="flex flex-col gap-1.5 text-left">
             <div className="flex items-center justify-between gap-2">
-              <label className="text-xs font-semibold text-zinc-300">Category</label>
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Category</label>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
               {categories.map((cat) => {
@@ -587,14 +588,14 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                     onClick={() => setCategorySlug(cat.slug)}
                     className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? 'border-[#ff9000] bg-[#ff9000]/15 text-[#ff9000]'
-                        : 'border-white/[0.08] bg-white/[0.03] text-zinc-300 hover:bg-white/[0.06] hover:border-white/[0.15]'
+                        ? 'border-[#ff9000] bg-[#ff9000]/15 text-[#c26a00] dark:text-[#ff9000]'
+                        : 'border-black/[0.08] bg-zinc-50 text-zinc-700 hover:bg-zinc-100 hover:border-black/[0.15] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:border-white/[0.15]'
                     }`}
                   >
                     <CategoryIcon
                       name={cat.icon || cat.slug}
                       size={13}
-                      className={`shrink-0 ${isSelected ? 'text-[#ff9000]' : 'text-zinc-400'}`}
+                      className={`shrink-0 ${isSelected ? 'text-[#ff9000]' : 'text-zinc-500 dark:text-zinc-400'}`}
                     />
                     <span className="truncate">{formatCategoryName(cat.name)}</span>
                   </button>
@@ -606,7 +607,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
           {/* 5. Description & Tags */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="flex flex-col gap-1.5 text-left">
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Description (Optional)
               </label>
               <textarea
@@ -614,12 +615,12 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Add a short note or click AI in the URL box..."
-                className="w-full rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.09] focus:border-[#ff9000] focus:ring-2 focus:ring-[#ff9000]/20 text-xs text-white placeholder:text-zinc-500 outline-none transition-all resize-none h-[78px]"
+                className="w-full rounded-xl p-2.5 bg-zinc-50 dark:bg-white/[0.03] border border-black/[0.1] dark:border-white/[0.09] focus:border-[#ff9000] focus:ring-2 focus:ring-[#ff9000]/20 text-xs text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-all resize-none h-[78px]"
               />
             </div>
 
             <div className="flex flex-col gap-1.5 text-left justify-between">
-              <label className="text-xs font-semibold text-zinc-300">Tags</label>
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Tags</label>
               <div className="flex flex-wrap gap-1.5 min-h-[26px] items-center">
                 {tags.map((tag) => (
                   <Chip
@@ -627,7 +628,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                     size="sm"
                     variant="flat"
                     onClose={() => handleRemoveTag(tag)}
-                    className="bg-white/[0.05] text-zinc-300 border border-white/[0.09]"
+                    className="bg-zinc-100 text-zinc-700 border border-black/[0.09] dark:bg-white/[0.05] dark:text-zinc-300 dark:border-white/[0.09]"
                   >
                     #{tag}
                   </Chip>
@@ -664,7 +665,7 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
           </div>
 
           {/* 6. Options: Favorite */}
-          <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2.5">
+          <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.07] flex items-center justify-between gap-2.5">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -672,8 +673,13 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                 onChange={(e) => setIsFavorite(e.target.checked)}
                 className="w-4 h-4 rounded text-[#ff9000] focus:ring-[#ff9000] accent-[#ff9000]"
               />
-              <span className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <PiStarFill size={14} className="text-[#ff9000]" />
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                <HugeiconsIcon
+                  icon={FavouriteIcon}
+                  size={14}
+                  strokeWidth={2}
+                  className="text-[#ff9000] [&_path]:fill-current"
+                />
                 Mark as Favorite
               </span>
             </label>

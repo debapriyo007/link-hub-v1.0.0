@@ -18,6 +18,7 @@ interface ShareQrModalProps {
   categories: Category[];
   links: LinkItem[];
   initialCategorySlug?: string;
+  singleLink?: LinkItem | null;
   onShowToast: (msg: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
 }
 
@@ -27,8 +28,10 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   categories,
   links,
   initialCategorySlug,
+  singleLink = null,
   onShowToast,
 }) => {
+  const isSingleLinkMode = Boolean(singleLink);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wasOpenRef = useRef(false);
   const copyCodeTimerRef = useRef<number | null>(null);
@@ -72,6 +75,15 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
   }, [isOpen, initialCategorySlug, categories]);
 
   const activeCategoryMeta = useMemo(() => {
+    if (singleLink) {
+      const found = categories.find((c) => c.slug === singleLink.categorySlug);
+      return {
+        name: singleLink.title || 'Shared Bookmark',
+        slug: found?.slug || singleLink.categorySlug || 'shared-link',
+        icon: found?.icon || 'link',
+        color: found?.color || '#ff9000',
+      };
+    }
     if (selectedSlug === 'all') {
       return {
         name: 'All Vault Bookmarks',
@@ -89,17 +101,18 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
         color: '#ff9000',
       }
     );
-  }, [selectedSlug, categories]);
+  }, [singleLink, selectedSlug, categories]);
 
   const categoryLinks = useMemo(() => {
+    if (singleLink) return [singleLink];
     if (selectedSlug === 'all') return links;
     return links.filter((l) => l.categorySlug === selectedSlug);
-  }, [selectedSlug, links]);
+  }, [singleLink, selectedSlug, links]);
 
   const shareContentKey = useMemo(() => {
     const linksSig = categoryLinks.map((l) => `${l.id}:${l.url}:${l.title}`).join('|');
-    return `${activeCategoryMeta.slug}::${activeCategoryMeta.name}::${activeCategoryMeta.icon || ''}::${activeCategoryMeta.color || ''}::${linksSig}`;
-  }, [activeCategoryMeta, categoryLinks]);
+    return `${isSingleLinkMode ? 'single' : 'cat'}::${activeCategoryMeta.slug}::${activeCategoryMeta.name}::${activeCategoryMeta.icon || ''}::${activeCategoryMeta.color || ''}::${linksSig}`;
+  }, [isSingleLinkMode, activeCategoryMeta, categoryLinks]);
 
   const portableShare = useMemo(() => {
     return encodeCategorySharePayload(activeCategoryMeta, categoryLinks);
@@ -214,8 +227,14 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
     if (canvasRef.current) {
       const dataUrl = canvasRef.current.toDataURL('image/png');
       const a = document.createElement('a');
+      const fileSlug = isSingleLinkMode
+        ? (singleLink?.title || 'bookmark')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '') || 'bookmark'
+        : activeCategoryMeta.slug;
       a.href = dataUrl;
-      a.download = `linkhub-${activeCategoryMeta.slug}-${activeShareCode}.png`;
+      a.download = `linkhub-${fileSlug}-${activeShareCode}.png`;
       a.click();
       onShowToast('QR code downloaded!');
     }
@@ -225,23 +244,37 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} size="md">
       <ModalHeader onClose={onClose}>
         <span className="font-title font-bold text-white tracking-tight text-sm sm:text-base">
-          Share Category via QR
+          {isSingleLinkMode ? 'Share Bookmark via QR' : 'Share Category via QR'}
         </span>
       </ModalHeader>
 
       <ModalBody className="space-y-4 py-4">
-        {/* Category Selector */}
-        <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-            Select Category
-          </label>
-          <GlassSelect
-            value={selectedSlug}
-            onChange={(val) => setSelectedSlug(val)}
-            options={selectOptions}
-            ariaLabel="Select category to share"
-          />
-        </div>
+        {/* Category Selector or Single Bookmark Preview */}
+        {isSingleLinkMode && singleLink ? (
+          <div className="px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.09]">
+            <div className="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400">
+              Selected Bookmark
+            </div>
+            <div className="text-sm font-title font-bold text-white truncate mt-0.5">
+              {singleLink.title}
+            </div>
+            <div className="text-xs font-mono text-[#ff9000] truncate mt-0.5">
+              {extractDomain(singleLink.url)}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+              Select Category
+            </label>
+            <GlassSelect
+              value={selectedSlug}
+              onChange={(val) => setSelectedSlug(val)}
+              options={selectOptions}
+              ariaLabel="Select category to share"
+            />
+          </div>
+        )}
 
         {/* Center QR & Short Share Code Card */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-4 rounded-2xl bg-white/[0.025] border border-white/[0.08]">
@@ -268,7 +301,9 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
                 <span>Share Code</span>
               </div>
               <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
-                Enter this code in Scan QR or scan the QR image to import bookmarks.
+                {isSingleLinkMode
+                  ? 'Scan this QR image or enter the code in Scan QR to import this bookmark.'
+                  : 'Enter this code in Scan QR or scan the QR image to import bookmarks.'}
               </p>
             </div>
 

@@ -8,10 +8,15 @@ import React, {
 } from 'react';
 import { FolderOpen } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { AddCircleIcon, Home08Icon, QrCodeIcon } from '@hugeicons/core-free-icons';
 import {
-  PiStarFill,
-  PiClockCounterClockwiseDuotone,
+  AddCircleIcon,
+  Home08Icon,
+  QrCodeIcon,
+  PanelRightOpenIcon,
+  FavouriteIcon,
+  ClockAddIcon,
+} from '@hugeicons/core-free-icons';
+import {
   PiPlusBold,
   PiCaretRightBold,
   PiArrowUpRightBold,
@@ -59,6 +64,30 @@ const DashboardHomeIcon: React.FC<{ size?: number; className?: string }> = ({
   />
 );
 
+const SidebarFavoriteIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 18,
+  className,
+}) => (
+  <HugeiconsIcon
+    icon={FavouriteIcon}
+    size={size}
+    strokeWidth={1.9}
+    className={`[&_path]:fill-current ${className || ''}`}
+  />
+);
+
+const SidebarRecentIcon: React.FC<{ size?: number; className?: string }> = ({
+  size = 18,
+  className,
+}) => (
+  <HugeiconsIcon
+    icon={ClockAddIcon}
+    size={size}
+    strokeWidth={1.9}
+    className={className}
+  />
+);
+
 const SidebarLinkFavicon: React.FC<{ link: LinkItem }> = React.memo(({ link }) => {
   const [attempt, setAttempt] = useState(0);
   const candidates = useMemo(
@@ -72,7 +101,7 @@ const SidebarLinkFavicon: React.FC<{ link: LinkItem }> = React.memo(({ link }) =
   }, [link.url, link.faviconUrl]);
 
   return (
-    <span className="w-[20px] h-[20px] rounded-[5px] bg-white border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+    <span className="w-[20px] h-[20px] rounded-[5px] bg-white border border-zinc-200 dark:border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
       {src ? (
         <img
           src={src}
@@ -326,21 +355,21 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                 label: 'All Links',
                 icon: FolderOpen,
                 count: totalLinksCount,
-                iconClass: 'text-zinc-300',
+                iconClass: 'text-zinc-500 dark:text-zinc-300',
               },
               {
                 id: 'starred' as SidebarNavSection,
                 label: 'Favorites',
-                icon: PiStarFill,
+                icon: SidebarFavoriteIcon,
                 count: starredCount,
                 iconClass: 'text-[#ff9000]',
               },
               {
                 id: 'recent' as SidebarNavSection,
                 label: 'Recently Added',
-                icon: PiClockCounterClockwiseDuotone,
+                icon: SidebarRecentIcon,
                 count: undefined as number | undefined,
-                iconClass: 'text-zinc-300',
+                iconClass: 'text-zinc-500 dark:text-zinc-300',
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -369,14 +398,14 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                     compact ? 'justify-center h-10 px-0' : 'justify-between px-3 py-2.5'
                   } ${
                     isActive
-                      ? 'text-[#ff9000] font-semibold'
-                      : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white font-medium'
+                      ? 'text-[#d97706] dark:text-[#ff9000] font-semibold'
+                      : 'text-zinc-700 hover:bg-zinc-900/[0.05] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white font-medium'
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <Icon
                       size={compact ? 19 : 18}
-                      className={isActive ? 'text-[#ff9000] shrink-0' : `${item.iconClass} shrink-0`}
+                      className={isActive ? 'text-[#d97706] dark:text-[#ff9000] shrink-0' : `${item.iconClass} shrink-0`}
                     />
                     {!compact && <span className="text-[13px] truncate">{item.label}</span>}
                   </span>
@@ -384,7 +413,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                   {!compact && item.count !== undefined && (
                     <span
                       className={`font-mono min-w-[22px] h-5 px-1.5 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                        isActive ? 'bg-[#ff9000]/20 text-[#ff9000]' : 'text-zinc-400'
+                        isActive ? 'bg-[#ff9000]/20 text-[#b45309] dark:text-[#ff9000]' : 'text-zinc-500 dark:text-zinc-400'
                       }`}
                     >
                       {item.count}
@@ -396,7 +425,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
           </div>
 
           {/* Hairline Divider */}
-          <div className="mx-3.5 border-t border-white/[0.08] shrink-0 relative z-10" />
+          <div className="mx-3.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0 relative z-10" />
 
           {/* Clean Collapsible Categories Directory */}
           <div
@@ -418,7 +447,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                   }}
                   aria-label="New Category"
                   title="Create new category"
-                  className="w-6 h-6 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-md text-zinc-500 hover:text-[#d97706] hover:bg-zinc-900/[0.06] dark:text-zinc-400 dark:hover:text-[#ff9000] dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <PiPlusBold size={12.5} />
                 </button>
@@ -433,7 +462,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                   }}
                   aria-label="New Category"
                   title="Create new category"
-                  className="w-10 h-9 rounded-lg bg-[#16161a] hover:bg-[#ff9000]/15 border border-dashed border-white/[0.12] hover:border-[#ff9000]/45 text-zinc-400 hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-10 h-9 rounded-lg bg-zinc-100 hover:bg-[#ff9000]/15 border border-dashed border-zinc-300 hover:border-[#ff9000]/55 text-zinc-500 hover:text-[#d97706] dark:bg-[#16161a] dark:hover:bg-[#ff9000]/15 dark:border-white/[0.12] dark:hover:border-[#ff9000]/45 dark:text-zinc-400 dark:hover:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <PiPlusBold size={14} />
                 </button>
@@ -472,8 +501,8 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                       aria-current={isSelectedCat ? 'page' : undefined}
                       className={`w-full h-10 rounded-lg border border-transparent flex items-center justify-center transition-colors duration-150 cursor-pointer relative z-10 ${
                         isSelectedCat
-                          ? 'text-[#ff9000]'
-                          : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
+                          ? 'text-[#d97706] dark:text-[#ff9000]'
+                          : 'text-zinc-600 hover:bg-zinc-900/[0.05] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.06] dark:hover:text-white'
                       }`}
                     >
                       <CategoryIcon
@@ -492,8 +521,8 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                       ref={registerItemRef(itemKey)}
                       className={`group relative z-10 flex items-center justify-between gap-1 rounded-lg border border-transparent px-1.5 py-1.5 transition-colors duration-150 ${
                         isSelectedCat
-                          ? 'text-[#ff9000]'
-                          : 'text-zinc-300 hover:bg-white/[0.045] hover:text-white'
+                          ? 'text-[#d97706] dark:text-[#ff9000]'
+                          : 'text-zinc-700 hover:bg-zinc-900/[0.045] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.045] dark:hover:text-white'
                       }`}
                     >
                       <div className="flex items-center gap-1 min-w-0 flex-1">
@@ -503,12 +532,12 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                           onClick={(e) => onToggleExpand(cat, isPrivateUnlocked, e)}
                           aria-expanded={isExpanded}
                           aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${displayName}`}
-                          className="w-5 h-5 rounded-md text-zinc-500 hover:text-zinc-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                          className="w-5 h-5 rounded-md text-zinc-400 hover:text-zinc-800 dark:text-zinc-500 dark:hover:text-zinc-200 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
                         >
                           <PiCaretRightBold
                             size={10}
                             className={`transition-transform duration-150 ${
-                              isExpanded ? 'rotate-90 text-zinc-300' : ''
+                              isExpanded ? 'rotate-90 text-zinc-700 dark:text-zinc-300' : ''
                             }`}
                           />
                         </button>
@@ -528,12 +557,12 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                             name={cat.icon || cat.slug}
                             size={18}
                             className={
-                              isSelectedCat ? 'text-[#ff9000] shrink-0' : 'text-[#ff9000]/90 shrink-0'
+                              isSelectedCat ? 'text-[#d97706] dark:text-[#ff9000] shrink-0' : 'text-[#ff9000]/90 shrink-0'
                             }
                           />
                           <span
                             className={`text-[13px] truncate leading-tight ${
-                              isSelectedCat ? 'font-semibold text-[#ff9000]' : 'font-medium'
+                              isSelectedCat ? 'font-semibold text-[#d97706] dark:text-[#ff9000]' : 'font-medium'
                             }`}
                           >
                             {displayName}
@@ -555,7 +584,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                               }}
                               aria-label={`Share ${displayName} QR`}
                               title="Share via QR"
-                              className="w-5 h-5 rounded-md text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
+                              className="w-5 h-5 rounded-md text-zinc-500 hover:text-[#d97706] hover:bg-zinc-900/[0.06] dark:text-zinc-400 dark:hover:text-[#ff9000] dark:hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
                             >
                               <HugeiconsIcon icon={QrCodeIcon} size={12.5} strokeWidth={1.85} />
                             </button>
@@ -570,7 +599,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                             }}
                             aria-label={`Edit ${displayName}`}
                             title="Edit category"
-                            className="w-5 h-5 rounded-md text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
+                            className="w-5 h-5 rounded-md text-zinc-500 hover:text-zinc-950 hover:bg-zinc-900/[0.06] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] flex items-center justify-center cursor-pointer"
                           >
                             <PiPencilSimpleDuotone size={12} />
                           </button>
@@ -584,7 +613,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                             }}
                             aria-label={`Delete ${displayName}`}
                             title="Delete category"
-                            className="w-5 h-5 rounded-md text-zinc-400 hover:text-red-400 hover:bg-red-500/15 flex items-center justify-center cursor-pointer"
+                            className="w-5 h-5 rounded-md text-zinc-500 hover:text-red-600 hover:bg-red-500/10 dark:text-zinc-400 dark:hover:text-red-400 dark:hover:bg-red-500/15 flex items-center justify-center cursor-pointer"
                           >
                             <PiTrashDuotone size={12} />
                           </button>
@@ -592,7 +621,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
 
                         <span
                           className={`group-hover:hidden font-mono min-w-[22px] h-5 px-1.5 mr-1 rounded-md text-[11px] font-medium leading-none inline-flex items-center justify-center transition-colors duration-150 ${
-                            isSelectedCat ? 'bg-[#ff9000]/20 text-[#ff9000]' : 'text-zinc-400'
+                            isSelectedCat ? 'bg-[#ff9000]/20 text-[#b45309] dark:text-[#ff9000]' : 'text-zinc-500 dark:text-zinc-400'
                           }`}
                         >
                           {count}
@@ -607,7 +636,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="ml-[19px] pl-3 mt-0.5 mb-1.5 border-l border-white/[0.09] space-y-0.5">
+                        <div className="ml-[19px] pl-3 mt-0.5 mb-1.5 border-l border-zinc-200 dark:border-white/[0.09] space-y-0.5">
                           {categoryLinks.length > 0 ? (
                             categoryLinks.map((link) => {
                               const domain = extractDomain(link.url);
@@ -622,17 +651,17 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                                     if (isDrawer) onCloseMobile();
                                   }}
                                   title={`${link.title || domain} — ${domain}`}
-                                  className="group/link w-full flex items-center justify-between gap-2 py-1.5 px-2 rounded-md text-zinc-300 hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer text-left"
+                                  className="group/link w-full flex items-center justify-between gap-2 py-1.5 px-2 rounded-md text-zinc-700 hover:bg-zinc-900/[0.05] hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-white/[0.05] dark:hover:text-white transition-colors cursor-pointer text-left"
                                 >
                                   <span className="flex items-center gap-2.5 min-w-0">
                                     <SidebarLinkFavicon link={link} />
-                                    <span className="font-mono text-[12px] font-medium text-zinc-200 group-hover/link:text-white truncate leading-tight">
+                                    <span className="font-mono text-[12px] font-medium text-zinc-700 group-hover/link:text-zinc-950 dark:text-zinc-200 dark:group-hover/link:text-white truncate leading-tight">
                                       {domain}
                                     </span>
                                   </span>
                                   <PiArrowUpRightBold
                                     size={11}
-                                    className="text-zinc-500 group-hover/link:text-[#ff9000] opacity-0 group-hover/link:opacity-100 transition-opacity shrink-0"
+                                    className="text-zinc-400 group-hover/link:text-[#d97706] dark:text-zinc-500 dark:group-hover/link:text-[#ff9000] opacity-0 group-hover/link:opacity-100 transition-opacity shrink-0"
                                   />
                                 </button>
                               );
@@ -646,7 +675,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                                 onAddLinkInCategory(cat.slug);
                                 if (isDrawer) onCloseMobile();
                               }}
-                              className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[10.5px] text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                              className="w-full flex items-center gap-2 py-1.5 px-2 rounded-md text-[10.5px] text-zinc-500 hover:text-[#d97706] hover:bg-zinc-900/[0.04] dark:text-zinc-400 dark:hover:text-[#ff9000] dark:hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
                             >
                               <HugeiconsIcon
                                 icon={AddCircleIcon}
@@ -756,6 +785,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
     const profileRef = useRef<HTMLDivElement>(null);
     const avatarInputRef = useRef<HTMLInputElement>(null);
     const hoverTimerRef = useRef<number | null>(null);
+    const suppressHoverUntilLeaveRef = useRef<boolean>(false);
     const resizeOriginLeftRef = useRef<number>(12);
     const resizeStartedShrunkRef = useRef<boolean>(false);
 
@@ -774,12 +804,13 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
     useEffect(() => {
       if (!isCollapsed) {
         clearHoverTimer();
+        suppressHoverUntilLeaveRef.current = false;
         setIsHoverExpanded(false);
       }
     }, [isCollapsed]);
 
     const handleSidebarMouseEnter = () => {
-      if (!isCollapsed || isResizing) return;
+      if (!isCollapsed || isResizing || suppressHoverUntilLeaveRef.current) return;
       clearHoverTimer();
       hoverTimerRef.current = window.setTimeout(() => {
         setIsHoverExpanded(true);
@@ -788,11 +819,26 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
 
     const handleSidebarMouseLeave = () => {
       clearHoverTimer();
+      suppressHoverUntilLeaveRef.current = false;
       if (isResizing) return;
       if (isHoverExpanded) {
         hoverTimerRef.current = window.setTimeout(() => {
           setIsHoverExpanded(false);
         }, 120);
+      }
+    };
+
+    const handleToggleCollapseButton = () => {
+      playRetroClick();
+      clearHoverTimer();
+      if (isCollapsed) {
+        suppressHoverUntilLeaveRef.current = false;
+        setIsHoverExpanded(false);
+        onSetCollapsed(false);
+      } else {
+        suppressHoverUntilLeaveRef.current = Boolean(asideRef.current?.matches(':hover'));
+        setIsHoverExpanded(false);
+        onSetCollapsed(true);
       }
     };
 
@@ -973,18 +1019,18 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   onSelectNavSection('dashboard');
                   if (isDrawer) onCloseMobile();
                 }}
-                className="w-[42px] h-[42px] rounded-lg bg-[#141417] border border-white/[0.12] hover:border-[#ff9000]/60 shadow-[0_6px_18px_rgba(0,0,0,0.48)] overflow-hidden flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
+                className="w-[42px] h-[42px] rounded-lg bg-[#141417] border border-zinc-300 dark:border-white/[0.12] hover:border-[#ff9000]/60 shadow-md dark:shadow-[0_6px_18px_rgba(0,0,0,0.48)] overflow-hidden flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
                 aria-label="LinkHub Dashboard"
                 title="LinkHub — Dashboard"
               >
                 <LinkHubCompactLogo alt="LinkHub" />
               </button>
             </div>
-            <div className="mx-2.5 border-t border-white/[0.08] shrink-0" />
+            <div className="mx-2.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0" />
           </>
         ) : (
           <>
-            <div className="flex items-center justify-between shrink-0 h-16 px-4">
+            <div className="flex items-center justify-between gap-2 shrink-0 h-[68px] pt-1.5 px-4 animate-in fade-in duration-200">
               <button
                 type="button"
                 onClick={() => {
@@ -992,13 +1038,13 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   onSelectNavSection('dashboard');
                   if (isDrawer) onCloseMobile();
                 }}
-                className="cursor-pointer focus:outline-none"
+                className="cursor-pointer focus:outline-none min-w-0 shrink-0"
                 aria-label="LinkHub Dashboard"
               >
                 <LinkHubLogo size="md" />
               </button>
 
-              {isDrawer && (
+              {isDrawer ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -1006,13 +1052,35 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                     onCloseMobile();
                   }}
                   aria-label="Close navigation drawer"
-                  className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-950 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:text-zinc-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <PiXBold size={15} />
                 </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleToggleCollapseButton}
+                  aria-label={isCollapsed ? 'Expand and pin sidebar' : 'Collapse sidebar'}
+                  aria-expanded={!isCollapsed}
+                  title={isCollapsed ? 'Keep sidebar open' : 'Collapse sidebar'}
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-200 cursor-pointer active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] ${
+                    isCollapsed
+                      ? 'bg-[#ff9000]/14 text-[#ff9000] border border-[#ff9000]/30 hover:bg-[#ff9000]/22'
+                      : 'text-zinc-400 hover:text-[#ff9000] hover:bg-white/[0.07] border border-transparent'
+                  }`}
+                >
+                  <HugeiconsIcon
+                    icon={PanelRightOpenIcon}
+                    size={22}
+                    strokeWidth={1.9}
+                    className={`transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isCollapsed ? 'rotate-180' : 'rotate-0'
+                    }`}
+                  />
+                </button>
               )}
             </div>
-            <div className="mx-3.5 border-t border-white/[0.08] shrink-0" />
+            <div className="mx-3.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0" />
           </>
         )}
 
@@ -1047,7 +1115,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
         {/* Bottom User Account Footer */}
         <div
           ref={profileRef}
-          className={`relative border-t border-white/[0.08] shrink-0 ${
+          className={`relative border-t border-zinc-200 dark:border-white/[0.08] shrink-0 ${
             compact ? 'px-2.5 py-3 flex flex-col items-center gap-2.5' : 'px-3 py-3'
           }`}
         >
@@ -1056,7 +1124,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
             <div
               role="menu"
               aria-label="Account options"
-              className={`absolute bottom-[calc(100%+8px)] min-w-[214px] rounded-lg bg-[#141418] border border-white/[0.12] shadow-[0_18px_48px_rgba(0,0,0,0.88)] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 ${
+              className={`absolute bottom-[calc(100%+8px)] min-w-[214px] rounded-lg bg-white border border-zinc-200 shadow-[0_18px_40px_rgba(15,23,42,0.16)] dark:bg-[#141418] dark:border-white/[0.12] dark:shadow-[0_18px_48px_rgba(0,0,0,0.88)] p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 ${
                 compact ? 'left-2' : 'left-3 right-3'
               }`}
             >
@@ -1068,7 +1136,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   playRetroClick();
                   avatarInputRef.current?.click();
                 }}
-                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
               >
                 <PiCameraDuotone size={15} className="text-[#ff9000] shrink-0" />
                 <span>{uploadingPhoto ? 'Uploading...' : 'Change profile photo'}</span>
@@ -1082,12 +1150,12 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   onOpenSettings();
                   if (isDrawer) onCloseMobile();
                 }}
-                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-zinc-200 hover:bg-white/[0.08] hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <PiSlidersHorizontalDuotone size={15} className="text-zinc-400 shrink-0" />
+                <PiSlidersHorizontalDuotone size={15} className="text-zinc-500 dark:text-zinc-400 shrink-0" />
                 <span>Profile &amp; Settings</span>
               </button>
-              <div className="my-1 border-t border-white/[0.08]" />
+              <div className="my-1 border-t border-zinc-200 dark:border-white/[0.08]" />
               <button
                 type="button"
                 role="menuitem"
@@ -1097,7 +1165,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   onSignOut();
                   if (isDrawer) onCloseMobile();
                 }}
-                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-red-400 hover:bg-red-500/10 hover:text-red-300 flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-md text-left text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300 flex items-center gap-2.5 transition-colors cursor-pointer"
               >
                 <PiSignOutDuotone size={15} className="shrink-0" />
                 <span>Sign out</span>
@@ -1116,8 +1184,8 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               title="Profile & Settings"
               className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                 isSettingsOpen
-                  ? 'bg-[#ff9000]/18 text-[#ff9000]'
-                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.07]'
+                  ? 'bg-[#ff9000]/18 text-[#d97706] dark:text-[#ff9000]'
+                  : 'text-zinc-500 hover:text-zinc-950 hover:bg-zinc-900/[0.06] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.07]'
               }`}
             >
               <PiGearSixDuotone size={18} />
@@ -1138,7 +1206,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               aria-label="Account menu"
               aria-expanded={profilePopoverOpen}
               title={compact ? `${resolvedName} (${user.email || 'Cloud Vault'})` : undefined}
-              className={`flex items-center gap-2.5 min-w-0 text-left rounded-lg p-1 -m-1 hover:bg-white/[0.05] transition-colors cursor-pointer ${
+              className={`flex items-center gap-2.5 min-w-0 text-left rounded-lg p-1 -m-1 hover:bg-zinc-900/[0.05] dark:hover:bg-white/[0.05] transition-colors cursor-pointer ${
                 compact ? 'justify-center' : 'flex-1'
               }`}
             >
@@ -1149,7 +1217,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                     alt={resolvedName}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="w-9 h-9 rounded-lg object-cover border border-white/15 shrink-0"
+                    className="w-9 h-9 rounded-lg object-cover border border-zinc-200 dark:border-white/15 shrink-0"
                   />
                 ) : (
                   <span className="w-9 h-9 rounded-lg bg-[#ff9000] text-black text-xs font-extrabold flex items-center justify-center shrink-0">
@@ -1160,10 +1228,10 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
 
               {!compact && (
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12.5px] font-semibold text-white truncate leading-tight">
+                  <div className="text-[12.5px] font-semibold text-zinc-900 dark:text-white truncate leading-tight">
                     {resolvedName}
                   </div>
-                  <div className="text-[10.5px] text-zinc-400 truncate mt-0.5">
+                  <div className="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                     {user.email || 'Cloud Vault'}
                   </div>
                 </div>
@@ -1182,8 +1250,8 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                 title="Profile & Settings"
                 className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   isSettingsOpen
-                    ? 'bg-[#ff9000]/15 text-[#ff9000]'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/[0.07]'
+                    ? 'bg-[#ff9000]/15 text-[#d97706] dark:text-[#ff9000]'
+                    : 'text-zinc-500 hover:text-zinc-950 hover:bg-zinc-900/[0.06] dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.07]'
                 }`}
               >
                 <PiGearSixDuotone size={18} />
@@ -1209,7 +1277,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
           className={`hidden lg:block sticky top-3 my-3 ml-3 h-[calc(100dvh-1.5rem)] shrink-0 z-40 relative ${
             isResizing
               ? 'transition-none'
-              : 'transition-[width] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]'
+              : 'transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
           }`}
         >
           <aside
@@ -1222,12 +1290,12 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
             style={{ width: `${effectiveDesktopWidth}px` }}
             className={`absolute inset-y-0 left-0 flex flex-col rounded-lg glass-sidebar overflow-visible ${
               isHoverOverlay
-                ? 'shadow-[16px_0_48px_rgba(0,0,0,0.88)] border-[#ff9000]/25'
+                ? 'shadow-[16px_0_40px_rgba(15,23,42,0.16)] dark:shadow-[16px_0_48px_rgba(0,0,0,0.88)] border-[#ff9000]/35 dark:border-[#ff9000]/25'
                 : ''
             } ${
               isResizing
                 ? 'transition-none'
-                : 'transition-[width,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]'
+                : 'transition-[width,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
             }`}
           >
             <div className="flex flex-col h-full w-full rounded-lg overflow-hidden">

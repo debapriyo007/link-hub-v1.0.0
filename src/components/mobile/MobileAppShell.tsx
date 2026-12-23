@@ -248,7 +248,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
   return (
     <div
       data-testid="mobile-android-shell"
-      className="md:hidden min-h-[100dvh] w-full bg-[#08090D] text-white flex flex-col font-sans overflow-x-clip"
+      className="md:hidden min-h-[100dvh] w-full bg-[#F4F4F6] text-zinc-900 dark:bg-[#08090D] dark:text-white flex flex-col font-sans overflow-x-clip transition-colors"
     >
       {/* Top Android Header */}
       <MobileHeader
@@ -300,7 +300,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                   playRetroClick();
                   onClearTag();
                 }}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#FF9500]/16 border border-[#FF9500]/45 text-[#FF9500] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#FF9500]/16 border border-[#FF9500]/45 text-[#b45309] dark:text-[#FF9500] text-xs font-semibold cursor-pointer"
               >
                 <span>#{activeTag}</span>
                 <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.4} />
@@ -314,7 +314,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                   playRetroClick();
                   onLockPrivateCategory(activeCategory);
                 }}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-[#17171D] border border-[#303039] text-zinc-200 hover:text-[#FF9500] text-xs font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full bg-white border border-zinc-200 text-zinc-700 dark:bg-[#17171D] dark:border-[#303039] dark:text-zinc-200 hover:text-[#FF9500] text-xs font-semibold cursor-pointer"
               >
                 <HugeiconsIcon icon={LockSync01Icon} size={13} className="text-[#FF9500]" />
                 <span>Lock Category</span>
@@ -327,7 +327,7 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
         {filteredLinks.length === 0 ? (
           <div className="w-full glass-panel rounded-lg p-8 sm:p-12 flex flex-col items-center justify-center text-center">
             <div className="mb-5 flex items-center justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#ff9000]/30 bg-[#151519] text-[#ff9000]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-[#ff9000]/35 bg-[#ff9000]/10 dark:border-[#ff9000]/30 dark:bg-[#151519] text-[#d97706] dark:text-[#ff9000]">
                 {activeTag || starredOnly ? (
                   <TbBookmarksOff size={26} strokeWidth={1.75} aria-hidden="true" />
                 ) : (
@@ -335,10 +335,10 @@ export const MobileAppShell: React.FC<MobileAppShellProps> = ({
                 )}
               </div>
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-1.5">
+            <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white tracking-tight mb-1.5">
               No Bookmarks Found
             </h3>
-            <p className="text-xs sm:text-[13px] text-zinc-400 max-w-sm mb-6 leading-relaxed">
+            <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 max-w-sm mb-6 leading-relaxed">
               {activeTag || starredOnly
                 ? 'No saved bookmarks match your current search criteria or tags.'
                 : 'Your cloud vault is currently empty for this category. Add a link or import your browser bookmarks.'}

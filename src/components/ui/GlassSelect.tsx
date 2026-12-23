@@ -75,8 +75,8 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
           size === 'sm' ? 'h-8 px-2.5 text-[11px]' : 'h-10 px-3 text-xs'
         } ${
           open
-            ? 'border-[#ff9000]/70 bg-[#18181d] ring-1 ring-[#ff9000]/30 text-white'
-            : 'hover:bg-[#1a1a20] text-zinc-100'
+            ? 'border-[#ff9000]/70 bg-white dark:bg-[#18181d] ring-1 ring-[#ff9000]/30 text-zinc-950 dark:text-white'
+            : 'hover:bg-zinc-50 dark:hover:bg-[#1a1a20] text-zinc-800 dark:text-zinc-100'
         } ${buttonClassName}`}
       >
         <div className="flex items-center gap-1.5 min-w-0 truncate">
@@ -86,13 +86,13 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             </span>
           )}
           {prefixLabel && (
-            <span className="text-zinc-400 font-semibold uppercase tracking-wider shrink-0">
+            <span className="text-zinc-500 dark:text-zinc-400 font-semibold uppercase tracking-wider shrink-0">
               {prefixLabel}
             </span>
           )}
           <span
             className={`truncate ${
-              size === 'sm' ? 'font-semibold tracking-wide text-zinc-100' : 'font-medium text-white'
+              size === 'sm' ? 'font-semibold tracking-wide text-zinc-800 dark:text-zinc-100' : 'font-medium text-zinc-900 dark:text-white'
             }`}
           >
             {selectedOption?.label || value}
@@ -100,7 +100,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
         </div>
         <ChevronDown
           size={size === 'sm' ? 12 : 14}
-          className={`shrink-0 text-zinc-400 transition-transform duration-200 ${
+          className={`shrink-0 text-zinc-500 dark:text-zinc-400 transition-transform duration-200 ${
             open ? 'rotate-180 text-[#ff9000]' : ''
           }`}
         />
@@ -114,7 +114,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
             size === 'sm'
               ? 'min-w-[165px] w-max max-w-[calc(100vw-1.5rem)] sm:max-w-xs'
               : 'w-full min-w-[200px] max-w-full'
-          } bg-[#141418] border border-white/12 shadow-[0_18px_48px_rgba(0,0,0,0.88)] rounded-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-60 overflow-y-auto overscroll-contain`}
+          } bg-white border border-zinc-200 shadow-[0_18px_40px_rgba(15,23,42,0.14)] dark:bg-[#141418] dark:border-white/12 dark:shadow-[0_18px_48px_rgba(0,0,0,0.88)] rounded-lg py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 max-h-60 overflow-y-auto overscroll-contain`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -129,15 +129,15 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                 }}
                 className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#ff9000]/15 text-[#ff9000] font-semibold'
-                    : 'text-zinc-200 hover:bg-white/[0.08] hover:text-white'
+                    ? 'bg-[#ff9000]/15 text-[#b45309] dark:text-[#ff9000] font-semibold'
+                    : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-white/[0.08] dark:hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0 truncate">
                   {opt.icon && (
                     <span
                       className={`shrink-0 ${
-                        isSelected ? 'text-[#ff9000]' : 'text-zinc-400'
+                        isSelected ? 'text-[#d97706] dark:text-[#ff9000]' : 'text-zinc-500 dark:text-zinc-400'
                       }`}
                     >
                       {opt.icon}
@@ -151,7 +151,7 @@ export const GlassSelect: React.FC<GlassSelectProps> = ({
                     {opt.label}
                   </span>
                 </span>
-                {isSelected && <Check size={13} className="text-[#ff9000] shrink-0" />}
+                {isSelected && <Check size={13} className="text-[#d97706] dark:text-[#ff9000] shrink-0" />}
               </button>
             );
           })}

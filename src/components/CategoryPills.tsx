@@ -9,14 +9,13 @@ import {
   GripVertical,
 } from 'lucide-react';
 import {
-  PiStarFill,
   PiPencilSimpleDuotone,
   PiTrashDuotone,
   PiCaretLeftBold,
   PiCaretRightBold,
 } from 'react-icons/pi';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { FileAddIcon, QrCodeIcon } from '@hugeicons/core-free-icons';
+import { FileAddIcon, QrCodeIcon, FavouriteIcon } from '@hugeicons/core-free-icons';
 import { Category } from '../types.ts';
 import { formatCategoryName } from '../utils/vaultLogic.ts';
 import { playRetroClick } from '../utils/sound.ts';
@@ -202,7 +201,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
       <section aria-label="Categories filter" className="w-full flex flex-col gap-2.5">
         {/* Mobile Header Row (< md): Matches Reference Screenshot (CATEGORIES (N) + View All + NEW) */}
         <div className="flex md:hidden items-center justify-between gap-2 w-full">
-          <h2 className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-zinc-400 select-none">
+          <h2 className="font-mono text-[11.5px] font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 select-none">
             CATEGORIES ({categories.length})
           </h2>
 
@@ -218,15 +217,15 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               aria-label="View all categories"
               className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-xl border text-[12.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 viewAllOpen
-                  ? 'bg-[#1c1c23] border-[#ff9000]/60 text-white'
-                  : 'bg-[#15151a] hover:bg-[#1c1c22] border-white/[0.12] text-zinc-100'
+                  ? 'bg-zinc-100 dark:bg-[#1c1c23] border-[#ff9000]/60 text-zinc-950 dark:text-white'
+                  : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-800 dark:bg-[#15151a] dark:hover:bg-[#1c1c22] dark:border-white/[0.12] dark:text-zinc-100'
               }`}
             >
               <LayoutGrid size={14} strokeWidth={2.1} className="text-[#ff9000] shrink-0" />
               <span>View All</span>
               <ChevronDown
                 size={13}
-                className={`text-zinc-400 transition-transform duration-150 ${
+                className={`text-zinc-500 dark:text-zinc-400 transition-transform duration-150 ${
                   viewAllOpen ? 'rotate-180 text-[#ff9000]' : ''
                 }`}
               />
@@ -240,7 +239,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                 onNewCategory();
               }}
               aria-label="New Category"
-              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[12px] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#ff9000]/[0.1] hover:bg-[#ff9000]/[0.18] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#b96500] dark:text-[#ff9000] text-[12px] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <FolderPlus size={14.5} strokeWidth={2.2} className="shrink-0" />
               <span>NEW</span>
@@ -250,7 +249,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               <div
                 role="menu"
                 aria-label="All categories"
-                className="absolute right-0 top-[calc(100%+6px)] w-56 max-w-[calc(100vw-1.75rem)] max-h-72 overflow-y-auto overscroll-contain bg-[#141418] border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.92)] rounded-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5"
+                className="absolute right-0 top-[calc(100%+6px)] w-56 max-w-[calc(100vw-1.75rem)] max-h-72 overflow-y-auto overscroll-contain bg-white dark:bg-[#141418] border border-zinc-200 dark:border-white/[0.12] shadow-[0_18px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.92)] rounded-xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-0.5"
               >
                 <button
                   type="button"
@@ -262,15 +261,15 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   }}
                   className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     activeCategory === 'all'
-                      ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
-                      : 'text-zinc-200 hover:bg-white/[0.07]'
+                      ? 'bg-[#ff9000]/18 text-[#b45309] dark:text-[#ff9000] font-semibold'
+                      : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <FolderOpen size={14} className="text-[#ff9000] shrink-0" />
                     <span className="truncate">All Links</span>
                   </span>
-                  <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                  <span className="font-title text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">
                     {totalLinksCount}
                   </span>
                 </button>
@@ -285,20 +284,25 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   }}
                   className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     activeCategory === 'starred'
-                      ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
-                      : 'text-zinc-200 hover:bg-white/[0.07]'
+                      ? 'bg-[#ff9000]/18 text-[#b45309] dark:text-[#ff9000] font-semibold'
+                      : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07]'
                   }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <PiStarFill size={14} className="text-[#ff9000] shrink-0" />
+                    <HugeiconsIcon
+                      icon={FavouriteIcon}
+                      size={14}
+                      strokeWidth={2}
+                      className="text-[#ff9000] [&_path]:fill-current shrink-0"
+                    />
                     <span className="truncate">Favorites</span>
                   </span>
-                  <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                  <span className="font-title text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">
                     {starredCount}
                   </span>
                 </button>
 
-                {categories.length > 0 && <div className="my-1 border-t border-white/[0.08]" />}
+                {categories.length > 0 && <div className="my-1 border-t border-zinc-200 dark:border-white/[0.08]" />}
 
                 {categories.map((cat) => {
                   const isActive = activeCategory === cat.slug;
@@ -314,8 +318,8 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                       }}
                       className={`w-full px-2.5 py-2 rounded-lg text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#ff9000]/18 text-[#ff9000] font-semibold'
-                          : 'text-zinc-200 hover:bg-white/[0.07]'
+                          ? 'bg-[#ff9000]/18 text-[#b45309] dark:text-[#ff9000] font-semibold'
+                          : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-white/[0.07]'
                       }`}
                     >
                       <span className="flex items-center gap-2 min-w-0">
@@ -326,7 +330,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         />
                         <span className="truncate">{formatCategoryName(cat.name)}</span>
                       </span>
-                      <span className="font-title text-[11.5px] font-semibold text-zinc-400">
+                      <span className="font-title text-[11.5px] font-semibold text-zinc-500 dark:text-zinc-400">
                         {categoryCounts[cat.slug] || 0}
                       </span>
                     </button>
@@ -339,7 +343,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
 
         {/* Desktop Header Row (md+): CATEGORIES (N) + Scroll Arrows + NEW CATEGORY */}
         <div className="hidden md:flex items-center justify-between gap-2 w-full">
-          <h2 className="font-mono text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.13em] text-zinc-400 select-none">
+          <h2 className="font-mono text-[11px] sm:text-[11.5px] font-semibold uppercase tracking-[0.13em] text-zinc-500 dark:text-zinc-400 select-none">
             CATEGORIES ({categories.length})
           </h2>
 
@@ -352,8 +356,8 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               aria-label="Scroll left"
               className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
                 canScrollLeft
-                  ? 'bg-[#16161b] border-white/[0.14] text-zinc-100 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
-                  : 'bg-[#121216] border-white/[0.08] text-zinc-600 cursor-default'
+                  ? 'bg-white border-zinc-200 text-zinc-700 hover:border-[#ff9000]/65 hover:text-[#d97706] dark:bg-[#16161b] dark:border-white/[0.14] dark:text-zinc-100 dark:hover:border-[#ff9000]/55 dark:hover:text-[#ff9000] cursor-pointer'
+                  : 'bg-zinc-100 border-zinc-200 text-zinc-400 dark:bg-[#121216] dark:border-white/[0.08] dark:text-zinc-600 cursor-default'
               }`}
             >
               <ChevronLeft size={15} strokeWidth={2.2} />
@@ -367,8 +371,8 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               aria-label="Scroll right"
               className={`w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-lg border flex items-center justify-center transition-colors shrink-0 ${
                 canScrollRight
-                  ? 'bg-[#16161b] border-white/[0.14] text-zinc-100 hover:border-[#ff9000]/55 hover:text-[#ff9000] cursor-pointer'
-                  : 'bg-[#121216] border-white/[0.08] text-zinc-600 cursor-default'
+                  ? 'bg-white border-zinc-200 text-zinc-700 hover:border-[#ff9000]/65 hover:text-[#d97706] dark:bg-[#16161b] dark:border-white/[0.14] dark:text-zinc-100 dark:hover:border-[#ff9000]/55 dark:hover:text-[#ff9000] cursor-pointer'
+                  : 'bg-zinc-100 border-zinc-200 text-zinc-400 dark:bg-[#121216] dark:border-white/[0.08] dark:text-zinc-600 cursor-default'
               }`}
             >
               <ChevronRight size={15} strokeWidth={2.2} />
@@ -382,7 +386,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               }}
               aria-label="New Category"
               title="New Category"
-              className="font-title inline-flex items-center gap-1.5 h-8 sm:h-8.5 px-3 sm:px-3.5 rounded-lg bg-[#ff9000]/[0.08] hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/55 hover:border-[#ff9000] text-[#ff9000] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.07em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="font-title inline-flex items-center gap-1.5 h-8 sm:h-8.5 px-3 sm:px-3.5 rounded-lg bg-[#ff9000]/[0.1] hover:bg-[#ff9000]/[0.18] dark:bg-[#ff9000]/[0.08] dark:hover:bg-[#ff9000]/[0.16] border border-[#ff9000]/60 hover:border-[#ff9000] text-[#b45309] dark:text-[#ff9000] text-[11px] sm:text-[11.5px] font-bold uppercase tracking-[0.07em] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <HugeiconsIcon icon={FileAddIcon} size={15} strokeWidth={2} className="shrink-0" />
               <span>NEW CATEGORY</span>
@@ -391,7 +395,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
         </div>
 
         {/* Bordered Horizontal Scrollable Categories Tray */}
-        <div className="w-full rounded-2xl md:rounded-xl bg-[#111115]/72 backdrop-blur-md border border-white/[0.1] md:border-white/[0.09] p-2">
+        <div className="w-full rounded-2xl md:rounded-xl bg-white/85 border border-zinc-200/90 dark:bg-[#111115]/72 dark:border-white/[0.1] md:dark:border-white/[0.09] backdrop-blur-md p-2 shadow-xs dark:shadow-none">
           <div
             ref={scrollContainerRef}
             className="w-full overflow-x-auto no-scrollbar touch-pan-x"
@@ -407,7 +411,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                 className={`inline-flex items-center justify-between gap-2.5 h-10.5 md:h-10 px-3.5 rounded-xl md:rounded-lg text-[13px] transition-all duration-150 cursor-pointer border shrink-0 ${
                   activeCategory === 'all'
                     ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black border-[#ff9000] font-bold'
-                    : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#16161b] dark:border-white/[0.12] md:dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/55 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
@@ -417,7 +421,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                     className={
                       activeCategory === 'all'
                         ? 'text-black shrink-0'
-                        : 'text-[#ff9000] shrink-0'
+                        : 'text-[#c96e00] dark:text-[#ff9000] shrink-0'
                     }
                   />
                   <span className="whitespace-nowrap">All Links</span>
@@ -426,7 +430,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'all'
                       ? 'bg-black/20 text-black'
-                      : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
+                      : 'bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.06] dark:text-zinc-300'
                   }`}
                 >
                   {totalLinksCount}
@@ -443,16 +447,18 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                 className={`inline-flex items-center justify-between gap-2.5 h-10.5 md:h-10 px-3.5 rounded-xl md:rounded-lg text-[13px] transition-all duration-150 cursor-pointer border shrink-0 ${
                   activeCategory === 'starred'
                     ? 'bg-[#ff9000] hover:bg-[#ffa31a] text-black border-[#ff9000] font-bold'
-                    : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                    : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#16161b] dark:border-white/[0.12] md:dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/55 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <PiStarFill
+                  <HugeiconsIcon
+                    icon={FavouriteIcon}
                     size={17}
+                    strokeWidth={2}
                     className={
                       activeCategory === 'starred'
-                        ? 'text-black shrink-0'
-                        : 'text-[#ff9000] shrink-0'
+                        ? 'text-black [&_path]:fill-current shrink-0'
+                        : 'text-[#c96e00] dark:text-[#ff9000] [&_path]:fill-current shrink-0'
                     }
                   />
                   <span className="whitespace-nowrap">Favorites</span>
@@ -461,7 +467,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                     activeCategory === 'starred'
                       ? 'bg-black/20 text-black'
-                      : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
+                      : 'bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.06] dark:text-zinc-300'
                   }`}
                 >
                   {starredCount}
@@ -472,7 +478,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
               {categories.length > 0 && (
                 <div
                   aria-hidden="true"
-                  className="w-px h-5 bg-white/[0.12] mx-1 shrink-0"
+                  className="w-px h-5 bg-zinc-200 dark:bg-white/[0.12] mx-1 shrink-0"
                 />
               )}
 
@@ -504,7 +510,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         ? 'ring-2 ring-[#ff9000] border-[#ff9000] scale-[1.03] bg-[#ff9000]/15'
                         : isActive
                           ? 'bg-[#ff9000] text-black border-[#ff9000] font-bold'
-                          : 'bg-[#16161b] border-white/[0.12] md:border-white/[0.1] text-zinc-200 hover:bg-[#1c1c23] hover:border-[#ff9000]/45 font-medium'
+                          : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:bg-[#16161b] dark:border-white/[0.12] md:dark:border-white/[0.1] dark:text-zinc-200 dark:hover:bg-[#1c1c23] hover:border-[#ff9000]/55 font-medium'
                     }`}
                   >
                     <button
@@ -518,14 +524,14 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                           strokeWidth={2}
                           aria-hidden="true"
                           className={`hidden md:inline-block shrink-0 cursor-grab active:cursor-grabbing ${
-                            isActive ? 'text-black/50' : 'text-zinc-600 group-hover:text-zinc-400'
+                            isActive ? 'text-black/50' : 'text-zinc-400 group-hover:text-zinc-600 dark:text-zinc-600 dark:group-hover:text-zinc-400'
                           }`}
                         />
                         <span className="w-[18px] h-[18px] flex items-center justify-center shrink-0">
                           <CategoryIcon
                             name={cat.icon || cat.slug}
                             size={18}
-                            className={isActive ? 'text-black' : 'text-[#ff9000]'}
+                            className={isActive ? 'text-black' : 'text-[#c96e00] dark:text-[#ff9000]'}
                           />
                         </span>
                         <span className="whitespace-nowrap">{displayCatName}</span>
@@ -534,7 +540,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         className={`font-mono min-w-[22px] h-[22px] px-1.5 rounded-full text-[11px] font-semibold leading-none inline-flex items-center justify-center shrink-0 ${
                           isActive
                             ? 'bg-black/20 text-black'
-                            : 'bg-[#0c0c10] border border-white/[0.06] text-zinc-300'
+                            : 'bg-zinc-100 border border-zinc-200 text-zinc-700 dark:bg-[#0c0c10] dark:border-white/[0.06] dark:text-zinc-300'
                         }`}
                       >
                         {count}
@@ -553,7 +559,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                           className={`p-1 rounded-md transition-colors cursor-pointer ${
                             isActive
                               ? 'text-black/80 hover:bg-black/15 hover:text-black'
-                              : 'text-zinc-400 hover:bg-white/[0.1] hover:text-[#ff9000]'
+                              : 'text-zinc-500 hover:bg-black/[0.06] dark:text-zinc-400 dark:hover:bg-white/[0.1] hover:text-[#ff9000]'
                           }`}
                           title={`Share "${cat.name}" via QR or Code`}
                           aria-label={`Share ${cat.name} QR`}
@@ -570,7 +576,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         className={`p-1 rounded-md transition-colors cursor-pointer ${
                           isActive
                             ? 'text-black/80 hover:bg-black/15 hover:text-black'
-                            : 'text-zinc-400 hover:bg-white/[0.1] hover:text-white'
+                            : 'text-zinc-500 hover:bg-black/[0.06] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.1] dark:hover:text-white'
                         }`}
                         title={`Edit "${cat.name}"`}
                         aria-label={`Edit ${cat.name}`}
@@ -586,7 +592,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                         className={`p-1 rounded-md transition-colors cursor-pointer ${
                           isActive
                             ? 'text-black/80 hover:bg-black/15 hover:text-red-900'
-                            : 'text-zinc-400 hover:bg-red-500/15 hover:text-red-400'
+                            : 'text-zinc-500 dark:text-zinc-400 hover:bg-red-500/15 hover:text-red-500 dark:hover:text-red-400'
                         }`}
                         title={`Delete "${cat.name}"`}
                         aria-label={`Delete ${cat.name}`}
@@ -612,7 +618,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   className="text-[#ff9000]"
                 />
               </span>
-              <span className="text-[11px] font-semibold text-zinc-200 truncate">
+              <span className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200 truncate">
                 {formatCategoryName(activeCustomCategory.name)}
               </span>
               <span className="text-[10px] font-mono text-zinc-500 shrink-0">
@@ -631,7 +637,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   }
                 }}
                 aria-label="Move category left"
-                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-600 active:text-zinc-950 dark:text-zinc-300 dark:active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <PiCaretLeftBold size={13} />
               </button>
@@ -645,7 +651,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   }
                 }}
                 aria-label="Move category right"
-                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-600 active:text-zinc-950 dark:text-zinc-300 dark:active:text-white disabled:opacity-30 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <PiCaretRightBold size={13} />
               </button>
@@ -658,7 +664,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                     onShareCategoryQr(activeCustomCategory);
                   }}
                   aria-label={`Share ${activeCustomCategory.name} QR`}
-                  className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-lg glass-input text-zinc-600 active:text-[#d97706] dark:text-zinc-300 dark:active:text-[#ff9000] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <HugeiconsIcon icon={QrCodeIcon} size={13.5} strokeWidth={1.85} />
                 </button>
@@ -671,7 +677,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   onEditCategory(activeCustomCategory);
                 }}
                 aria-label={`Edit ${activeCustomCategory.name}`}
-                className="w-7 h-7 rounded-lg glass-input text-zinc-300 active:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-600 active:text-zinc-950 dark:text-zinc-300 dark:active:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <PiPencilSimpleDuotone size={13} />
               </button>
@@ -683,7 +689,7 @@ export const CategoryPills: React.FC<CategoryPillsProps> = React.memo(
                   onDeleteCategory(activeCustomCategory);
                 }}
                 aria-label={`Delete ${activeCustomCategory.name}`}
-                className="w-7 h-7 rounded-lg glass-input text-zinc-400 active:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg glass-input text-zinc-500 active:text-red-500 dark:text-zinc-400 dark:active:text-red-400 flex items-center justify-center transition-colors cursor-pointer"
               >
                 <PiTrashDuotone size={13} />
               </button>

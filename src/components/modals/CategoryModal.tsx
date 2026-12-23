@@ -176,10 +176,10 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" className="sm:!max-w-[760px]">
-      <ModalHeader onClose={onClose} className="border-b border-white/[0.07]">
+      <ModalHeader onClose={onClose} className="border-b border-black/[0.08] dark:border-white/[0.07]">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
-            className="w-8 h-8 rounded-lg flex items-center justify-center border border-white/[0.12] shrink-0 transition-colors"
+            className="w-8 h-8 rounded-lg flex items-center justify-center border border-black/[0.1] dark:border-white/[0.12] shrink-0 transition-colors"
             style={{
               backgroundColor: `${color}22`,
               borderColor: `${color}55`,
@@ -189,10 +189,10 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             <CategoryIcon name={selectedIconEntry.id} size={17} />
           </span>
           <div className="flex flex-col min-w-0">
-            <span className="font-title font-bold text-white tracking-tight text-[15px] leading-tight truncate">
+            <span className="font-title font-bold text-zinc-900 dark:text-white tracking-tight text-[15px] leading-tight truncate">
               {category ? 'Edit Category' : 'New Category'}
             </span>
-            <span className="font-sans text-[11px] font-normal text-zinc-400 truncate">
+            <span className="font-sans text-[11px] font-normal text-zinc-600 dark:text-zinc-400 truncate">
               Customize name, icon, color, and privacy lock
             </span>
           </div>
@@ -218,10 +218,10 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             />
 
             <div className="flex flex-col gap-2 text-left md:pt-0.5">
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                 Accent Color
               </label>
-              <div className="h-10 px-3 rounded-xl bg-white/[0.03] border border-white/[0.09] flex items-center gap-2.5">
+              <div className="h-10 px-3 rounded-xl bg-zinc-50 border border-black/[0.09] dark:bg-white/[0.03] dark:border-white/[0.09] flex items-center gap-2.5">
                 {PRESET_COLORS.map((c) => (
                   <button
                     key={c}
@@ -233,7 +233,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                     style={{ backgroundColor: c }}
                     className={`w-5.5 h-5.5 rounded-full transition-transform cursor-pointer shrink-0 ${
                       color === c
-                        ? 'ring-2 ring-offset-2 ring-offset-[#141418] ring-[#ff9000] scale-110'
+                        ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#141418] ring-[#ff9000] scale-110'
                         : 'hover:scale-105 opacity-80 hover:opacity-100'
                     }`}
                     aria-label={`Color ${c}`}
@@ -245,17 +245,17 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
           </div>
 
           {/* Wide Hugeicons Category Icon Picker (32 Featured + Search + All Icons Dropdown) */}
-          <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-3.5 space-y-3 text-left">
+          <div className="rounded-xl bg-zinc-50 border border-black/[0.09] dark:bg-[#15151a]/80 dark:border-white/[0.09] p-3.5 space-y-3 text-left">
             {/* Picker Header Row */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <label
                   htmlFor="category-icon-search"
-                  className="text-xs font-semibold text-zinc-200 whitespace-nowrap"
+                  className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 whitespace-nowrap"
                 >
                   Category Icon
                 </label>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#ff9000]/12 border border-[#ff9000]/35 text-[#ff9000] font-mono text-[11px] font-medium">
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#ff9000]/12 border border-[#ff9000]/35 text-[#c26a00] dark:text-[#ff9000] font-mono text-[11px] font-medium">
                   <CategoryIcon name={selectedIconEntry.id} size={13} />
                   <span>{selectedIconEntry.label}</span>
                 </span>
@@ -271,8 +271,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 aria-controls="hugeicons-all-panel"
                 className={`font-mono inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   showFullCatalog
-                    ? 'bg-[#ff9000]/15 border-[#ff9000]/60 text-[#ff9000]'
-                    : 'bg-[#1c1c23] hover:bg-[#23232c] border-white/[0.12] hover:border-[#ff9000]/50 text-zinc-200 hover:text-[#ff9000]'
+                    ? 'bg-[#ff9000]/15 border-[#ff9000]/60 text-[#c26a00] dark:text-[#ff9000]'
+                    : 'bg-white hover:bg-zinc-100 border-black/[0.1] text-zinc-800 dark:bg-[#1c1c23] dark:hover:bg-[#23232c] dark:border-white/[0.12] hover:border-[#ff9000]/50 dark:text-zinc-200 hover:text-[#ff9000]'
                 }`}
               >
                 <span>
@@ -290,7 +290,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
 
             {/* Live Icon Search Input */}
             <div className="relative flex items-center">
-              <span className="absolute left-3 text-zinc-400 pointer-events-none flex items-center">
+              <span className="absolute left-3 text-zinc-500 dark:text-zinc-400 pointer-events-none flex items-center">
                 <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={2} />
               </span>
               <input
@@ -300,11 +300,11 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 onChange={(e) => setIconSearch(e.target.value)}
                 placeholder={`Search ${CATEGORY_ICONS.length} icons (e.g. code, movie, crypto, fitness, travel)...`}
                 aria-label="Search category icons"
-                className="w-full h-9.5 pl-9 pr-14 rounded-lg bg-[#0f0f13] border border-white/[0.1] focus:border-[#ff9000] text-[12.5px] text-white placeholder:text-zinc-500 outline-none transition-colors"
+                className="w-full h-9.5 pl-9 pr-14 rounded-lg bg-white border border-black/[0.1] dark:bg-[#0f0f13] dark:border-white/[0.1] focus:border-[#ff9000] text-[12.5px] text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-colors"
               />
               {isSearching && (
                 <div className="absolute right-2.5 flex items-center gap-1.5">
-                  <span className="font-mono text-[10.5px] text-zinc-400">
+                  <span className="font-mono text-[10.5px] text-zinc-500 dark:text-zinc-400">
                     {filteredAllIcons.length}
                   </span>
                   <button
@@ -314,7 +314,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                       setIconSearch('');
                     }}
                     aria-label="Clear icon search"
-                    className="w-5 h-5 rounded-md bg-white/[0.07] hover:bg-white/[0.14] text-zinc-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                    className="w-5 h-5 rounded-md bg-black/[0.06] hover:bg-black/[0.12] text-zinc-600 hover:text-zinc-900 dark:bg-white/[0.07] dark:hover:bg-white/[0.14] dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <X size={11.5} />
                   </button>
@@ -338,8 +338,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                         aria-pressed={isSelected}
                         className={`h-10 rounded-lg flex items-center justify-center transition-all border cursor-pointer ${
                           isSelected
-                            ? 'border-[#ff9000] bg-[#ff9000]/18 text-[#ff9000] shadow-[0_0_14px_rgba(255,144,0,0.22)]'
-                            : 'border-white/[0.08] bg-white/[0.025] text-zinc-300 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.18]'
+                            ? 'border-[#ff9000] bg-[#ff9000]/18 text-[#c26a00] dark:text-[#ff9000] shadow-[0_0_14px_rgba(255,144,0,0.22)]'
+                            : 'border-black/[0.08] bg-white text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 hover:border-black/[0.16] dark:border-white/[0.08] dark:bg-white/[0.025] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.08] dark:hover:border-white/[0.18]'
                         }`}
                       >
                         <HugeiconsIcon
@@ -359,7 +359,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                     playRetroClick();
                     setAllIconsOpen(true);
                   }}
-                  className="w-full h-8.5 rounded-lg bg-[#101014] hover:bg-[#191920] border border-dashed border-white/[0.14] hover:border-[#ff9000]/55 text-zinc-300 hover:text-[#ff9000] text-[11.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full h-8.5 rounded-lg bg-white hover:bg-zinc-100 border border-dashed border-black/[0.15] text-zinc-700 dark:bg-[#101014] dark:hover:bg-[#191920] dark:border-white/[0.14] hover:border-[#ff9000]/55 dark:text-zinc-300 hover:text-[#ff9000] text-[11.5px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>
                     Show all {CATEGORY_ICONS.length} icons
@@ -371,7 +371,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               /* Mode B: Pop-up All-Icons Dropdown Panel with Topic Tabs + Full Searchable Grid */
               <div
                 id="hugeicons-all-panel"
-                className="rounded-xl bg-[#0e0e12] border border-white/[0.1] p-2.5 space-y-2.5 animate-in fade-in duration-150"
+                className="rounded-xl bg-white border border-black/[0.1] dark:bg-[#0e0e12] dark:border-white/[0.1] p-2.5 space-y-2.5 animate-in fade-in duration-150"
               >
                 {/* Topic Filter Pills (hidden while typing an exact search so all groups search globally) */}
                 {!isSearching && (
@@ -389,7 +389,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                           className={`px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer border shrink-0 ${
                             isGroupActive
                               ? 'bg-[#ff9000] border-[#ff9000] text-black font-semibold'
-                              : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.09] hover:text-white'
+                              : 'bg-zinc-100 border-black/[0.08] text-zinc-700 hover:bg-zinc-200/80 hover:text-zinc-950 dark:bg-white/[0.04] dark:border-white/[0.08] dark:text-zinc-300 dark:hover:bg-white/[0.09] dark:hover:text-white'
                           }`}
                         >
                           {grp.label}
@@ -414,8 +414,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                             aria-pressed={isSelected}
                             className={`h-14 px-1 rounded-lg flex flex-col items-center justify-center gap-1 transition-all border cursor-pointer ${
                               isSelected
-                                ? 'border-[#ff9000] bg-[#ff9000]/18 text-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.2)]'
-                                : 'border-white/[0.07] bg-white/[0.025] text-zinc-300 hover:text-white hover:bg-white/[0.08] hover:border-white/[0.16]'
+                                ? 'border-[#ff9000] bg-[#ff9000]/18 text-[#c26a00] dark:text-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.2)]'
+                                : 'border-black/[0.08] bg-zinc-50 text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 hover:border-black/[0.15] dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-zinc-300 dark:hover:text-white dark:hover:bg-white/[0.08] dark:hover:border-white/[0.16]'
                             }`}
                           >
                             <HugeiconsIcon
@@ -424,7 +424,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                               strokeWidth={1.9}
                               color="currentColor"
                             />
-                            <span className="text-[9.5px] leading-none truncate max-w-full text-zinc-400">
+                            <span className="text-[9.5px] leading-none truncate max-w-full text-zinc-500 dark:text-zinc-400">
                               {entry.label}
                             </span>
                           </button>
@@ -434,8 +434,8 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                   </div>
                 ) : (
                   <div className="py-7 text-center space-y-2">
-                    <p className="text-xs text-zinc-400">
-                      No icons matched <span className="font-mono text-zinc-200">"{trimmedSearch}"</span>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                      No icons matched <span className="font-mono text-zinc-900 dark:text-zinc-200">"{trimmedSearch}"</span>
                     </p>
                     <button
                       type="button"
@@ -443,7 +443,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                         playRetroClick();
                         setIconSearch('');
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-[11px] font-medium text-zinc-200 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-black/[0.1] text-zinc-800 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] dark:border-white/[0.1] text-[11px] font-medium dark:text-zinc-200 transition-colors cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -451,7 +451,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 )}
 
                 {!isSearching && (
-                  <div className="pt-1.5 border-t border-white/[0.07] flex items-center justify-between gap-2">
+                  <div className="pt-1.5 border-t border-black/[0.08] dark:border-white/[0.07] flex items-center justify-between gap-2">
                     <span className="font-mono text-[10.5px] text-zinc-500">
                       Showing {filteredAllIcons.length} of {CATEGORY_ICONS.length} icons
                     </span>
@@ -461,7 +461,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                         playRetroClick();
                         setAllIconsOpen(false);
                       }}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-[#ff9000] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:text-[#ff9000] transition-colors cursor-pointer"
                     >
                       <span>Collapse to top {FEATURED_CATEGORY_ICONS.length}</span>
                       <ChevronUp size={13} />
@@ -475,13 +475,13 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
           {/* Bottom Row: Equal-Height Aligned Private Encrypted Card + Description Card */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
             {/* Private Encrypted Category Toggle & 6-Digit Security Code */}
-            <div className="h-full rounded-xl bg-white/[0.03] border border-white/[0.08] p-3.5 flex flex-col justify-start gap-3 text-left">
+            <div className="h-full rounded-xl bg-zinc-50 border border-black/[0.08] dark:bg-white/[0.03] dark:border-white/[0.08] p-3.5 flex flex-col justify-start gap-3 text-left">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <div className="text-xs font-bold text-zinc-900 dark:text-white flex items-center gap-1.5">
                     <span>Private Encrypted Category</span>
                   </div>
-                  <p className="text-[11px] text-zinc-400 mt-0.5 leading-snug">
+                  <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5 leading-snug">
                     Encrypted in database • Hidden from All Links
                   </p>
                 </div>
@@ -499,20 +499,20 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                   className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
                     isPrivate
                       ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
-                      : 'bg-zinc-700'
+                      : 'bg-zinc-300 dark:bg-zinc-700'
                   }`}
                 >
                   <div
                     className={`w-5 h-5 rounded-full transition-transform ${
-                      isPrivate ? 'translate-x-5 bg-black' : 'translate-x-0 bg-zinc-300'
+                      isPrivate ? 'translate-x-5 bg-black' : 'translate-x-0 bg-white dark:bg-zinc-300'
                     }`}
                   />
                 </button>
               </div>
 
               {isPrivate && (
-                <div className="pt-2.5 border-t border-white/[0.07] space-y-1.5 animate-in fade-in duration-150">
-                  <label className="block text-[11px] font-semibold text-zinc-300">
+                <div className="pt-2.5 border-t border-black/[0.08] dark:border-white/[0.07] space-y-1.5 animate-in fade-in duration-150">
+                  <label className="block text-[11px] font-semibold text-zinc-700 dark:text-zinc-300">
                     {category?.isPrivate && (category?.privateVaultMeta || category?.privatePinHash)
                       ? 'Update 6-Digit Security Code (optional)'
                       : 'Set 6-Digit Private Security Code'}
@@ -529,21 +529,21 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                       }}
                       placeholder="Enter 6-digit code (e.g. 258012)"
                       aria-label="Private Category Security Code"
-                      className="w-full h-9.5 pl-3 pr-9 rounded-lg bg-[#16161d] border border-white/[0.1] focus:border-[#ff9000] text-xs text-white font-mono tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 outline-none transition-colors"
+                      className="w-full h-9.5 pl-3 pr-9 rounded-lg bg-white border border-black/[0.1] dark:bg-[#16161d] dark:border-white/[0.1] focus:border-[#ff9000] text-xs text-zinc-900 dark:text-white font-mono tracking-widest placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPin(!showPin)}
                       aria-label={showPin ? 'Hide security code' : 'Show security code'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
                     >
                       {showPin ? <PiEyeSlashDuotone size={15} /> : <PiEyeDuotone size={15} />}
                     </button>
                   </div>
                   {pinError ? (
-                    <p className="text-[11px] text-red-400 font-medium">{pinError}</p>
+                    <p className="text-[11px] text-red-600 dark:text-red-400 font-medium">{pinError}</p>
                   ) : (
-                    <p className="text-[10.5px] text-zinc-400 flex items-center gap-1">
+                    <p className="text-[10.5px] text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
                       <PiShieldCheckDuotone size={12} className="text-[#ff9000] shrink-0" />
                       <span>Requires this code whenever you open the category.</span>
                     </p>
@@ -553,10 +553,10 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             </div>
 
             {/* Matching Equal-Height Optional Description Card */}
-            <div className="h-full rounded-xl bg-white/[0.03] border border-white/[0.08] focus-within:border-[#ff9000] p-3.5 flex flex-col gap-1.5 text-left transition-colors">
+            <div className="h-full rounded-xl bg-zinc-50 border border-black/[0.08] dark:bg-white/[0.03] dark:border-white/[0.08] focus-within:border-[#ff9000] p-3.5 flex flex-col gap-1.5 text-left transition-colors">
               <label
                 htmlFor="category-description-input"
-                className="text-xs font-bold text-white leading-tight"
+                className="text-xs font-bold text-zinc-900 dark:text-white leading-tight"
               >
                 Description <span className="font-normal text-zinc-500">(Optional)</span>
               </label>
@@ -567,7 +567,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Short note about what links belong in this category..."
-                className="w-full flex-1 bg-transparent text-xs text-zinc-200 placeholder:text-zinc-500 outline-none resize-none leading-relaxed"
+                className="w-full flex-1 bg-transparent text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none resize-none leading-relaxed"
               />
             </div>
           </div>
@@ -582,7 +582,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 onDelete(category);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-400 text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold transition-colors cursor-pointer"
             >
               <PiTrashDuotone size={14} />
               <span>Delete</span>

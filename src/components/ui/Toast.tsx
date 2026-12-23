@@ -99,7 +99,7 @@ const CORE_STYLES: Record<
     stripColor: 'bg-[#47D764]',
     circleBg: 'bg-[#47D764]',
     iconContrast: 'text-[#071a0b]',
-    borderTint: 'border-white/[0.11]',
+    borderTint: 'border-zinc-200 dark:border-white/[0.11]',
   },
   error: {
     title: 'Error',
@@ -175,7 +175,7 @@ export const Toast: React.FC<ToastProps> = ({
       className="fixed top-3 inset-x-3 sm:inset-x-auto sm:top-5 sm:right-5 z-[110] sm:w-[348px] pointer-events-none"
     >
       <div
-        className={`toast-enter pointer-events-auto relative overflow-hidden rounded-lg bg-[#131317] border ${style.borderTint} shadow-[0_16px_40px_rgba(0,0,0,0.82)] pl-4 pr-3 py-2.5 sm:pl-5 sm:pr-3.5 sm:py-3 flex items-center gap-3`}
+        className={`toast-enter pointer-events-auto relative overflow-hidden rounded-lg bg-white border dark:bg-[#131317] ${style.borderTint} shadow-[0_16px_40px_rgba(15,23,42,0.16)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.82)] pl-4 pr-3 py-2.5 sm:pl-5 sm:pr-3.5 sm:py-3 flex items-center gap-3`}
       >
         {/* Left Solid Colored Vertical Accent Bar */}
         <span
@@ -185,17 +185,17 @@ export const Toast: React.FC<ToastProps> = ({
 
         {/* Solid Colored Circular Icon */}
         <div
-          className={`relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${style.circleBg} ${style.iconContrast} flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.35)]`}
+          className={`relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full ${style.circleBg} ${style.iconContrast} flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.2)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.35)]`}
         >
           {renderSolidCircleGlyph(coreVariant)}
         </div>
 
         {/* Title + Short Message */}
         <div className="relative z-10 min-w-0 flex-1">
-          <div className="font-title text-[13.5px] sm:text-[14.5px] font-bold text-white leading-tight tracking-[-0.01em]">
+          <div className="font-title text-[13.5px] sm:text-[14.5px] font-bold text-zinc-900 dark:text-white leading-tight tracking-[-0.01em]">
             {style.title}
           </div>
-          <p className="text-[12px] sm:text-[13px] font-medium text-zinc-300 leading-snug mt-0.5 truncate">
+          <p className="text-[12px] sm:text-[13px] font-medium text-zinc-600 dark:text-zinc-300 leading-snug mt-0.5 truncate">
             {formattedMessage}
           </p>
         </div>
@@ -205,7 +205,7 @@ export const Toast: React.FC<ToastProps> = ({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="relative z-10 w-7 h-7 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="relative z-10 w-7 h-7 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <X size={14} strokeWidth={2.4} />
         </button>

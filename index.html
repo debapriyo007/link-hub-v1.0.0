@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,6 +7,26 @@
     <link rel="shortcut icon" href="/favicon.svg?v=2" />
     <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
     <meta name="theme-color" content="#08090D" />
+    <script>
+      (function () {
+        try {
+          localStorage.removeItem('linkhub_theme_mode');
+          var root = document.documentElement;
+          root.classList.add('dark');
+          root.classList.remove('light');
+          root.removeAttribute('data-theme');
+          root.removeAttribute('data-theme-mode');
+          var savedAppTheme = localStorage.getItem('linkhub_app_theme');
+          var activeAppTheme = savedAppTheme === 'winter' ? 'winter' : 'default';
+          root.setAttribute('data-app-theme', activeAppTheme);
+          root.style.colorScheme = 'dark';
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute('content', activeAppTheme === 'winter' ? '#040a14' : '#08090D');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>LinkHub | Secure your links with us in a organized manner.</title>
     <meta name="description" content="LinkHub | Secure your links with us in a organized manner." />
     <meta property="og:title" content="LinkHub | Secure your links with us in a organized manner." />

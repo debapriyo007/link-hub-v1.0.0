@@ -192,7 +192,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
     };
 
     return (
-      <header className="sticky top-0 z-30 w-full bg-[#08090D]/95 backdrop-blur-md border-b border-white/[0.04] px-3.5 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5">
+      <header className="sticky top-0 z-30 w-full bg-[#F4F4F6]/92 dark:bg-[#08090D]/95 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.04] px-3.5 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 transition-colors">
         <input
           ref={avatarInputRef}
           type="file"
@@ -215,7 +215,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               }}
               aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMenuOpen}
-              className="w-10 h-10 -ml-1.5 rounded-lg text-white hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0"
+              className="w-10 h-10 -ml-1.5 rounded-lg text-zinc-800 hover:bg-zinc-900/[0.06] dark:text-white dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0"
             >
               <span className="relative w-6 h-6 flex items-center justify-center">
                 <span
@@ -257,9 +257,9 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 onOpenSearch();
               }}
               aria-label="Search bookmarks"
-              className="w-10 h-10 rounded-lg text-white/95 hover:text-[#FF9500] hover:bg-white/[0.06] active:bg-white/[0.08] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className="w-10 h-10 rounded-lg text-zinc-700 hover:text-[#d97706] hover:bg-zinc-900/[0.06] dark:text-white/95 dark:hover:text-[#FF9500] dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
             >
-              <HugeiconsIcon icon={Search01Icon} size={21} strokeWidth={2} />
+              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={2} />
             </button>
 
             {/* Notification Bell: Synchronized Recent Bookmarks Notification Center */}
@@ -273,15 +273,17 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               }}
               aria-label="Recent notifications"
               aria-expanded={notificationsOpen}
-              className={`relative w-10 h-10 rounded-lg hover:bg-white/[0.06] active:bg-white/[0.08] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                notificationsOpen ? 'text-[#FF9500] bg-white/[0.07]' : 'text-white/95 hover:text-[#FF9500]'
+              className={`relative w-10 h-10 rounded-lg hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                notificationsOpen
+                  ? 'text-[#d97706] bg-zinc-900/[0.07] dark:text-[#FF9500] dark:bg-white/[0.07]'
+                  : 'text-zinc-700 hover:text-[#d97706] dark:text-white/95 dark:hover:text-[#FF9500]'
               }`}
             >
-              <HugeiconsIcon icon={Notification02Icon} size={21} strokeWidth={2} />
+              <HugeiconsIcon icon={Notification02Icon} size={20} strokeWidth={2} />
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#08090D]"
+                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#F4F4F6] dark:ring-[#08090D]"
                 />
               )}
             </button>
@@ -297,7 +299,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 }}
                 aria-label={`Account menu (${initials})`}
                 aria-expanded={profileOpen}
-                className="h-9.5 pl-1.5 pr-2.5 rounded-lg bg-[#141418] hover:bg-[#1c1c22] border border-white/[0.14] flex items-center gap-2 shrink-0 active:scale-95 transition-all cursor-pointer"
+                className="h-10 pl-1.5 pr-2.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 dark:bg-[#141418] dark:hover:bg-[#1c1c22] dark:border-white/[0.14] flex items-center gap-2 shrink-0 active:scale-95 transition-all cursor-pointer shadow-xs dark:shadow-none"
               >
                 {user.photoURL && !avatarFailed ? (
                   <img
@@ -305,19 +307,19 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                     alt={resolvedName || 'Profile'}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="w-7 h-7 rounded-md object-cover border border-white/15 shrink-0"
+                    className="w-7 h-7 rounded-md object-cover border border-zinc-200 dark:border-white/15 shrink-0"
                   />
                 ) : (
                   <span className="w-7 h-7 rounded-md bg-[#ff9000] text-black flex items-center justify-center shrink-0">
                     <PiUserDuotone size={15} />
                   </span>
                 )}
-                <span className="text-[12px] font-bold tracking-wider uppercase text-zinc-100">
+                <span className="text-[12px] font-bold tracking-wider uppercase text-zinc-900 dark:text-zinc-100">
                   {initials}
                 </span>
                 <PiCaretDownBold
                   size={11}
-                  className={`text-zinc-400 transition-transform duration-200 ${
+                  className={`text-zinc-500 dark:text-zinc-400 transition-transform duration-200 ${
                     profileOpen ? 'rotate-180 text-[#ff9000]' : ''
                   }`}
                 />
@@ -327,13 +329,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 <div
                   role="menu"
                   aria-label="Account actions"
-                  className="absolute right-0 top-[calc(100%+8px)] w-60 rounded-lg bg-[#17171D] border border-[#303039] shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute right-0 top-[calc(100%+8px)] w-64 rounded-lg bg-white border border-zinc-200 shadow-[0_20px_48px_rgba(15,23,42,0.16)] dark:bg-[#17171D] dark:border-[#303039] dark:shadow-[0_20px_50px_rgba(0,0,0,0.92)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
                 >
-                  <div className="px-4 py-3.5 border-b border-white/[0.07]">
-                    <div className="font-title text-sm font-bold text-white truncate">
+                  <div className="px-4 py-3.5 border-b border-zinc-200 dark:border-white/[0.07]">
+                    <div className="font-title text-sm font-bold text-zinc-900 dark:text-white truncate">
                       {user.displayName || 'LinkHub User'}
                     </div>
-                    <div className="text-xs text-[#A5A5B5] truncate mt-0.5">
+                    <div className="text-xs text-zinc-500 dark:text-[#A5A5B5] truncate mt-0.5">
                       {user.email}
                     </div>
                   </div>
@@ -347,12 +349,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         playRetroClick();
                         avatarInputRef.current?.click();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-white hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:text-white dark:hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
                     >
                       <HugeiconsIcon
                         icon={Camera01Icon}
                         size={16}
-                        className="text-[#A5A5B5] shrink-0"
+                        className="text-zinc-500 dark:text-[#A5A5B5] shrink-0"
                       />
                       <span>{uploadingPhoto ? 'Uploading...' : 'Change Profile Photo'}</span>
                     </button>
@@ -365,12 +367,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         setProfileOpen(false);
                         onOpenScanQr();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-white hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:text-white dark:hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
                     >
                       <HugeiconsIcon
                         icon={QrCodeScanIcon}
                         size={16}
-                        className="text-[#A5A5B5] shrink-0"
+                        className="text-zinc-500 dark:text-[#A5A5B5] shrink-0"
                       />
                       <span>Scan QR / Share Code</span>
                     </button>
@@ -383,12 +385,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         setProfileOpen(false);
                         onOpenSettings();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-white hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:text-white dark:hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
                     >
                       <HugeiconsIcon
                         icon={Settings02Icon}
                         size={16}
-                        className="text-[#A5A5B5] shrink-0"
+                        className="text-zinc-500 dark:text-[#A5A5B5] shrink-0"
                       />
                       <span>Profile & Settings</span>
                     </button>
@@ -401,17 +403,17 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         setProfileOpen(false);
                         onLockVault();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-white hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-zinc-800 hover:bg-zinc-100 dark:text-white dark:hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
                     >
                       <HugeiconsIcon
                         icon={LockSync01Icon}
                         size={16}
-                        className="text-[#A5A5B5] shrink-0"
+                        className="text-zinc-500 dark:text-[#A5A5B5] shrink-0"
                       />
                       <span>Lock Vault</span>
                     </button>
 
-                    <div className="my-1 border-t border-white/[0.07]" />
+                    <div className="my-1 border-t border-zinc-200 dark:border-white/[0.07]" />
 
                     <button
                       type="button"
@@ -421,7 +423,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         setProfileOpen(false);
                         onSignOut();
                       }}
-                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-red-400 hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
+                      className="w-full px-3 py-2.5 rounded-lg text-left text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 flex items-center gap-2.5 cursor-pointer"
                     >
                       <HugeiconsIcon icon={Logout01Icon} size={16} className="shrink-0" />
                       <span>Sign Out</span>
@@ -442,26 +444,26 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               aria-modal="true"
               aria-label="Recent notifications"
               onClick={() => setNotificationsOpen(false)}
-              className="fixed inset-0 z-[75] md:hidden bg-black/75 backdrop-blur-sm flex flex-col justify-end animate-in fade-in duration-150"
+              className="fixed inset-0 z-[75] md:hidden bg-zinc-950/45 dark:bg-black/75 backdrop-blur-sm flex flex-col justify-end animate-in fade-in duration-150"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-h-[82dvh] bg-[#12131A] border-t border-white/[0.12] rounded-t-2xl shadow-[0_-16px_50px_rgba(0,0,0,0.92)] flex flex-col overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-6 duration-200"
+                className="w-full max-h-[82dvh] bg-white border-t border-zinc-200 shadow-[0_-16px_44px_rgba(15,23,42,0.16)] dark:bg-[#12131A] dark:border-white/[0.12] dark:shadow-[0_-16px_50px_rgba(0,0,0,0.92)] rounded-t-2xl flex flex-col overflow-hidden pb-[max(1rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-6 duration-200"
               >
                 {/* Sheet Drag Handle */}
                 <div className="flex justify-center pt-2.5 pb-1 shrink-0">
-                  <span aria-hidden="true" className="w-10 h-1 rounded-full bg-white/[0.18]" />
+                  <span aria-hidden="true" className="w-10 h-1 rounded-full bg-zinc-300 dark:bg-white/[0.18]" />
                 </div>
 
                 {/* Clean Two-Row Header */}
-                <div className="px-4 pt-2 pb-3 border-b border-white/[0.08] bg-[#101117] shrink-0">
+                <div className="px-4 pt-2 pb-3 border-b border-zinc-200 bg-zinc-50 dark:border-white/[0.08] dark:bg-[#101117] shrink-0">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-title text-[16px] font-bold text-white leading-tight whitespace-nowrap">
+                      <span className="font-title text-[16px] font-bold text-zinc-900 dark:text-white leading-tight whitespace-nowrap">
                         Notifications
                       </span>
                       {unreadCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FF453A]/18 text-[#FF5E54] border border-[#FF453A]/30 whitespace-nowrap shrink-0 tabular-nums">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FF453A]/15 text-[#D92D20] border border-[#FF453A]/30 dark:bg-[#FF453A]/18 dark:text-[#FF5E54] whitespace-nowrap shrink-0 tabular-nums">
                           {unreadCount} new
                         </span>
                       )}
@@ -471,14 +473,14 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                       type="button"
                       onClick={() => setNotificationsOpen(false)}
                       aria-label="Close notifications"
-                      className="w-9 h-9 rounded-lg text-[#A5A5B5] hover:text-white hover:bg-white/[0.08] active:bg-white/[0.12] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      className="w-9 h-9 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-200/70 dark:text-[#A5A5B5] dark:hover:text-white dark:hover:bg-white/[0.08] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >
                       <HugeiconsIcon icon={Cancel01Icon} size={18} />
                     </button>
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between gap-2 min-h-[36px]">
-                    <span className="text-[12px] text-[#9A9AAA] whitespace-nowrap tabular-nums">
+                    <span className="text-[12px] text-zinc-500 dark:text-[#9A9AAA] whitespace-nowrap tabular-nums">
                       {activeNotifications.length > 0
                         ? `Recent activity · ${activeNotifications.length} update${activeNotifications.length === 1 ? '' : 's'}`
                         : 'All caught up'}
@@ -490,7 +492,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                           <button
                             type="button"
                             onClick={handleMarkAllRead}
-                            className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.09] active:bg-white/[0.12] border border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                            className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-700 hover:text-zinc-950 bg-white hover:bg-zinc-100 border border-zinc-200 dark:text-zinc-200 dark:hover:text-white dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
                             title="Mark all notifications as read"
                           >
                             Mark read
@@ -499,7 +501,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                         <button
                           type="button"
                           onClick={handleClearAllNotifications}
-                          className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-300 hover:text-[#ff9000] bg-white/[0.05] hover:bg-white/[0.09] active:bg-white/[0.12] border border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
+                          className="min-h-[36px] px-3 rounded-lg text-[12px] font-semibold text-zinc-700 hover:text-[#d97706] bg-white hover:bg-zinc-100 border border-zinc-200 dark:text-zinc-300 dark:hover:text-[#ff9000] dark:bg-white/[0.05] dark:hover:bg-white/[0.09] dark:border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap"
                           title="Clear all notifications"
                         >
                           Clear all
@@ -510,14 +512,14 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 </div>
 
                 {/* Scrollable Feed / Empty State */}
-                <div className="flex-1 min-h-0 max-h-[56dvh] overflow-y-auto overscroll-contain divide-y divide-white/[0.06]">
+                <div className="flex-1 min-h-0 max-h-[56dvh] overflow-y-auto overscroll-contain divide-y divide-zinc-200/80 dark:divide-white/[0.06]">
                   {activeNotifications.map((link) => {
                     const isUnread = !readNotificationIds.has(link.id);
                     const domain = extractDomain(link.url);
                     return (
                       <div
                         key={link.id}
-                        className="group relative flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer"
+                        className="group relative flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-zinc-50 active:bg-zinc-100 dark:hover:bg-white/[0.04] dark:active:bg-white/[0.08] transition-colors cursor-pointer"
                         onClick={() => handleSelectNotification(link)}
                       >
                         <div className="flex items-start gap-3 min-w-0 flex-1">
@@ -530,12 +532,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                           <div className="min-w-0 flex-1">
                             <div
                               className={`text-[13.5px] font-semibold leading-snug truncate ${
-                                isUnread ? 'text-white' : 'text-zinc-300'
+                                isUnread ? 'text-zinc-950 dark:text-white' : 'text-zinc-600 dark:text-zinc-300'
                               }`}
                             >
                               {link.title}
                             </div>
-                            <div className="text-[12px] text-[#A5A5B5] mt-0.5 truncate">
+                            <div className="text-[12px] text-zinc-500 dark:text-[#A5A5B5] mt-0.5 truncate">
                               {domain} · Added {formatMobileRecentTime(link.createdAt, nowMs)}
                             </div>
                             {link.description ? (
@@ -551,7 +553,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                           onClick={(e) => handleDismissNotification(link.id, e)}
                           title="Dismiss notification"
                           aria-label="Dismiss notification"
-                          className="w-10 h-10 -mr-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.08] active:bg-white/[0.12] rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                          className="w-10 h-10 -mr-1.5 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-200/70 dark:hover:text-zinc-100 dark:hover:bg-white/[0.08] rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                         >
                           <HugeiconsIcon icon={Cancel01Icon} size={15} />
                         </button>
@@ -561,13 +563,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
 
                   {activeNotifications.length === 0 && (
                     <div className="px-6 py-12 flex flex-col items-center justify-center text-center gap-3">
-                      <div className="w-14 h-14 rounded-xl bg-white/[0.04] border border-white/[0.09] flex items-center justify-center text-[#FF9500]">
+                      <div className="w-14 h-14 rounded-xl bg-[#ff9000]/10 border border-[#ff9000]/25 dark:bg-white/[0.04] dark:border-white/[0.09] flex items-center justify-center text-[#d97706] dark:text-[#FF9500]">
                         <HugeiconsIcon icon={Notification02Icon} size={26} strokeWidth={1.8} />
                       </div>
-                      <div className="font-title text-[15px] font-bold text-white">
+                      <div className="font-title text-[15px] font-bold text-zinc-900 dark:text-white">
                         No notifications
                       </div>
-                      <p className="text-[12.5px] text-[#9A9AAA] leading-relaxed max-w-[260px]">
+                      <p className="text-[12.5px] text-zinc-500 dark:text-[#9A9AAA] leading-relaxed max-w-[260px]">
                         You&apos;re all caught up! When new bookmarks are added or shared, they&apos;ll appear here.
                       </p>
                     </div>
@@ -587,23 +589,23 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               aria-modal="true"
               aria-label={`Notification: ${selectedNotification.title}`}
               onClick={() => setSelectedNotification(null)}
-              className="fixed inset-0 z-[80] bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
+              className="fixed inset-0 z-[80] bg-zinc-950/45 dark:bg-black/75 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md bg-[#14151C] border-t sm:border border-white/[0.1] rounded-t-2xl sm:rounded-lg shadow-[0_-12px_40px_rgba(0,0,0,0.88)] pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-4 duration-200"
+                className="w-full max-w-md bg-white border-t sm:border border-zinc-200 shadow-[0_-12px_40px_rgba(15,23,42,0.16)] dark:bg-[#14151C] dark:border-white/[0.1] dark:shadow-[0_-12px_40px_rgba(0,0,0,0.88)] rounded-t-2xl sm:rounded-lg pb-[max(1.25rem,env(safe-area-inset-bottom))] animate-in slide-in-from-bottom-4 duration-200"
               >
                 {/* Android Sheet Handle */}
                 <div className="flex justify-center pt-2.5 pb-1 sm:hidden">
-                  <span aria-hidden="true" className="w-9 h-1 rounded-full bg-white/[0.18]" />
+                  <span aria-hidden="true" className="w-9 h-1 rounded-full bg-zinc-300 dark:bg-white/[0.18]" />
                 </div>
 
-                <div className="px-5 pt-3 pb-3.5 border-b border-white/[0.07] flex items-center justify-between gap-3">
+                <div className="px-5 pt-3 pb-3.5 border-b border-zinc-200 dark:border-white/[0.07] flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#FF9500]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#d97706] dark:text-[#FF9500]">
                       Bookmark Added
                     </div>
-                    <div className="text-[12px] text-zinc-400 mt-0.5">
+                    <div className="text-[12px] text-zinc-500 dark:text-zinc-400 mt-0.5">
                       Added {formatMobileRecentTime(selectedNotification.createdAt, nowMs)}
                     </div>
                   </div>
@@ -611,7 +613,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                     type="button"
                     onClick={() => setSelectedNotification(null)}
                     aria-label="Close notification details"
-                    className="w-9 h-9 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] active:bg-white/[0.1] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="w-9 h-9 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   >
                     <HugeiconsIcon icon={Cancel01Icon} size={18} />
                   </button>
@@ -619,20 +621,20 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
 
                 <div className="px-5 py-4 space-y-3.5">
                   <div>
-                    <h3 className="font-title text-[16px] font-bold text-white leading-snug">
+                    <h3 className="font-title text-[16px] font-bold text-zinc-900 dark:text-white leading-snug">
                       {selectedNotification.title}
                     </h3>
-                    <div className="text-[12px] text-zinc-400 mt-1">
+                    <div className="text-[12px] text-zinc-500 dark:text-zinc-400 mt-1">
                       {extractDomain(selectedNotification.url)}
                     </div>
                   </div>
 
-                  <div className="px-3.5 py-2.5 rounded-lg bg-[#0B0C10] border border-white/[0.08] font-mono text-[12px] text-[#FF9500] break-all">
+                  <div className="px-3.5 py-2.5 rounded-lg bg-zinc-100 border border-zinc-200 dark:bg-[#0B0C10] dark:border-white/[0.08] font-mono text-[12px] text-[#b45309] dark:text-[#FF9500] break-all">
                     {selectedNotification.url}
                   </div>
 
                   {selectedNotification.description ? (
-                    <p className="text-[13px] text-zinc-300 leading-relaxed">
+                    <p className="text-[13px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
                       {selectedNotification.description}
                     </p>
                   ) : null}
@@ -642,7 +644,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                       {selectedNotification.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11px] text-zinc-300"
+                          className="px-2 py-0.5 rounded-md bg-zinc-100 border border-zinc-200 text-[11px] text-zinc-700 dark:bg-white/[0.05] dark:border-white/[0.08] dark:text-zinc-300"
                         >
                           #{tag}
                         </span>
@@ -666,7 +668,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                   <button
                     type="button"
                     onClick={() => handleCopyNotificationUrl(selectedNotification.url)}
-                    className="h-11 px-4 rounded-lg bg-[#1B1C25] hover:bg-[#222430] border border-white/[0.1] active:bg-white/[0.1] text-zinc-100 font-medium text-[13.5px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    className="h-11 px-4 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-zinc-800 dark:bg-[#1B1C25] dark:hover:bg-[#222430] dark:border-white/[0.1] dark:text-zinc-100 font-medium text-[13.5px] flex items-center justify-center transition-colors cursor-pointer shrink-0"
                   >
                     Copy URL
                   </button>

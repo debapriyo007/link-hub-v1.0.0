@@ -10,6 +10,7 @@ import {
   Key01Icon,
   LockSync01Icon,
   Logout01Icon,
+  PaintBoardIcon,
   QrCodeIcon,
   SecurityCheckIcon,
   ShieldKeyIcon,
@@ -19,9 +20,13 @@ import {
   VolumeHighIcon,
 } from '@hugeicons/core-free-icons';
 import { GlassSelect } from '../ui/GlassSelect.tsx';
+import { ToastVariant } from '../ui/Toast.tsx';
+import { ThemeGalleryPanel } from '../ThemeGalleryPanel.tsx';
+import { useAppTheme } from '../AppThemeProvider.tsx';
+import { getAppThemeDefinition } from '../../utils/appThemes.ts';
 import { playRetroClick } from '../../utils/sound.ts';
 
-export type MobileSettingsSubView = 'root' | 'account' | 'security';
+export type MobileSettingsSubView = 'root' | 'account' | 'security' | 'themes';
 
 interface MobileAndroidSettingsProps {
   subView: MobileSettingsSubView;
@@ -72,6 +77,7 @@ interface MobileAndroidSettingsProps {
   onExportClick: () => void;
   onScanQrClick?: () => void;
   onSignOut: () => void;
+  onShowToast?: (message: string, variant?: ToastVariant) => void;
 }
 
 export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
@@ -123,7 +129,11 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
   onExportClick,
   onScanQrClick,
   onSignOut,
+  onShowToast,
 }) => {
+  const { appTheme } = useAppTheme();
+  const activeThemeDef = getAppThemeDefinition(appTheme);
+
   // Support Android hardware / gesture back inside sub-pages
   useEffect(() => {
     if (subView === 'root') return;
@@ -190,6 +200,36 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
   };
 
   const timezoneShort = timezone.split(' ')[0] || timezone;
+
+  /* ======================================================================
+     SUB-SCREEN: THEMES & APPEARANCE
+     ====================================================================== */
+  if (subView === 'themes') {
+    return (
+      <div
+        data-mobile-settings-view="themes"
+        className="md:hidden w-full h-[100dvh] flex flex-col bg-[#08090D] text-white"
+      >
+        <header className="h-14 px-2 pt-[env(safe-area-inset-top)] border-b border-white/[0.07] bg-[#0B0C11] flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={navigateBackToRoot}
+            aria-label="Back to Settings"
+            className="w-11 h-11 rounded-lg text-zinc-200 active:bg-white/[0.08] flex items-center justify-center shrink-0 touch-manipulation"
+          >
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={21} strokeWidth={2} />
+          </button>
+          <h1 className="font-title text-[18px] font-bold text-white tracking-tight truncate">
+            Themes
+          </h1>
+        </header>
+
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-10">
+          <ThemeGalleryPanel compact onShowToast={onShowToast} />
+        </div>
+      </div>
+    );
+  }
 
   /* ======================================================================
      SUB-SCREEN 1: ACCOUNT & PROFILE
@@ -710,6 +750,45 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
                   </div>
                   <div className="text-[12px] text-[#9A9AAA] truncate mt-0.5">
                     Require PIN to view your links
+                  </div>
+                </div>
+              </div>
+              <HugeiconsIcon
+                icon={ArrowRight01Icon}
+                size={17}
+                strokeWidth={2}
+                className="text-zinc-500 shrink-0"
+              />
+            </button>
+          </div>
+        </section>
+
+        {/* Group: Appearance & Themes */}
+        <section>
+          <h2 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#FF9500] px-1 mb-2">
+            Appearance
+          </h2>
+          <div className="rounded-xl bg-[#13141B] border border-white/[0.08] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                playRetroClick();
+                onChangeSubView('themes');
+              }}
+              className="w-full px-3.5 py-3.5 flex items-center justify-between gap-3 text-left active:bg-white/[0.05] transition-colors cursor-pointer touch-manipulation"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                {renderRowLeadingIcon(PaintBoardIcon)}
+                <div className="min-w-0">
+                  <div className="font-title text-[14px] font-semibold text-white">
+                    Themes
+                  </div>
+                  <div className="text-[12px] text-[#9A9AAA] truncate mt-0.5 flex items-center gap-1.5">
+                    <span
+                      className="w-2 h-2 rounded-full inline-block shrink-0"
+                      style={{ backgroundColor: activeThemeDef.accentHex }}
+                    />
+                    <span>{activeThemeDef.name}</span>
                   </div>
                 </div>
               </div>

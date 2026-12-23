@@ -9,7 +9,7 @@ import {
   LinkSquare01Icon,
   Tag01Icon,
   CopyIcon,
-  StarIcon,
+  FavouriteIcon,
 } from '@hugeicons/core-free-icons';
 import { Category, LinkItem } from '../../types.ts';
 import {
@@ -50,7 +50,7 @@ const SearchResultFavicon: React.FC<{ link: LinkItem }> = ({ link }) => {
   return (
     <div
       className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 overflow-hidden border ${
-        src ? 'bg-white border-white/15' : 'bg-[#202027] border-[#303039] text-[#FF9500]'
+        src ? 'bg-white border-zinc-200 dark:border-white/15' : 'bg-zinc-100 border-zinc-200 text-[#d97706] dark:bg-[#202027] dark:border-[#303039] dark:text-[#FF9500]'
       }`}
     >
       {src ? (
@@ -186,16 +186,16 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Search bookmarks"
-      className="fixed inset-0 z-50 bg-[#08090D] text-white flex flex-col animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-[#F4F4F6] text-zinc-900 dark:bg-[#08090D] dark:text-white flex flex-col animate-in fade-in duration-150"
     >
       {/* Native Android Material 3 Integrated Search Bar Header */}
-      <div className="px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-white/[0.07] bg-[#0B0C11] shrink-0">
+      <div className="px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-zinc-200 bg-white dark:border-white/[0.07] dark:bg-[#0B0C11] shrink-0">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (query.trim()) commitRecentSearch(query);
           }}
-          className="relative w-full h-12 flex items-center bg-[#17171D] border border-[#2E2E38] focus-within:border-[#FF9500]/80 rounded-lg pl-1 pr-1.5 gap-1 transition-colors"
+          className="relative w-full h-12 flex items-center bg-zinc-100 border border-zinc-200 dark:bg-[#17171D] dark:border-[#2E2E38] focus-within:border-[#FF9500]/80 rounded-lg pl-1 pr-1.5 gap-1 transition-colors"
         >
           {/* Integrated Leading Android Back Button */}
           <button
@@ -205,7 +205,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
               handleClose();
             }}
             aria-label="Back to home"
-            className="w-10 h-10 rounded-lg text-zinc-200 hover:text-white active:bg-white/[0.09] active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer touch-manipulation"
+            className="w-10 h-10 rounded-lg text-zinc-700 hover:text-zinc-950 active:bg-zinc-200 dark:text-zinc-200 dark:hover:text-white dark:active:bg-white/[0.09] active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer touch-manipulation"
           >
             <HugeiconsIcon icon={LessThanIcon} size={20} strokeWidth={2.1} />
           </button>
@@ -219,7 +219,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search bookmarks, domains, tags..."
             aria-label="Search bookmarks input"
-            className="w-full min-w-0 h-full bg-transparent pl-0.5 pr-1 text-[14.5px] text-white placeholder:text-[#7E7E8E] outline-none caret-[#FF9500] [&::-webkit-search-cancel-button]:hidden"
+            className="w-full min-w-0 h-full bg-transparent pl-0.5 pr-1 text-[14.5px] text-zinc-900 placeholder:text-zinc-500 dark:text-white dark:placeholder:text-[#7E7E8E] outline-none caret-[#FF9500] [&::-webkit-search-cancel-button]:hidden"
           />
 
           {/* Trailing Action: Clear Button when typing, Subtle Search Indicator when empty */}
@@ -232,14 +232,14 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                 inputRef.current?.focus();
               }}
               aria-label="Clear search query"
-              className="w-9 h-9 rounded-lg text-zinc-300 hover:text-white active:bg-white/[0.09] active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer touch-manipulation"
+              className="w-9 h-9 rounded-lg text-zinc-600 hover:text-zinc-950 active:bg-zinc-200 dark:text-zinc-300 dark:hover:text-white dark:active:bg-white/[0.09] active:scale-95 flex items-center justify-center shrink-0 transition-all cursor-pointer touch-manipulation"
             >
               <HugeiconsIcon icon={Cancel01Icon} size={17} strokeWidth={2.1} />
             </button>
           ) : (
             <span
               aria-hidden="true"
-              className="w-9 h-9 flex items-center justify-center text-[#6E6E7E] shrink-0 pointer-events-none"
+              className="w-9 h-9 flex items-center justify-center text-zinc-400 dark:text-[#6E6E7E] shrink-0 pointer-events-none"
             >
               <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={1.9} />
             </span>
@@ -276,7 +276,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                   className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#FF9500] border-[#FF9500] text-[#08090D] font-bold'
-                      : 'bg-[#17171D] border-[#2C2C35] text-zinc-200 font-medium'
+                      : 'bg-white border-zinc-200 text-zinc-700 dark:bg-[#17171D] dark:border-[#2C2C35] dark:text-zinc-200 font-medium'
                   }`}
                 >
                   {'icon' in item && item.icon && (
@@ -297,14 +297,14 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
         {popularTags.length > 0 && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8E8E9E]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-zinc-500 dark:text-[#8E8E9E]">
                 Tags
               </span>
               {selectedTag && (
                 <button
                   type="button"
                   onClick={() => setSelectedTag(null)}
-                  className="text-[11px] font-semibold text-[#FF9500] cursor-pointer"
+                  className="text-[11px] font-semibold text-[#d97706] dark:text-[#FF9500] cursor-pointer"
                 >
                   Clear tag
                 </button>
@@ -323,8 +323,8 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                     }}
                     className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-full text-[11.5px] whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#FF9500]/20 border-[#FF9500] text-[#FF9500] font-semibold'
-                        : 'bg-[#17171D] border-[#2C2C35] text-[#C6C6D4]'
+                        ? 'bg-[#FF9500]/20 border-[#FF9500] text-[#b45309] dark:text-[#FF9500] font-semibold'
+                        : 'bg-white border-zinc-200 text-zinc-700 dark:bg-[#17171D] dark:border-[#2C2C35] dark:text-[#C6C6D4]'
                     }`}
                   >
                     <HugeiconsIcon icon={Tag01Icon} size={11.5} />
@@ -340,13 +340,13 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
         {!query.trim() && recentSearches.length > 0 && (
           <div className="space-y-2">
             <div className="flex items-center justify-between px-0.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8E8E9E]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-zinc-500 dark:text-[#8E8E9E]">
                 Recent Searches
               </span>
               <button
                 type="button"
                 onClick={handleClearRecent}
-                className="text-[11px] font-medium text-[#A5A5B5] hover:text-white cursor-pointer"
+                className="text-[11px] font-medium text-zinc-500 hover:text-zinc-950 dark:text-[#A5A5B5] dark:hover:text-white cursor-pointer"
               >
                 Clear
               </button>
@@ -360,9 +360,9 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                     playRetroClick();
                     setQuery(term);
                   }}
-                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#17171D] border border-[#2C2C35] text-xs text-zinc-200 hover:border-[#FF9500]/50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-white border border-zinc-200 text-xs text-zinc-700 dark:bg-[#17171D] dark:border-[#2C2C35] dark:text-zinc-200 hover:border-[#FF9500]/50 cursor-pointer"
                 >
-                  <HugeiconsIcon icon={Clock01Icon} size={13} className="text-[#8F8FA0]" />
+                  <HugeiconsIcon icon={Clock01Icon} size={13} className="text-zinc-400 dark:text-[#8F8FA0]" />
                   <span>{term}</span>
                 </button>
               ))}
@@ -373,7 +373,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
         {/* Live Search Results */}
         <div className="space-y-2">
           <div className="flex items-center justify-between px-0.5">
-            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8E8E9E]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-zinc-500 dark:text-[#8E8E9E]">
               {query.trim() || selectedCategory !== 'all' || selectedTag
                 ? `Results (${results.length})`
                 : `Quick Access (${Math.min(results.length, 12)})`}
@@ -381,11 +381,11 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
           </div>
 
           {results.length === 0 ? (
-            <div className="rounded-2xl bg-[#17171D] border border-[#2B2B35] p-6 text-center space-y-2">
-              <div className="font-title text-sm font-bold text-white">
+            <div className="rounded-2xl bg-white border border-zinc-200 dark:bg-[#17171D] dark:border-[#2B2B35] p-6 text-center space-y-2">
+              <div className="font-title text-sm font-bold text-zinc-900 dark:text-white">
                 No matching bookmarks
               </div>
-              <p className="text-xs text-[#A5A5B5]">
+              <p className="text-xs text-zinc-500 dark:text-[#A5A5B5]">
                 Try a different keyword or reset your category and tag filters.
               </p>
               {(query || selectedCategory !== 'all' || selectedTag) && (
@@ -410,7 +410,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                 return (
                   <div
                     key={link.id}
-                    className="rounded-2xl bg-[#17171D] border border-[#2B2B35] p-3 flex items-center justify-between gap-2.5"
+                    className="rounded-2xl bg-white border border-zinc-200 dark:bg-[#17171D] dark:border-[#2B2B35] p-3 flex items-center justify-between gap-2.5 shadow-xs dark:shadow-none"
                   >
                     <button
                       type="button"
@@ -419,15 +419,15 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                     >
                       <SearchResultFavicon link={link} />
                       <div className="min-w-0 flex-1">
-                        <div className="font-title text-[13.5px] font-bold text-white truncate">
+                        <div className="font-title text-[13.5px] font-bold text-zinc-900 dark:text-white truncate">
                           {link.title}
                         </div>
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#A5A5B5] mt-0.5 min-w-0">
+                        <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-[#A5A5B5] mt-0.5 min-w-0">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#FF9500] shrink-0" />
                           <span className="truncate">
                             {cat ? formatCategoryName(cat.name) : 'General'}
                           </span>
-                          <span aria-hidden="true" className="text-[#5E5E6E]">
+                          <span aria-hidden="true" className="text-zinc-400 dark:text-[#5E5E6E]">
                             ·
                           </span>
                           <span className="font-mono truncate">{domain}</span>
@@ -446,11 +446,11 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                           link.isFavorite ? `Unfavorite ${link.title}` : `Favorite ${link.title}`
                         }
                         className={`w-8 h-8 rounded-full flex items-center justify-center cursor-pointer ${
-                          link.isFavorite ? 'text-[#FF9500]' : 'text-[#A5A5B5]'
+                          link.isFavorite ? 'text-[#FF9500]' : 'text-zinc-500 dark:text-[#A5A5B5]'
                         }`}
                       >
                         <HugeiconsIcon
-                          icon={StarIcon}
+                          icon={FavouriteIcon}
                           size={15.5}
                           strokeWidth={link.isFavorite ? 2.2 : 1.85}
                           className={link.isFavorite ? '[&_path]:fill-[#FF9500]' : ''}
@@ -463,7 +463,7 @@ export const MobileSearchScreen: React.FC<MobileSearchScreenProps> = ({
                           onCopyUrl(link.url);
                         }}
                         aria-label={`Copy ${link.title} URL`}
-                        className="w-8 h-8 rounded-full text-[#A5A5B5] hover:text-white flex items-center justify-center cursor-pointer"
+                        className="w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 dark:text-[#A5A5B5] dark:hover:text-white flex items-center justify-center cursor-pointer"
                       >
                         <HugeiconsIcon icon={CopyIcon} size={15} strokeWidth={1.85} />
                       </button>

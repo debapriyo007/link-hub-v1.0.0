@@ -20,8 +20,12 @@
 }
 
 @layer base {
-  :root {
+  :root,
+  .dark {
+    color-scheme: dark;
     --background: #09090b;
+    --surface: #141418;
+    --surface-elevated: #18181f;
     --foreground: #ffffff;
     --card-bg: rgba(24, 24, 27, 0.62);
     --card-border: rgba(255, 255, 255, 0.09);
@@ -35,24 +39,388 @@
     --danger: #ef4444;
     --muted: #a1a1aa;
     --muted-bg: rgba(34, 34, 38, 0.65);
+    --ambient-bg: #08080a;
+    --ambient-glow-1: rgba(255, 144, 0, 0.08);
+    --ambient-glow-2: rgba(255, 140, 0, 0.028);
+    --ambient-glow-3: rgba(255, 144, 0, 0.036);
+    --glass-panel-bg: rgba(18, 18, 22, 0.82);
+    --glass-panel-border: rgba(255, 255, 255, 0.09);
+    --glass-panel-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+    --glass-sidebar-bg: rgba(15, 15, 19, 0.78);
+    --glass-sidebar-border: rgba(255, 255, 255, 0.08);
+    --glass-sidebar-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+    --glass-card-bg: rgba(19, 19, 23, 0.76);
+    --glass-card-border: rgba(255, 255, 255, 0.08);
+    --glass-card-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    --glass-input-bg: rgba(21, 21, 26, 0.82);
+    --glass-input-border: rgba(255, 255, 255, 0.1);
+    --scroll-track: #09090b;
+    --scroll-thumb: #2e2e2e;
+
+    /* Extensible theme tokens (Default: Obsidian Amber) */
+    --theme-accent: #ff9000;
+    --theme-accent-hover: #ffa31a;
+    --theme-accent-active: #e58600;
+    --theme-accent-soft-text: #c96e00;
+    --theme-accent-rgb: 255, 144, 0;
+    --theme-accent-fg: #000000;
+    --theme-tint-surface: #231f18;
+    --theme-tint-surface-85: rgba(35, 27, 14, 0.85);
+    --theme-tint-surface-90: rgba(38, 30, 17, 0.9);
+    --hero-ambient-gradient: radial-gradient(
+      ellipse 85% 90% at 85% 20%,
+      rgba(255, 144, 0, 0.22) 0%,
+      rgba(120, 62, 10, 0.12) 45%,
+      rgba(13, 14, 21, 1) 100%
+    );
   }
 
-  .light {
-    --background: #f4f4f5;
-    --foreground: #111111;
-    --card-bg: rgba(255, 255, 255, 0.78);
-    --card-border: rgba(0, 0, 0, 0.08);
-    --divider: #e4e4e7;
-    --primary: #ff9000;
-    --primary-hover: #ffa31a;
-    --primary-foreground: #000000;
-    --secondary: #e4e4e7;
-    --success: #16a34a;
-    --warning: #ff9000;
-    --danger: #dc2626;
-    --muted: #71717a;
-    --muted-bg: #f4f4f5;
+  /* =====================================================================
+     WINTER FROST SEASONAL THEME
+     To add future themes, duplicate this block with a new data-app-theme
+     attribute and add one matching entry in src/utils/appThemes.ts.
+     ===================================================================== */
+  html[data-app-theme="winter"],
+  html[data-app-theme="winter"].dark {
+    --background: #040a14;
+    --surface: #0a1424;
+    --surface-elevated: #0f1c31;
+    --foreground: #f0f9ff;
+    --card-bg: rgba(12, 24, 42, 0.68);
+    --card-border: rgba(186, 230, 253, 0.13);
+    --divider: rgba(186, 230, 253, 0.1);
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --primary-foreground: #04101f;
+    --warning: #38bdf8;
+    --muted: #94a3b8;
+    --muted-bg: rgba(16, 30, 52, 0.72);
+    --ambient-bg: #040a14;
+    --ambient-glow-1: rgba(56, 189, 248, 0.14);
+    --ambient-glow-2: rgba(186, 230, 253, 0.06);
+    --ambient-glow-3: rgba(14, 165, 233, 0.09);
+    --glass-panel-bg: rgba(9, 19, 34, 0.84);
+    --glass-panel-border: rgba(186, 230, 253, 0.14);
+    --glass-panel-shadow: 0 18px 46px rgba(2, 8, 20, 0.78), 0 0 0 1px rgba(125, 211, 252, 0.04);
+    --glass-sidebar-bg: rgba(7, 15, 28, 0.82);
+    --glass-sidebar-border: rgba(186, 230, 253, 0.13);
+    --glass-sidebar-shadow: 0 14px 38px rgba(2, 8, 20, 0.64);
+    --glass-card-bg: rgba(11, 22, 38, 0.78);
+    --glass-card-border: rgba(186, 230, 253, 0.13);
+    --glass-card-shadow: 0 10px 28px rgba(2, 8, 20, 0.48);
+    --glass-input-bg: rgba(12, 24, 42, 0.84);
+    --glass-input-border: rgba(186, 230, 253, 0.16);
+    --scroll-track: #040a14;
+    --scroll-thumb: #1e3a5f;
+
+    --theme-accent: #38bdf8;
+    --theme-accent-hover: #7dd3fc;
+    --theme-accent-active: #0ea5e9;
+    --theme-accent-soft-text: #7dd3fc;
+    --theme-accent-rgb: 56, 189, 248;
+    --theme-accent-fg: #04101f;
+    --theme-tint-surface: #0d2238;
+    --theme-tint-surface-85: rgba(11, 28, 48, 0.85);
+    --theme-tint-surface-90: rgba(12, 32, 54, 0.9);
+    --hero-ambient-gradient: radial-gradient(
+      ellipse 88% 92% at 82% 16%,
+      rgba(56, 189, 248, 0.28) 0%,
+      rgba(14, 116, 144, 0.16) 44%,
+      rgba(6, 15, 30, 1) 100%
+    );
   }
+}
+
+/* =========================================================================
+   UNIVERSAL NON-DEFAULT THEME ACCENT & SURFACE REMAPPING
+   Unlayered so it overrides Tailwind v4 @layer utilities cleanly without
+   rewriting every component. Applies to Winter Frost and all future themes.
+   ========================================================================= */
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\],
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:bg-\[\#ff9000\] {
+  background-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/10 {
+  background-color: rgba(var(--theme-accent-rgb), 0.1);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/12 {
+  background-color: rgba(var(--theme-accent-rgb), 0.12);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/14,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\]\/14 {
+  background-color: rgba(var(--theme-accent-rgb), 0.14);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/15,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\]\/15 {
+  background-color: rgba(var(--theme-accent-rgb), 0.15);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/16,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\]\/16 {
+  background-color: rgba(var(--theme-accent-rgb), 0.16);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/18 {
+  background-color: rgba(var(--theme-accent-rgb), 0.18);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/20,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\]\/20,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:bg-\[\#ff9000\]\/20 {
+  background-color: rgba(var(--theme-accent-rgb), 0.2);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\]\/70 {
+  background-color: rgba(var(--theme-accent-rgb), 0.7);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:bg-\[\#231F18\] {
+  background-color: var(--theme-tint-surface);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#231b0e\]\/85 {
+  background-color: var(--theme-tint-surface-85);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#261E11\]\/90 {
+  background-color: var(--theme-tint-surface-90);
+}
+
+/* Hover & active backgrounds */
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ffa31a\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#FFA31A\]:hover {
+  background-color: var(--theme-accent-hover);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:bg-\[\#ff9000\]:hover {
+  background-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/10:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.1);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/15:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:bg-\[\#ff9000\]\/15:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.15);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/18:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.18);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/22:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.22);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/25:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.25);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:bg-\[\#ff9000\]\/30:hover {
+  background-color: rgba(var(--theme-accent-rgb), 0.3);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .active\:bg-\[\#e58600\]:active {
+  background-color: var(--theme-accent-active);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .active\:bg-\[\#ff9000\]:active,
+html[data-app-theme]:not([data-app-theme="default"]) .active\:bg-\[\#FF9500\]:active {
+  background-color: var(--theme-accent);
+}
+
+/* Text colors */
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#FF9500\],
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:text-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:text-\[\#FF9500\] {
+  color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#ff9000\]\/80 {
+  color: rgba(var(--theme-accent-rgb), 0.82);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#ff9000\]\/90 {
+  color: rgba(var(--theme-accent-rgb), 0.92);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#c96e00\],
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#c26a00\],
+html[data-app-theme]:not([data-app-theme="default"]) .text-\[\#b45309\] {
+  color: var(--theme-accent-soft-text);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:text-\[\#ff9000\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:text-\[\#FF9500\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:text-\[\#ff9000\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:text-\[\#FF9500\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .group:hover .group-hover\:text-\[\#ff9000\] {
+  color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:text-\[\#ffa31a\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:text-\[\#c96e00\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:text-\[\#b45309\]:hover {
+  color: var(--theme-accent-hover);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .active\:text-\[\#ff9000\]:active,
+html[data-app-theme]:not([data-app-theme="default"]) .active\:text-\[\#FF9500\]:active,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:active\:text-\[\#ff9000\]:active,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:active\:text-\[\#FF9500\]:active {
+  color: var(--theme-accent);
+}
+
+/* Contrast foreground on solid accent buttons */
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\].text-black,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\].text-black,
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\].text-\[\#08090D\],
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#FF9500\].text-\[\#08090D\],
+html[data-app-theme]:not([data-app-theme="default"]) .bg-\[\#ff9000\].text-\[\#09090b\] {
+  color: var(--theme-accent-fg);
+}
+
+/* Border colors */
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#FF9500\] {
+  border-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/25,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:border-\[\#ff9000\]\/25 {
+  border-color: rgba(var(--theme-accent-rgb), 0.25);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/30,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:border-\[\#ff9000\]\/30 {
+  border-color: rgba(var(--theme-accent-rgb), 0.3);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/35 {
+  border-color: rgba(var(--theme-accent-rgb), 0.35);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/40 {
+  border-color: rgba(var(--theme-accent-rgb), 0.4);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/45,
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#FF9500\]\/45 {
+  border-color: rgba(var(--theme-accent-rgb), 0.45);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/55,
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#FF9500\]\/55,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:border-\[\#FF9500\]\/55 {
+  border-color: rgba(var(--theme-accent-rgb), 0.55);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/60,
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#FF9500\]\/60 {
+  border-color: rgba(var(--theme-accent-rgb), 0.6);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/65,
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#FF9500\]\/65 {
+  border-color: rgba(var(--theme-accent-rgb), 0.65);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .border-\[\#ff9000\]\/70 {
+  border-color: rgba(var(--theme-accent-rgb), 0.7);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .focus\:border-\[\#ff9000\]:focus,
+html[data-app-theme]:not([data-app-theme="default"]) .focus\:border-\[\#FF9500\]:focus,
+html[data-app-theme]:not([data-app-theme="default"]) .focus-within\:border-\[\#ff9000\]:focus-within,
+html[data-app-theme]:not([data-app-theme="default"]) .active\:border-\[\#ff9000\]:active,
+html[data-app-theme]:not([data-app-theme="default"]) .active\:border-\[\#FF9500\]:active {
+  border-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/40:hover {
+  border-color: rgba(var(--theme-accent-rgb), 0.4);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/45:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:border-\[\#ff9000\]\/45:hover {
+  border-color: rgba(var(--theme-accent-rgb), 0.45);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/50:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#FF9500\]\/50:hover {
+  border-color: rgba(var(--theme-accent-rgb), 0.5);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/55:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .dark\:hover\:border-\[\#ff9000\]\/55:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .active\:border-\[\#FF9500\]\/55:active,
+html[data-app-theme]:not([data-app-theme="default"]) .group:hover .group-hover\:border-\[\#ff9000\]\/55 {
+  border-color: rgba(var(--theme-accent-rgb), 0.55);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/60:hover {
+  border-color: rgba(var(--theme-accent-rgb), 0.6);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:border-\[\#ff9000\]\/65:hover,
+html[data-app-theme]:not([data-app-theme="default"]) .group:hover .group-hover\:border-\[\#ff9000\]\/65 {
+  border-color: rgba(var(--theme-accent-rgb), 0.65);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .focus-within\:border-\[\#FF9500\]\/80:focus-within {
+  border-color: rgba(var(--theme-accent-rgb), 0.8);
+}
+
+/* Fill, caret, accent, decoration, ring, shadow */
+html[data-app-theme]:not([data-app-theme="default"]) .fill-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .fill-\[\#FF9500\],
+html[data-app-theme]:not([data-app-theme="default"]) .\[\&_path\]\:fill-\[\#ff9000\] path,
+html[data-app-theme]:not([data-app-theme="default"]) .\[\&_path\]\:fill-\[\#FF9500\] path {
+  fill: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .caret-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .caret-\[\#FF9500\] {
+  caret-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .accent-\[\#ff9000\] {
+  accent-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .hover\:decoration-\[\#ff9000\]\/60:hover {
+  text-decoration-color: rgba(var(--theme-accent-rgb), 0.6);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .ring-\[\#ff9000\],
+html[data-app-theme]:not([data-app-theme="default"]) .focus\:ring-\[\#ff9000\]:focus,
+html[data-app-theme]:not([data-app-theme="default"]) .focus-visible\:ring-\[\#ff9000\]:focus-visible {
+  --tw-ring-color: var(--theme-accent);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .ring-\[\#ff9000\]\/30 {
+  --tw-ring-color: rgba(var(--theme-accent-rgb), 0.3);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .focus\:ring-\[\#ff9000\]\/20:focus,
+html[data-app-theme]:not([data-app-theme="default"]) .focus-within\:ring-\[\#ff9000\]\/20:focus-within {
+  --tw-ring-color: rgba(var(--theme-accent-rgb), 0.2);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .shadow-\[\#ff9000\]\/15 {
+  --tw-shadow-color: rgba(var(--theme-accent-rgb), 0.15);
+}
+html[data-app-theme]:not([data-app-theme="default"]) .shadow-\[\#ff9000\]\/25 {
+  --tw-shadow-color: rgba(var(--theme-accent-rgb), 0.25);
+}
+
+/* Cool frosted tint for key dark obsidian modal/card/header shells in Winter Frost */
+html[data-app-theme="winter"] .bg-\[\#121215\],
+html[data-app-theme="winter"] .bg-\[\#111115\],
+html[data-app-theme="winter"] .bg-\[\#121216\],
+html[data-app-theme="winter"] .bg-\[\#0c0c10\],
+html[data-app-theme="winter"] .bg-\[\#0B0C11\],
+html[data-app-theme="winter"] .bg-\[\#08090D\],
+html[data-app-theme="winter"] .dark\:bg-\[\#08090D\] {
+  background-color: #07111f;
+}
+html[data-app-theme="winter"] .bg-\[\#13141B\],
+html[data-app-theme="winter"] .bg-\[\#15151a\]\/80,
+html[data-app-theme="winter"] .bg-\[\#15151a\]\/85,
+html[data-app-theme="winter"] .bg-\[\#17171e\] {
+  background-color: rgba(12, 26, 46, 0.84);
+}
+html[data-app-theme="winter"] .bg-\[\#0c0d10\]\/85 {
+  background-color: rgba(6, 15, 28, 0.9);
+}
+html[data-app-theme="winter"] .bg-\[\#15151a\]\/80:hover,
+html[data-app-theme="winter"] .hover\:bg-\[\#191920\]:hover {
+  background-color: rgba(16, 34, 58, 0.9);
+}
+html[data-app-theme="winter"] .shadow-\[0_0_12px_rgba\(255\,144\,0\,0\.35\)\],
+html[data-app-theme="winter"] .shadow-\[0_0_8px_rgba\(255\,149\,0\,0\.7\)\],
+html[data-app-theme="winter"] .shadow-\[0_6px_24px_rgba\(255\,149\,0\,0\.42\)\],
+html[data-app-theme="winter"] .shadow-\[0_10px_28px_rgba\(255\,144\,0\,0\.34\)\],
+html[data-app-theme="winter"] .shadow-\[0_6px_18px_rgba\(255\,144\,0\,0\.22\)\] {
+  box-shadow: 0 6px 24px rgba(56, 189, 248, 0.34);
+}
+html[data-app-theme="winter"] .shadow-\[0_0_20px_rgba\(255\,144\,0\,0\.08\)\] {
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
+}
+html[data-app-theme="winter"] .dark\:ring-\[\#08090D\] {
+  --tw-ring-color: #07111f;
+}
+
+/* Smooth circular View Transition for theme switching */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 9999;
 }
 
 body {
@@ -120,70 +488,191 @@ textarea::placeholder,
   text-rendering: geometricPrecision;
 }
 
-/* Subtle Obsidian & Warm Amber Background Effect */
+/* Obsidian & Theme-Aware Ambient Background */
 .vault-ambient-bg {
-  background-color: #08080a;
+  background-color: var(--ambient-bg);
   background-image:
     radial-gradient(
       ellipse 52% 40% at 16% 10%,
-      rgba(255, 144, 0, 0.08) 0%,
-      rgba(204, 102, 0, 0.036) 36%,
-      rgba(120, 56, 0, 0.012) 60%,
-      transparent 80%
+      var(--ambient-glow-1) 0%,
+      transparent 78%
     ),
     radial-gradient(
       ellipse 40% 30% at 46% 6%,
-      rgba(255, 140, 0, 0.028) 0%,
-      rgba(180, 90, 0, 0.008) 48%,
+      var(--ambient-glow-2) 0%,
       transparent 74%
     ),
     radial-gradient(
       ellipse 42% 36% at 90% 86%,
-      rgba(255, 144, 0, 0.036) 0%,
-      rgba(165, 82, 0, 0.012) 45%,
+      var(--ambient-glow-3) 0%,
       transparent 74%
     );
   background-attachment: fixed;
   background-repeat: no-repeat;
 }
 
-/* Crisp Obsidian Glass Black & Yellow Surfaces */
+/* Adaptive Glass Surfaces */
 .glass-panel {
-  background-color: rgba(18, 18, 22, 0.82);
+  background-color: var(--glass-panel-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+  border: 1px solid var(--glass-panel-border);
+  box-shadow: var(--glass-panel-shadow);
 }
 
 .glass-sidebar {
-  background-color: rgba(15, 15, 19, 0.78);
+  background-color: var(--glass-sidebar-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+  border: 1px solid var(--glass-sidebar-border);
+  box-shadow: var(--glass-sidebar-shadow);
 }
 
 .glass-card {
-  background-color: rgba(19, 19, 23, 0.76);
+  background-color: var(--glass-card-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
   transform: translateZ(0);
 }
 
 .glass-stat-card {
-  background-color: rgba(19, 19, 23, 0.78);
+  background-color: var(--glass-card-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: var(--glass-card-shadow);
 }
 
 .glass-input {
-  background-color: rgba(21, 21, 26, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--glass-input-bg);
+  border: 1px solid var(--glass-input-border);
+}
+
+/* Winter Snowfall & Arctic Aurora Animations (GPU-Composited) */
+@keyframes winter-snow-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 24px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 24px) * -0.35), 112vh, 0);
+  }
+}
+
+@keyframes winter-aurora-drift {
+  0%, 100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.04);
+  }
+}
+
+.winter-aurora-band {
+  background:
+    radial-gradient(ellipse 52% 85% at 18% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 78% at 78% 0%, rgba(186, 230, 253, 0.1) 0%, transparent 68%);
+  will-change: transform, opacity;
+  animation: winter-aurora-drift 11s ease-in-out infinite;
+}
+
+.winter-snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #bae6fd 70%, rgba(125, 211, 252, 0.25) 100%);
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.65);
+  will-change: transform;
+  animation-name: winter-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes winter-crystal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 28px), 52vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 28px) * -0.4), 112vh, 0) rotate(360deg);
+  }
+}
+
+.winter-crystal-flake {
+  position: absolute;
+  top: -18px;
+  will-change: transform;
+  filter: drop-shadow(0 0 5px rgba(186, 230, 253, 0.55));
+  animation-name: winter-crystal-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* One-time short Santa & sleigh with reindeer sky flyby */
+@keyframes winter-santa-glide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-440px, 44px, 0) rotate(-3.5deg) scale(0.92);
+  }
+  8% {
+    opacity: 1;
+  }
+  48% {
+    transform: translate3d(42vw, -8px, 0) rotate(-1.5deg) scale(1);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100vw + 160px), -34px, 0) rotate(-5deg) scale(0.94);
+  }
+}
+
+@keyframes winter-santa-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes winter-santa-sparkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.winter-santa-flyby {
+  animation: winter-santa-glide 7.4s cubic-bezier(0.32, 0.04, 0.62, 0.96) 1 forwards;
+}
+
+@media (min-width: 640px) {
+  .winter-santa-flyby {
+    animation-duration: 9.2s;
+  }
+}
+
+.winter-santa-bob {
+  animation: winter-santa-bob 2.2s ease-in-out infinite;
+}
+
+.winter-santa-sparkle {
+  animation: winter-santa-sparkle 0.95s ease-in-out infinite;
 }
 
 /* Hide scrollbar for horizontal pill bars while keeping touch scroll */
@@ -206,16 +695,16 @@ textarea::placeholder,
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: var(--scroll-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #2e2e2e;
+  background-color: var(--scroll-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #ff9000;
+  background-color: var(--theme-accent);
 }
 
 /* Custom Toast Entrance & Progress Animations */
@@ -417,9 +906,20 @@ textarea::placeholder,
   .empty-orbit-sweep,
   .empty-icon-float,
   .navbar-morph-to-pill,
-  .navbar-morph-to-square {
+  .navbar-morph-to-square,
+  .winter-snowflake,
+  .winter-crystal-flake,
+  .winter-aurora-band,
+  .winter-santa-flyby,
+  .winter-santa-bob,
+  .winter-santa-sparkle {
     animation: none !important;
     transform: none !important;
+  }
+  .winter-snowflake,
+  .winter-crystal-flake,
+  .winter-santa-flyby {
+    display: none !important;
   }
   .lock-stage-zoom-in {
     opacity: 1 !important;
