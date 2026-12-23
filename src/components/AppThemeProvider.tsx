@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   APP_THEME_MODE_STORAGE_KEY,
   APP_THEME_STORAGE_KEY,
@@ -25,6 +25,20 @@ export interface ThemeTransitionOrigin {
   y: number;
 }
 
+export interface SnowPreferencesPayload {
+  winterSnowEnabled: boolean;
+  winterSnowIntensity: number;
+}
+
+export interface SnowPreferenceUpdateOptions {
+  flush?: boolean;
+}
+
+export type SnowPreferencesSaver = (
+  prefs: SnowPreferencesPayload,
+  options?: SnowPreferenceUpdateOptions
+) => void;
+
 interface AppThemeContextValue {
   appTheme: AppThemeId;
   themeMode: AppThemeMode;
@@ -32,9 +46,17 @@ interface AppThemeContextValue {
   setAppTheme: (nextTheme: AppThemeId, origin?: ThemeTransitionOrigin) => void;
   setAutoSeasonalTheme: (origin?: ThemeTransitionOrigin) => void;
   winterSnowEnabled: boolean;
-  setWinterSnowEnabled: (enabled: boolean) => void;
+  setWinterSnowEnabled: (enabled: boolean, options?: SnowPreferenceUpdateOptions) => void;
   winterSnowIntensity: number;
-  setWinterSnowIntensity: (intensity: number) => void;
+  setWinterSnowIntensity: (intensity: number, options?: SnowPreferenceUpdateOptions) => void;
+  setWinterSnowState: (
+    enabled: boolean,
+    intensity: number,
+    options?: SnowPreferenceUpdateOptions
+  ) => void;
+  flushSnowPreferences: () => void;
+  hydrateSnowPreferences: (prefs: { enabled?: boolean; intensity?: number }) => void;
+  registerSnowPreferencesSaver: (saver: SnowPreferencesSaver | null) => void;
   santaFlybyNonce: number;
   replaySantaFlyby: () => void;
   stopSantaFlyby: () => void;
@@ -50,6 +72,10 @@ const DEFAULT_CONTEXT_VALUE: AppThemeContextValue = {
   setWinterSnowEnabled: () => {},
   winterSnowIntensity: DEFAULT_WINTER_SNOW_INTENSITY,
   setWinterSnowIntensity: () => {},
+  setWinterSnowState: () => {},
+  flushSnowPreferences: () => {},
+  hydrateSnowPreferences: () => {},
+  registerSnowPreferencesSaver: () => {},
   santaFlybyNonce: 0,
   replaySantaFlyby: () => {},
   stopSantaFlyby: () => {},
@@ -84,6 +110,13 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     getStoredWinterSnowIntensity()
   );
   const [santaFlybyNonce, setSantaFlybyNonce] = useState<number>(0);
+
+  const winterSnowEnabledRef = useRef<boolean>(winterSnowEnabled);
+  const winterSnowIntensityRef = useRef<number>(winterSnowIntensity);
+  const snowSaverRef = useRef<SnowPreferencesSaver | null>(null);
+
+  winterSnowEnabledRef.current = winterSnowEnabled;
+  winterSnowIntensityRef.current = winterSnowIntensity;
 
   const appTheme = useMemo(
     () => resolveEffectiveAppTheme(themeMode, manualTheme, new Date()),
@@ -217,15 +250,66 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [appTheme, runWithTransition]
   );
 
-  const setWinterSnowEnabled = useCallback((enabled: boolean) => {
-    saveWinterSnow(enabled);
-    setWinterSnowEnabledState(enabled);
+  const setWinterSnowState = useCallback(
+    (enabled: boolean, intensity: number, options?: SnowPreferenceUpdateOptions) => {
+      const clamped = clampWinterSnowIntensity(intensity);
+      winterSnowEnabledRef.current = enabled;
+      winterSnowIntensityRef.current = clamped;
+      saveWinterSnow(enabled);
+      saveWinterSnowIntensity(clamped);
+      setWinterSnowEnabledState(enabled);
+      setWinterSnowIntensityState(clamped);
+      snowSaverRef.current?.(
+        { winterSnowEnabled: enabled, winterSnowIntensity: clamped },
+        options
+      );
+    },
+    []
+  );
+
+  const setWinterSnowEnabled = useCallback(
+    (enabled: boolean, options?: SnowPreferenceUpdateOptions) => {
+      setWinterSnowState(enabled, winterSnowIntensityRef.current, options);
+    },
+    [setWinterSnowState]
+  );
+
+  const setWinterSnowIntensity = useCallback(
+    (intensity: number, options?: SnowPreferenceUpdateOptions) => {
+      setWinterSnowState(winterSnowEnabledRef.current, intensity, options);
+    },
+    [setWinterSnowState]
+  );
+
+  const flushSnowPreferences = useCallback(() => {
+    snowSaverRef.current?.(
+      {
+        winterSnowEnabled: winterSnowEnabledRef.current,
+        winterSnowIntensity: winterSnowIntensityRef.current,
+      },
+      { flush: true }
+    );
   }, []);
 
-  const setWinterSnowIntensity = useCallback((intensity: number) => {
-    const clamped = clampWinterSnowIntensity(intensity);
-    saveWinterSnowIntensity(clamped);
-    setWinterSnowIntensityState(clamped);
+  const hydrateSnowPreferences = useCallback(
+    (prefs: { enabled?: boolean; intensity?: number }) => {
+      if (typeof prefs.enabled === 'boolean') {
+        winterSnowEnabledRef.current = prefs.enabled;
+        saveWinterSnow(prefs.enabled);
+        setWinterSnowEnabledState((prev) => (prev !== prefs.enabled ? prefs.enabled! : prev));
+      }
+      if (typeof prefs.intensity === 'number' && Number.isFinite(prefs.intensity)) {
+        const clamped = clampWinterSnowIntensity(prefs.intensity);
+        winterSnowIntensityRef.current = clamped;
+        saveWinterSnowIntensity(clamped);
+        setWinterSnowIntensityState((prev) => (prev !== clamped ? clamped : prev));
+      }
+    },
+    []
+  );
+
+  const registerSnowPreferencesSaver = useCallback((saver: SnowPreferencesSaver | null) => {
+    snowSaverRef.current = saver;
   }, []);
 
   const replaySantaFlyby = useCallback(() => {
@@ -247,6 +331,10 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setWinterSnowEnabled,
       winterSnowIntensity,
       setWinterSnowIntensity,
+      setWinterSnowState,
+      flushSnowPreferences,
+      hydrateSnowPreferences,
+      registerSnowPreferencesSaver,
       santaFlybyNonce,
       replaySantaFlyby,
       stopSantaFlyby,
@@ -261,6 +349,10 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setWinterSnowEnabled,
       winterSnowIntensity,
       setWinterSnowIntensity,
+      setWinterSnowState,
+      flushSnowPreferences,
+      hydrateSnowPreferences,
+      registerSnowPreferencesSaver,
       santaFlybyNonce,
       replaySantaFlyby,
       stopSantaFlyby,

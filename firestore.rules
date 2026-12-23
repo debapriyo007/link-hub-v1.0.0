@@ -84,7 +84,8 @@ service cloud.firestore {
       return data.keys().hasAll(['id', 'userId', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly([
           'id', 'userId', 'firstName', 'lastName', 'countryCode',
-          'autoLockMinutes', 'soundEnabled', 'confettiEnabled', 'sortOption',
+          'autoLockMinutes', 'soundEnabled', 'confettiEnabled',
+          'winterSnowEnabled', 'winterSnowIntensity', 'sortOption',
           'securityQuestion', 'securityAnswerHash', 'createdAt', 'updatedAt'
         ])
         && hasNoPrivilegeFields(data)
@@ -105,6 +106,8 @@ service cloud.firestore {
         && (!('autoLockMinutes' in data) || (data.autoLockMinutes is number && data.autoLockMinutes >= 0 && data.autoLockMinutes <= 1440))
         && (!('soundEnabled' in data) || data.soundEnabled is bool)
         && (!('confettiEnabled' in data) || data.confettiEnabled is bool)
+        && (!('winterSnowEnabled' in data) || data.winterSnowEnabled is bool)
+        && (!('winterSnowIntensity' in data) || (data.winterSnowIntensity is number && data.winterSnowIntensity >= 0 && data.winterSnowIntensity <= 100))
         && (!('sortOption' in data) || (data.sortOption is string && data.sortOption in ['visits', 'recent', 'oldest', 'alpha', 'alpha-desc']))
         && (!('securityQuestion' in data) || (data.securityQuestion is string && data.securityQuestion.size() <= 160))
         && (!('securityAnswerHash' in data) || (data.securityAnswerHash is string && data.securityAnswerHash.size() <= 256))
@@ -312,8 +315,8 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'firstName', 'lastName', 'countryCode', 'autoLockMinutes',
-            'soundEnabled', 'confettiEnabled', 'sortOption',
-            'securityQuestion', 'securityAnswerHash', 'updatedAt'
+            'soundEnabled', 'confettiEnabled', 'winterSnowEnabled', 'winterSnowIntensity',
+            'sortOption', 'securityQuestion', 'securityAnswerHash', 'updatedAt'
           ]);
 
         allow delete: if isOwner(userId) && isValidId(userId) && isValidId(prefId);

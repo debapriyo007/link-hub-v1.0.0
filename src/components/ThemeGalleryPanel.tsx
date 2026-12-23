@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   CheckmarkCircle02Icon,
@@ -9,6 +9,7 @@ import {
   APP_THEMES,
   AppThemeDefinition,
   AppThemeId,
+  DEFAULT_WINTER_SNOW_INTENSITY,
   getWinterSnowIntensityLabel,
 } from '../utils/appThemes.ts';
 import { useAppTheme } from './AppThemeProvider.tsx';
@@ -131,11 +132,12 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
     setAppTheme,
     setAutoSeasonalTheme,
     winterSnowEnabled,
-    setWinterSnowEnabled,
     winterSnowIntensity,
-    setWinterSnowIntensity,
+    setWinterSnowState,
+    flushSnowPreferences,
     replaySantaFlyby,
   } = useAppTheme();
+  const sliderId = useId();
   const [selectedThemeId, setSelectedThemeId] = useState<AppThemeId>(appTheme);
 
   // Keep staged selection in sync if theme changes externally (e.g. another tab or month change)
@@ -356,7 +358,12 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
             aria-label="Winter Snowfall Animation"
             onClick={() => {
               playRetroClick();
-              setWinterSnowEnabled(!winterSnowEnabled);
+              const nextEnabled = !winterSnowEnabled;
+              const nextIntensity =
+                nextEnabled && winterSnowIntensity === 0
+                  ? DEFAULT_WINTER_SNOW_INTENSITY
+                  : winterSnowIntensity;
+              setWinterSnowState(nextEnabled, nextIntensity, { flush: true });
             }}
             className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 cursor-pointer shrink-0 ${
               winterSnowEnabled
@@ -376,7 +383,7 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
           <div className="pt-3.5 border-t border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <label
-                htmlFor="winter-snow-intensity-slider"
+                htmlFor={sliderId}
                 className="text-xs font-semibold text-zinc-200"
               >
                 Snowfall Quantity
@@ -385,13 +392,15 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                 data-snow-intensity-readout="true"
                 className="text-xs font-semibold tabular-nums text-[#7dd3fc]"
               >
-                {winterSnowEnabled ? `${getWinterSnowIntensityLabel(winterSnowIntensity)} · ${winterSnowIntensity}%` : 'Paused'}
+                {winterSnowEnabled && winterSnowIntensity > 0
+                  ? `${getWinterSnowIntensityLabel(winterSnowIntensity)} · ${winterSnowIntensity}%`
+                  : 'Paused'}
               </span>
             </div>
 
             <div className="space-y-2">
               <input
-                id="winter-snow-intensity-slider"
+                id={sliderId}
                 type="range"
                 min={0}
                 max={100}
@@ -401,13 +410,13 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                 value={winterSnowEnabled ? winterSnowIntensity : 0}
                 onChange={(e) => {
                   const next = Number(e.target.value);
-                  setWinterSnowIntensity(next);
-                  if (next === 0) {
-                    if (winterSnowEnabled) setWinterSnowEnabled(false);
-                  } else if (!winterSnowEnabled) {
-                    setWinterSnowEnabled(true);
-                  }
+                  setWinterSnowState(next > 0, next);
                 }}
+                onPointerUp={() => flushSnowPreferences()}
+                onMouseUp={() => flushSnowPreferences()}
+                onTouchEnd={() => flushSnowPreferences()}
+                onKeyUp={() => flushSnowPreferences()}
+                onBlur={() => flushSnowPreferences()}
                 className="winter-snow-slider w-full cursor-pointer"
                 style={
                   {
@@ -432,8 +441,7 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                       type="button"
                       onClick={() => {
                         playRetroClick();
-                        setWinterSnowIntensity(preset.value);
-                        setWinterSnowEnabled(preset.value > 0);
+                        setWinterSnowState(preset.value > 0, preset.value, { flush: true });
                       }}
                       className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
                         active

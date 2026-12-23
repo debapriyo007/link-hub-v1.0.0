@@ -102,6 +102,12 @@
         "confettiEnabled": {
           "type": "boolean"
         },
+        "winterSnowEnabled": {
+          "type": "boolean"
+        },
+        "winterSnowIntensity": {
+          "type": "number"
+        },
         "sortOption": {
           "type": "string",
           "enum": ["visits", "recent", "oldest", "alpha", "alpha-desc"],

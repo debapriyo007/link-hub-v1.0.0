@@ -57,6 +57,8 @@ export interface UserProfile {
   autoLockMinutes?: number;
   soundEnabled?: boolean;
   confettiEnabled?: boolean;
+  winterSnowEnabled?: boolean;
+  winterSnowIntensity?: number;
   sortOption?: SortOption;
 }
 

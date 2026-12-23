@@ -323,7 +323,7 @@ export function sanitizePreferencesCreate(
       ? prefs.sortOption
       : 'visits';
 
-  return {
+  const docData: Record<string, unknown> = {
     id: 'default',
     userId: sanitizeId(userId, 128),
     firstName: (prefs.firstName || '').trim().slice(0, 60),
@@ -338,6 +338,15 @@ export function sanitizePreferencesCreate(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+
+  if (typeof prefs.winterSnowEnabled === 'boolean') {
+    docData.winterSnowEnabled = prefs.winterSnowEnabled;
+  }
+  if (typeof prefs.winterSnowIntensity === 'number' && Number.isFinite(prefs.winterSnowIntensity)) {
+    docData.winterSnowIntensity = Math.max(0, Math.min(100, Math.round(prefs.winterSnowIntensity)));
+  }
+
+  return docData;
 }
 
 export function sanitizePreferencesUpdate(
@@ -354,6 +363,12 @@ export function sanitizePreferencesUpdate(
   }
   if (prefs.soundEnabled !== undefined) patch.soundEnabled = Boolean(prefs.soundEnabled);
   if (prefs.confettiEnabled !== undefined) patch.confettiEnabled = Boolean(prefs.confettiEnabled);
+  if (typeof prefs.winterSnowEnabled === 'boolean') {
+    patch.winterSnowEnabled = prefs.winterSnowEnabled;
+  }
+  if (typeof prefs.winterSnowIntensity === 'number' && Number.isFinite(prefs.winterSnowIntensity)) {
+    patch.winterSnowIntensity = Math.max(0, Math.min(100, Math.round(prefs.winterSnowIntensity)));
+  }
   if (typeof prefs.sortOption === 'string' && VALID_SORT_OPTIONS.has(prefs.sortOption)) {
     patch.sortOption = prefs.sortOption;
   }

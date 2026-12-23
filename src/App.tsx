@@ -180,7 +180,13 @@ declare global {
 }
 
 export default function App() {
-  const { appTheme, replaySantaFlyby, stopSantaFlyby } = useAppTheme();
+  const {
+    appTheme,
+    replaySantaFlyby,
+    stopSantaFlyby,
+    hydrateSnowPreferences,
+    registerSnowPreferencesSaver,
+  } = useAppTheme();
 
   // Authentication & Firestore State
   const [authReady, setAuthReady] = useState<boolean>(false);
@@ -201,6 +207,13 @@ export default function App() {
   const deletedCategoryIdsRef = useRef<Set<string>>(new Set());
   const pendingLinkIdsRef = useRef<Set<string>>(new Set());
   const deletedLinkIdsRef = useRef<Set<string>>(new Set());
+  const snowDirtyRef = useRef<boolean>(false);
+  const snowSyncTimerRef = useRef<number | null>(null);
+  const pendingSnowPrefsRef = useRef<{
+    winterSnowEnabled: boolean;
+    winterSnowIntensity: number;
+  } | null>(null);
+  const lastSavedSnowKeyRef = useRef<string | null>(null);
 
   // UI Filter, Sort & Sidebar Layout State
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -437,6 +450,113 @@ export default function App() {
       setSoundEnabled(userProfile.soundEnabled !== false);
     }
   }, [userProfile?.soundEnabled]);
+
+  useEffect(() => {
+    const uid = userProfile?.uid;
+    const canSyncCloud = Boolean(uid && !isE2ESession && auth.currentUser?.emailVerified);
+
+    const commitPendingSnow = async (targetUid: string) => {
+      const pending = pendingSnowPrefsRef.current;
+      if (!pending) return;
+      const key = `${pending.winterSnowEnabled}:${pending.winterSnowIntensity}`;
+      if (lastSavedSnowKeyRef.current === key) {
+        pendingSnowPrefsRef.current = null;
+        snowDirtyRef.current = false;
+        return;
+      }
+
+      const prefRef = doc(db, `users/${targetUid}/preferences`, 'default');
+      const prefPatch = sanitizePreferencesUpdate({
+        winterSnowEnabled: pending.winterSnowEnabled,
+        winterSnowIntensity: pending.winterSnowIntensity,
+      });
+
+      try {
+        await updateDoc(prefRef, prefPatch);
+      } catch {
+        try {
+          await setDoc(
+            prefRef,
+            sanitizePreferencesCreate(targetUid, {
+              ...(userProfile || {}),
+              winterSnowEnabled: pending.winterSnowEnabled,
+              winterSnowIntensity: pending.winterSnowIntensity,
+            })
+          );
+        } catch (err) {
+          logFirestoreError(err, OperationType.UPDATE, `users/${targetUid}/preferences/default`);
+          return;
+        }
+      }
+
+      // Only clear dirty state if no newer local change arrived while saving
+      const current = pendingSnowPrefsRef.current;
+      if (
+        current &&
+        current.winterSnowEnabled === pending.winterSnowEnabled &&
+        current.winterSnowIntensity === pending.winterSnowIntensity
+      ) {
+        lastSavedSnowKeyRef.current = key;
+        pendingSnowPrefsRef.current = null;
+        snowDirtyRef.current = false;
+      }
+    };
+
+    if (!canSyncCloud || !uid) {
+      registerSnowPreferencesSaver(null);
+      return;
+    }
+
+    registerSnowPreferencesSaver((prefs, options) => {
+      const normalized = {
+        winterSnowEnabled: Boolean(prefs.winterSnowEnabled),
+        winterSnowIntensity: Math.max(0, Math.min(100, Math.round(prefs.winterSnowIntensity))),
+      };
+      pendingSnowPrefsRef.current = normalized;
+      snowDirtyRef.current = true;
+
+      if (snowSyncTimerRef.current !== null) {
+        window.clearTimeout(snowSyncTimerRef.current);
+        snowSyncTimerRef.current = null;
+      }
+
+      if (options?.flush) {
+        void commitPendingSnow(uid);
+        return;
+      }
+
+      snowSyncTimerRef.current = window.setTimeout(() => {
+        snowSyncTimerRef.current = null;
+        void commitPendingSnow(uid);
+      }, 280);
+    });
+
+    const handleFlushBeforeUnload = () => {
+      if (snowSyncTimerRef.current !== null) {
+        window.clearTimeout(snowSyncTimerRef.current);
+        snowSyncTimerRef.current = null;
+      }
+      if (pendingSnowPrefsRef.current) {
+        void commitPendingSnow(uid);
+      }
+    };
+
+    const handleVisibilityFlush = () => {
+      if (document.visibilityState === 'hidden') {
+        handleFlushBeforeUnload();
+      }
+    };
+
+    window.addEventListener('pagehide', handleFlushBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityFlush);
+
+    return () => {
+      window.removeEventListener('pagehide', handleFlushBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityFlush);
+      handleFlushBeforeUnload();
+      registerSnowPreferencesSaver(null);
+    };
+  }, [userProfile?.uid, isE2ESession, registerSnowPreferencesSaver]);
 
   // Expose E2E test session helper strictly in local dev / explicit E2E builds (never in production)
   useEffect(() => {
@@ -750,6 +870,24 @@ export default function App() {
             if (syncedSort) {
               setSortOption(syncedSort);
             }
+            const syncedSnowEnabled =
+              typeof p.winterSnowEnabled === 'boolean' ? p.winterSnowEnabled : undefined;
+            const syncedSnowIntensity =
+              typeof p.winterSnowIntensity === 'number' && Number.isFinite(p.winterSnowIntensity)
+                ? Math.max(0, Math.min(100, Math.round(p.winterSnowIntensity)))
+                : undefined;
+            if (
+              !snowDirtyRef.current &&
+              (syncedSnowEnabled !== undefined || syncedSnowIntensity !== undefined)
+            ) {
+              if (syncedSnowEnabled !== undefined && syncedSnowIntensity !== undefined) {
+                lastSavedSnowKeyRef.current = `${syncedSnowEnabled}:${syncedSnowIntensity}`;
+              }
+              hydrateSnowPreferences({
+                enabled: syncedSnowEnabled,
+                intensity: syncedSnowIntensity,
+              });
+            }
             setUserProfile((prev) => {
               if (!prev) return prev;
               const merged: UserProfile = {
@@ -765,6 +903,8 @@ export default function App() {
                   typeof p.soundEnabled === 'boolean' ? p.soundEnabled : prev.soundEnabled,
                 confettiEnabled:
                   typeof p.confettiEnabled === 'boolean' ? p.confettiEnabled : prev.confettiEnabled,
+                winterSnowEnabled: syncedSnowEnabled ?? prev.winterSnowEnabled,
+                winterSnowIntensity: syncedSnowIntensity ?? prev.winterSnowIntensity,
                 sortOption: syncedSort ?? prev.sortOption,
                 securityQuestion:
                   typeof p.securityQuestion === 'string'
@@ -912,6 +1052,24 @@ export default function App() {
         if (typeof p.soundEnabled === 'boolean') {
           setSoundEnabled(p.soundEnabled);
         }
+        const syncedSnowEnabled =
+          typeof p.winterSnowEnabled === 'boolean' ? p.winterSnowEnabled : undefined;
+        const syncedSnowIntensity =
+          typeof p.winterSnowIntensity === 'number' && Number.isFinite(p.winterSnowIntensity)
+            ? Math.max(0, Math.min(100, Math.round(p.winterSnowIntensity)))
+            : undefined;
+        if (
+          !snowDirtyRef.current &&
+          (syncedSnowEnabled !== undefined || syncedSnowIntensity !== undefined)
+        ) {
+          if (syncedSnowEnabled !== undefined && syncedSnowIntensity !== undefined) {
+            lastSavedSnowKeyRef.current = `${syncedSnowEnabled}:${syncedSnowIntensity}`;
+          }
+          hydrateSnowPreferences({
+            enabled: syncedSnowEnabled,
+            intensity: syncedSnowIntensity,
+          });
+        }
         setUserProfile((prev) => {
           if (!prev) return prev;
           const nextState: UserProfile = {
@@ -925,6 +1083,8 @@ export default function App() {
               typeof p.soundEnabled === 'boolean' ? p.soundEnabled : prev.soundEnabled,
             confettiEnabled:
               typeof p.confettiEnabled === 'boolean' ? p.confettiEnabled : prev.confettiEnabled,
+            winterSnowEnabled: syncedSnowEnabled ?? prev.winterSnowEnabled,
+            winterSnowIntensity: syncedSnowIntensity ?? prev.winterSnowIntensity,
             sortOption: syncedSort ?? prev.sortOption,
             securityQuestion:
               typeof p.securityQuestion === 'string' ? p.securityQuestion : prev.securityQuestion,
@@ -1546,6 +1706,24 @@ export default function App() {
           const prefSnap = await getDoc(doc(db, `users/${uid}/preferences`, 'default'));
           if (prefSnap.exists()) {
             const p = prefSnap.data();
+            const syncedSnowEnabled =
+              typeof p.winterSnowEnabled === 'boolean' ? p.winterSnowEnabled : undefined;
+            const syncedSnowIntensity =
+              typeof p.winterSnowIntensity === 'number' && Number.isFinite(p.winterSnowIntensity)
+                ? Math.max(0, Math.min(100, Math.round(p.winterSnowIntensity)))
+                : undefined;
+            if (
+              !snowDirtyRef.current &&
+              (syncedSnowEnabled !== undefined || syncedSnowIntensity !== undefined)
+            ) {
+              if (syncedSnowEnabled !== undefined && syncedSnowIntensity !== undefined) {
+                lastSavedSnowKeyRef.current = `${syncedSnowEnabled}:${syncedSnowIntensity}`;
+              }
+              hydrateSnowPreferences({
+                enabled: syncedSnowEnabled,
+                intensity: syncedSnowIntensity,
+              });
+            }
             setUserProfile((prev) => {
               if (!prev) return prev;
               const merged: UserProfile = {
@@ -1562,6 +1740,8 @@ export default function App() {
                   typeof p.confettiEnabled === 'boolean'
                     ? p.confettiEnabled
                     : prev.confettiEnabled,
+                winterSnowEnabled: syncedSnowEnabled ?? prev.winterSnowEnabled,
+                winterSnowIntensity: syncedSnowIntensity ?? prev.winterSnowIntensity,
               };
               saveProfileExtras(uid, merged);
               return merged;
@@ -2687,6 +2867,8 @@ export default function App() {
           cleanUpdated.autoLockMinutes !== undefined ||
           cleanUpdated.soundEnabled !== undefined ||
           cleanUpdated.confettiEnabled !== undefined ||
+          cleanUpdated.winterSnowEnabled !== undefined ||
+          cleanUpdated.winterSnowIntensity !== undefined ||
           cleanUpdated.sortOption !== undefined ||
           cleanUpdated.securityQuestion !== undefined ||
           Boolean(securityAnswerPlain);
