@@ -630,8 +630,7 @@ textarea::placeholder,
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #bae6fd 70%, rgba(125, 211, 252, 0.25) 100%);
-  box-shadow: 0 0 6px rgba(186, 230, 253, 0.65);
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #bae6fd 58%, rgba(125, 211, 252, 0) 100%);
   will-change: transform;
   animation-name: winter-snow-fall;
   animation-timing-function: linear;
@@ -654,7 +653,6 @@ textarea::placeholder,
   position: absolute;
   top: -18px;
   will-change: transform;
-  filter: drop-shadow(0 0 5px rgba(186, 230, 253, 0.55));
   animation-name: winter-crystal-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
