@@ -400,8 +400,13 @@ html[data-app-theme="winter"] .shadow-\[0_0_12px_rgba\(255\,144\,0\,0\.35\)\],
 html[data-app-theme="winter"] .shadow-\[0_0_8px_rgba\(255\,149\,0\,0\.7\)\],
 html[data-app-theme="winter"] .shadow-\[0_6px_24px_rgba\(255\,149\,0\,0\.42\)\],
 html[data-app-theme="winter"] .shadow-\[0_10px_28px_rgba\(255\,144\,0\,0\.34\)\],
+html[data-app-theme="winter"] .shadow-\[0_10px_24px_rgba\(255\,144\,0\,0\.28\)\],
+html[data-app-theme="winter"] .shadow-\[0_8px_20px_rgba\(255\,144\,0\,0\.25\)\],
 html[data-app-theme="winter"] .shadow-\[0_6px_18px_rgba\(255\,144\,0\,0\.22\)\] {
   box-shadow: 0 6px 24px rgba(56, 189, 248, 0.34);
+}
+html[data-app-theme="winter"] .drop-shadow-\[0_0_18px_rgba\(255\,144\,0\,0\.32\)\] {
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.38));
 }
 html[data-app-theme="winter"] .shadow-\[0_0_20px_rgba\(255\,144\,0\,0\.08\)\] {
   box-shadow: 0 0 22px rgba(56, 189, 248, 0.16);
@@ -452,6 +457,34 @@ html[data-app-theme="winter"] .dark\:ring-\[\#08090D\] {
 }
 .winter-snow-slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.42);
+}
+
+/* Warm amber variant for snowfall quantity slider on Obsidian Amber */
+.winter-snow-slider-amber {
+  background: linear-gradient(
+    to right,
+    #ff9000 0%,
+    #fbbf24 var(--slider-fill, 75%),
+    rgba(255, 255, 255, 0.14) var(--slider-fill, 75%),
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 190, 90, 0.22);
+}
+.winter-snow-slider-amber::-webkit-slider-thumb {
+  background: #fef3c7;
+  border: 2px solid #ff9000;
+  box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.winter-snow-slider-amber::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(255, 144, 0, 0.34), 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+.winter-snow-slider-amber::-moz-range-thumb {
+  background: #fef3c7;
+  border: 2px solid #ff9000;
+  box-shadow: 0 0 0 3px rgba(255, 144, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.winter-snow-slider-amber:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(255, 144, 0, 0.44);
 }
 
 /* Smooth circular View Transition for theme switching */
@@ -551,40 +584,34 @@ textarea::placeholder,
       var(--ambient-glow-3) 0%,
       transparent 74%
     );
-  background-attachment: fixed;
   background-repeat: no-repeat;
 }
 
-/* Adaptive Glass Surfaces */
+/* Adaptive Glass Surfaces (tuned for crisp 60fps scrolling & low GPU overhead) */
 .glass-panel {
   background-color: var(--glass-panel-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--glass-panel-border);
   box-shadow: var(--glass-panel-shadow);
 }
 
 .glass-sidebar {
   background-color: var(--glass-sidebar-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--glass-sidebar-border);
   box-shadow: var(--glass-sidebar-shadow);
 }
 
 .glass-card {
   background-color: var(--glass-card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-card-border);
   box-shadow: var(--glass-card-shadow);
-  transform: translateZ(0);
 }
 
 .glass-stat-card {
   background-color: var(--glass-card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--glass-card-border);
   box-shadow: var(--glass-card-shadow);
 }
@@ -622,8 +649,6 @@ textarea::placeholder,
   background:
     radial-gradient(ellipse 52% 85% at 18% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
     radial-gradient(ellipse 46% 78% at 78% 0%, rgba(186, 230, 253, 0.1) 0%, transparent 68%);
-  will-change: transform, opacity;
-  animation: winter-aurora-drift 11s ease-in-out infinite;
 }
 
 .winter-snowflake {
@@ -998,7 +1023,8 @@ textarea::placeholder,
   .winter-santa-flyby,
   .winter-santa-bob,
   .winter-santa-sparkle,
-  .winter-gift-drop {
+  .winter-gift-drop,
+  .fairy-bulb {
     animation: none !important;
     transform: none !important;
   }
@@ -1012,3 +1038,159 @@ textarea::placeholder,
     opacity: 1 !important;
   }
 }
+
+/* Smooth 60fps GPU-Composited Fairy Lights (classic alternating pair blink: Red+Green <-> Yellow+Blue) */
+.fairy-bulb-off {
+  position: absolute;
+  inset: 0;
+  border-radius: 45% 45% 52% 52% / 38% 38% 62% 62%;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.fairy-pair-core {
+  position: absolute;
+  inset: 0;
+  border-radius: 45% 45% 52% 52% / 38% 38% 62% 62%;
+  pointer-events: none;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+
+.fairy-pair-halo {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 480%;
+  height: 360%;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  pointer-events: none;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity;
+}
+
+.fairy-pair-a {
+  animation-name: fairy-alternate-a;
+}
+
+.fairy-pair-b {
+  animation-name: fairy-alternate-b;
+}
+
+/* Crisp hold ON -> soft brief switch -> clean resting OFF */
+@keyframes fairy-alternate-a {
+  0%, 42% { opacity: 1; }
+  50%, 92% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes fairy-alternate-b {
+  0%, 42% { opacity: 0; }
+  50%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Natural Snow Ledge Peel & Organic Cascading Snow Puffs / Micro-Shards (GPU-composited only when broken) */
+@keyframes ice-cap-reform-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scaleY(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+
+.ice-cap-reform {
+  transform-origin: center top;
+  animation: ice-cap-reform-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes snow-ledge-peel-away {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  35% {
+    opacity: 0.55;
+    transform: translate3d(0, 6px, 0) scaleY(0.68);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scaleY(0.28);
+  }
+}
+
+.snow-ledge-peel {
+  transform-origin: center bottom;
+  animation: snow-ledge-peel-away 240ms cubic-bezier(0.32, 0.05, 0.72, 0.85) forwards;
+}
+
+@keyframes snow-drop-fall {
+  0% {
+    opacity: 0.98;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  20% {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--drop-dx, 10px) * 0.25), calc(var(--drop-dy, 120px) * 0.12), 0) rotate(calc(var(--drop-rot, 30deg) * 0.25)) scale(0.96);
+  }
+  65% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drop-dx, 10px), var(--drop-dy, 120px), 0) rotate(var(--drop-rot, 30deg)) scale(0.55);
+  }
+}
+
+.snow-cascade-puff {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 58% 42% 62% 38% / 46% 62% 38% 54%;
+  background: radial-gradient(circle at 38% 30%, #ffffff 0%, #eef7ff 62%, #bae6fd 100%);
+  animation-name: snow-drop-fall;
+  animation-timing-function: cubic-bezier(0.28, 0.06, 0.72, 0.9);
+  animation-fill-mode: forwards;
+}
+
+.snow-cascade-shard {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(155deg, #ffffff 0%, #bae6fd 58%, #38bdf8 100%);
+  clip-path: polygon(46% 0%, 100% 34%, 72% 100%, 18% 88%, 0% 40%);
+  animation-name: snow-drop-fall;
+  animation-timing-function: cubic-bezier(0.32, 0.04, 0.74, 0.9);
+  animation-fill-mode: forwards;
+}
+
+.snow-cascade-dust {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(224, 242, 254, 0.4) 70%, transparent 100%);
+  animation-name: snow-drop-fall;
+  animation-timing-function: cubic-bezier(0.22, 0.08, 0.65, 0.95);
+  animation-fill-mode: forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairy-pair-core,
+  .fairy-pair-halo,
+  .ice-cap-reform,
+  .snow-ledge-peel,
+  .snow-cascade-puff,
+  .snow-cascade-shard,
+  .snow-cascade-dust {
+    animation: none !important;
+  }
+}
+
+
+

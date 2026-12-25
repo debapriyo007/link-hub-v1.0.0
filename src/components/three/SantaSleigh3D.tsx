@@ -41,10 +41,10 @@ const _bankQuat = new THREE.Quaternion();
 const _xAxis = new THREE.Vector3(1, 0, 0);
 const _tmpRight = new THREE.Vector3();
 
-const FLYBY_DURATION = 9.0; // seconds for the full 3/4 diagonal sky sweep
-const TOTAL_DURATION = 10.6; // extra tail so final gifts finish landing & fading cleanly
-const TRAIL_COUNT = 72;
-const GIFT_RELEASE_TIMES = [0.20, 0.28, 0.36, 0.44, 0.52, 0.60] as const;
+const FLYBY_DURATION = 6.8; // brisk, graceful sky sweep so it never lingers or slows the page
+const TOTAL_DURATION = 8.4; // tail for final gifts to finish landing & fading
+const TRAIL_COUNT = 36;
+const GIFT_RELEASE_TIMES = [0.24, 0.36, 0.48, 0.60] as const;
 
 function detectSoftwareWebGL(): boolean {
   if (typeof document === 'undefined') return true;
@@ -62,6 +62,10 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
+function getSkyCanvasHeight(viewportHeight: number): number {
+  return Math.max(260, Math.min(540, Math.round(viewportHeight * 0.58)));
+}
+
 export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -74,14 +78,14 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
 
     const isSoftwareGl = detectSoftwareWebGL();
     const width = Math.max(1, window.innerWidth);
-    const height = Math.max(1, window.innerHeight);
+    const height = getSkyCanvasHeight(window.innerHeight);
 
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
         alpha: true,
-        powerPreference: 'default',
+        powerPreference: 'low-power',
       });
     } catch {
       onCompleteRef.current?.();
@@ -90,9 +94,10 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.14;
     renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5));
+    // Cap DPR at 1.0 so this non-interactive sky overlay never hurts page responsiveness or clicking
+    renderer.setPixelRatio(isSoftwareGl ? 0.65 : 1);
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = false;
     renderer.domElement.style.display = 'block';
@@ -103,69 +108,65 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
 
     const scene = new THREE.Scene();
 
-    // Cinematic Camera (framed for sleek upper-sky flyby without blocking dashboard content)
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
-    camera.position.set(0, 1.55, 17.8);
-    camera.lookAt(0, 1.85, 0);
+    // Balanced upper-sky camera framing so Santa & sleigh read clearly without overpowering the UI
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.5, 100);
+    camera.position.set(0, 1.8, 16.5);
+    camera.lookAt(0, 2.1, 0);
 
-    // Lightweight, vibrant 3-point + soft front fill celestial lighting (zero envMap / zero shadow pass cost)
-    const hemiLight = new THREE.HemisphereLight(0xa5dfff, 0x1e3556, 1.85);
+    // Lightweight 3-light celestial rig (zero envMap / zero shadow pass cost)
+    const hemiLight = new THREE.HemisphereLight(0xa5dfff, 0x1e3556, 2.0);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff1d6, 3.0);
+    const keyLight = new THREE.DirectionalLight(0xfff1d6, 2.95);
     keyLight.position.set(8, 14, 12);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffe7bd, 0.9);
-    fillLight.position.set(0, 3, 14);
-    scene.add(fillLight);
-
-    // Crisp icy cyan backlight rim to carve the 3D silhouette against the dark sky
-    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 2.3);
+    // Crisp rim light to carve the 3D sleigh & reindeer silhouette against the dark sky
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 2.05);
     rimLight.position.set(-10, 7, -10);
     scene.add(rimLight);
 
-    // Build Procedural 3D Santa Sleigh + Santa + 4 Articulated Reindeer Rig
+    // Build Procedural 3D Santa Sleigh + Santa + 4 Articulated Reindeer Rig (clearly visible balanced scale)
     const maxAnisotropy = Math.min(2, renderer.capabilities.getMaxAnisotropy());
     const rig = buildSantaSleighRig(maxAnisotropy);
-    const getRigScale = (w: number, h: number) => (w / Math.max(1, h) < 0.85 ? 0.42 : 0.56);
-    rig.root.scale.setScalar(getRigScale(width, height));
+    const getRigScale = (w: number, vh: number) => (w / Math.max(1, vh) < 0.85 ? 0.44 : 0.62);
+    rig.root.scale.setScalar(getRigScale(width, window.innerHeight));
     scene.add(rig.root);
 
-    // Sleek 3/4 Diagonal Upper-Sky Swooping Flight Spline
+    // Precise upper-sky swooping flight spline (smooth across the upper sky, never blocking cards/controls)
     const flightPath = new THREE.CatmullRomCurve3(
       [
-        new THREE.Vector3(-12.2, 3.6, -5.0),
-        new THREE.Vector3(-5.8, 3.15, 0.2),
-        new THREE.Vector3(-0.6, 2.85, 1.4),
-        new THREE.Vector3(4.5, 3.1, 0.9),
-        new THREE.Vector3(9.4, 3.65, -1.6),
-        new THREE.Vector3(14.8, 4.4, -6.5),
+        new THREE.Vector3(-12.6, 4.55, -3.5),
+        new THREE.Vector3(-5.8, 4.15, 0.2),
+        new THREE.Vector3(-0.4, 3.85, 1.0),
+        new THREE.Vector3(4.6, 4.05, 0.5),
+        new THREE.Vector3(9.4, 4.5, -1.6),
+        new THREE.Vector3(14.2, 5.1, -5.0),
       ],
       false,
       'catmullrom',
       0.55
     );
 
-    // Volumetric 3D Stardust Particle Trail emitted from both runners
+    // Lightweight 3D Stardust Particle Trail emitted from both runners
     const trailGlowTex = createSoftGlowTexture();
     const trailPositions = new Float32Array(TRAIL_COUNT * 3);
     const trailColors = new Float32Array(TRAIL_COUNT * 3);
     const trailLives = new Float32Array(TRAIL_COUNT);
     const trailVelocities = new Float32Array(TRAIL_COUNT * 3);
     for (let i = 0; i < TRAIL_COUNT; i++) {
-      trailPositions[i * 3 + 1] = -999; // parked off-screen until emitted
+      trailPositions[i * 3 + 1] = -999;
       trailLives[i] = 0;
     }
     const trailGeo = new THREE.BufferGeometry();
     trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
     trailGeo.setAttribute('color', new THREE.BufferAttribute(trailColors, 3));
     const trailMat = new THREE.PointsMaterial({
-      size: 0.3,
+      size: 0.28,
       map: trailGlowTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.84,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       sizeAttenuation: true,
@@ -179,11 +180,11 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
     const frostCyan = new THREE.Color(0x7dd3fc);
     let trailEmitAccum = 0;
 
-    // 6 Real 3D Tumbling Gift Boxes detached straight from Santa's flying sleigh
+    // 4 well-proportioned 3D tumbling gift boxes detached straight from Santa's flying sleigh
     const giftDrops: FallingGift3D[] = GIFT_RELEASE_TIMES.map((releaseT, idx) => {
       const scheme = GIFT_SCHEMES[idx % GIFT_SCHEMES.length];
-      const baseScale = width / Math.max(1, height) < 0.85 ? 0.54 : 0.72;
-      const g = createGiftBox3D(scheme, 0.62, maxAnisotropy);
+      const baseScale = width / Math.max(1, window.innerHeight) < 0.85 ? 0.5 : 0.68;
+      const g = createGiftBox3D(scheme, 0.58, maxAnisotropy);
       g.group.visible = false;
       g.group.scale.setScalar(baseScale);
       scene.add(g.group);
@@ -192,7 +193,7 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
         velocity: new THREE.Vector3(),
         angularVel: new THREE.Vector3(),
         age: 0,
-        maxAge: 3.6,
+        maxAge: 2.8,
         bounced: false,
         spawned: false,
         releaseT,
@@ -203,14 +204,13 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
       };
     });
 
-    // Resize listener
     const handleResize = () => {
       const w = Math.max(1, window.innerWidth);
-      const h = Math.max(1, window.innerHeight);
+      const h = getSkyCanvasHeight(window.innerHeight);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      rig.root.scale.setScalar(getRigScale(w, h));
+      rig.root.scale.setScalar(getRigScale(w, window.innerHeight));
     };
     window.addEventListener('resize', handleResize);
 
@@ -220,7 +220,7 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
     let frameId = 0;
     let disposed = false;
 
-    const floorY = -3.8;
+    const floorY = -2.4;
 
     function afterDraw(cb: () => void) {
       if (disposed) return;
@@ -275,7 +275,6 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
       const elapsed = simTime;
       const t = Math.min(1, elapsed / FLYBY_DURATION);
 
-      // Smooth completion only once the full swoop & final gifts have landed
       if (elapsed >= TOTAL_DURATION) {
         onCompleteRef.current?.();
         return;
@@ -285,7 +284,7 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
         overlayRef.current.setAttribute('data-santa-progress', t.toFixed(3));
       }
 
-      // 1. Update Sleigh Position & Natural 3D Banking Along Diagonal Spline
+      // 1. Update Sleigh Position & Natural 3D Banking Along Upper-Sky Spline
       if (elapsed <= FLYBY_DURATION + 0.15) {
         rig.root.visible = true;
         flightPath.getPointAt(t, _pos);
@@ -296,13 +295,13 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
         _pos.y += Math.sin(elapsed * 2.4) * 0.14;
         rig.root.position.copy(_pos);
 
-        // Right-handed basis: +X = forward tangent, +Y = up, +Z = X × Y (right side facing viewer!)
+        // Right-handed basis: +X = forward tangent, +Y = up, +Z = right side facing viewer
         _side.crossVectors(_tangent, _up).normalize();
         _tmpRight.crossVectors(_side, _tangent).normalize();
         _rotMat.makeBasis(_tangent, _tmpRight, _side);
         _targetQuat.setFromRotationMatrix(_rotMat);
 
-        // Compute dynamic banking roll from horizontal curvature
+        // Dynamic banking roll from horizontal curvature
         const turnCross = _tangent.x * _nextTangent.z - _tangent.z * _nextTangent.x;
         const bankAngle = THREE.MathUtils.clamp(turnCross * 3.8 + Math.sin(elapsed * 1.4) * 0.05, -0.24, 0.24);
         _bankQuat.setFromAxisAngle(_xAxis, bankAngle);
@@ -344,16 +343,18 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
         const nosePulse = 1.05 + Math.sin(elapsed * 4.5) * 0.18;
         rig.rudolphHalo.scale.set(nosePulse, nosePulse, 1);
 
-        // 4. Emit Stardust Particles behind both brass runners
-        rig.root.updateMatrixWorld(true);
+        // 4. Emit lightweight Stardust Particles behind both brass runners
         trailEmitAccum += dt;
-        const emitInterval = isSoftwareGl ? 0.035 : 0.018;
-        while (trailEmitAccum >= emitInterval && t < 0.98) {
-          trailEmitAccum -= emitInterval;
-          rig.runnerLeftAnchor.getWorldPosition(_anchorWorld);
-          emitTrailParticle(_anchorWorld, Math.random() > 0.38);
-          rig.runnerRightAnchor.getWorldPosition(_anchorWorld);
-          emitTrailParticle(_anchorWorld, Math.random() > 0.45);
+        const emitInterval = isSoftwareGl ? 0.06 : 0.04;
+        if (trailEmitAccum >= emitInterval && t < 0.96) {
+          rig.root.updateMatrixWorld(true);
+          while (trailEmitAccum >= emitInterval) {
+            trailEmitAccum -= emitInterval;
+            rig.runnerLeftAnchor.getWorldPosition(_anchorWorld);
+            emitTrailParticle(_anchorWorld, Math.random() > 0.38);
+            rig.runnerRightAnchor.getWorldPosition(_anchorWorld);
+            emitTrailParticle(_anchorWorld, Math.random() > 0.45);
+          }
         }
       } else {
         rig.root.visible = false;
@@ -386,6 +387,7 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
         if (!gift.spawned && t >= gift.releaseT) {
           gift.spawned = true;
           gift.group.visible = true;
+          rig.root.updateMatrixWorld(true);
           rig.dropOriginAnchor.getWorldPosition(_anchorWorld);
           gift.group.position.copy(_anchorWorld);
           gift.velocity.set(
@@ -408,12 +410,10 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
             continue;
           }
 
-          // Gravity + subtle air flutter
           gift.velocity.y -= 5.8 * dt;
           gift.velocity.x += Math.sin(gift.age * 3.2 + i) * 0.4 * dt;
           gift.group.position.addScaledVector(gift.velocity, dt);
 
-          // Soft playful landing bounce above bottom of viewport
           if (gift.group.position.y <= floorY && gift.velocity.y < 0) {
             gift.group.position.y = floorY;
             if (!gift.bounced) {
@@ -432,7 +432,6 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
           gift.group.rotation.y += gift.angularVel.y * dt;
           gift.group.rotation.z += gift.angularVel.z * dt;
 
-          // Smooth pop-in on release & graceful shrink-out at end of fall
           const spawnFade = Math.min(1, gift.age / 0.16);
           const endFade =
             gift.age > gift.maxAge - 0.55
@@ -486,7 +485,7 @@ export const SantaSleigh3D: React.FC<SantaSleigh3DProps> = ({ runKey, onComplete
       data-santa-flyby="active"
       data-santa-gifts="active"
       data-santa-renderer="threejs-3d"
-      className="fixed inset-0 z-[60] pointer-events-none overflow-hidden select-none"
+      className="fixed inset-x-0 top-0 h-[58vh] min-h-[260px] max-h-[540px] z-[60] pointer-events-none overflow-hidden select-none"
     >
       <div ref={mountRef} className="w-full h-full pointer-events-none" />
     </div>

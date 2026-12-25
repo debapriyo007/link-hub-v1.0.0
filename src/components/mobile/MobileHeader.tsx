@@ -20,6 +20,7 @@ import { extractDomain } from '../../utils/vaultLogic.ts';
 import { playRetroClick } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
 import { ToastVariant } from '../ui/Toast.tsx';
+import { NavbarFairyLights } from '../NavbarFairyLights.tsx';
 
 interface MobileHeaderProps {
   user: UserProfile;
@@ -192,7 +193,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
     };
 
     return (
-      <header className="sticky top-0 z-30 w-full bg-[#F4F4F6]/92 dark:bg-[#08090D]/95 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.04] px-3.5 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 transition-colors">
+      <header className="sticky top-0 z-30 w-full bg-[#F4F4F6]/92 dark:bg-[#08090D]/95 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.04] px-3.5 pt-[max(1rem,env(safe-area-inset-top))] pb-2.5 transition-colors">
+        <NavbarFairyLights variant="mobile" />
         <input
           ref={avatarInputRef}
           type="file"
@@ -241,7 +243,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               </span>
             </button>
 
-            <div className="shrink-0">
+            <div className="shrink-0 translate-y-[2px]">
               <LinkHubLogo size="md" />
             </div>
           </div>

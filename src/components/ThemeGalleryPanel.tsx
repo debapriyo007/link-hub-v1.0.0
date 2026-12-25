@@ -22,7 +22,10 @@ interface ThemeGalleryPanelProps {
   compact?: boolean;
 }
 
-const ThemeMiniPreview: React.FC<{ theme: AppThemeDefinition }> = ({ theme }) => {
+const ThemeMiniPreview: React.FC<{
+  theme: AppThemeDefinition;
+  showFestiveEffects: boolean;
+}> = ({ theme, showFestiveEffects }) => {
   const isWinter = theme.id === 'winter';
 
   return (
@@ -35,15 +38,27 @@ const ThemeMiniPreview: React.FC<{ theme: AppThemeDefinition }> = ({ theme }) =>
           : 'radial-gradient(ellipse 85% 75% at 80% 10%, rgba(255, 144, 0, 0.24) 0%, rgba(120, 62, 10, 0.1) 48%, rgba(10, 10, 12, 1) 100%)',
       }}
     >
-      {/* Subtle crystalline snow speckles inside Winter Frost preview card */}
-      {isWinter && (
+      {/* Subtle crystalline snow speckles when festive effects are active on this theme */}
+      {showFestiveEffects && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <span className="absolute top-3 left-[18%] w-1 h-1 rounded-full bg-white/80 shadow-[0_0_4px_#bae6fd]" />
-          <span className="absolute top-6 left-[64%] w-1.5 h-1.5 rounded-full bg-[#e0f2fe]/70 shadow-[0_0_5px_#7dd3fc]" />
+          <span
+            className={`absolute top-3 left-[18%] w-1 h-1 rounded-full bg-white/80 ${
+              isWinter ? 'shadow-[0_0_4px_#bae6fd]' : 'shadow-[0_0_4px_#fde68a]'
+            }`}
+          />
+          <span
+            className={`absolute top-6 left-[64%] w-1.5 h-1.5 rounded-full bg-[#e0f2fe]/70 ${
+              isWinter ? 'shadow-[0_0_5px_#7dd3fc]' : 'shadow-[0_0_5px_#fbbf24]'
+            }`}
+          />
           <span className="absolute top-12 left-[42%] w-1 h-1 rounded-full bg-white/60" />
           <span className="absolute top-9 right-6 w-1 h-1 rounded-full bg-[#bae6fd]/80" />
           <span className="absolute bottom-7 left-[28%] w-1 h-1 rounded-full bg-[#e0f2fe]/55" />
-          <span className="absolute bottom-11 right-[24%] w-1.5 h-1.5 rounded-full bg-white/50 shadow-[0_0_4px_#7dd3fc]" />
+          <span
+            className={`absolute bottom-11 right-[24%] w-1.5 h-1.5 rounded-full bg-white/50 ${
+              isWinter ? 'shadow-[0_0_4px_#7dd3fc]' : 'shadow-[0_0_4px_#fbbf24]'
+            }`}
+          />
         </div>
       )}
 
@@ -55,7 +70,12 @@ const ThemeMiniPreview: React.FC<{ theme: AppThemeDefinition }> = ({ theme }) =>
             <div className="w-7 h-7 rounded-md overflow-hidden border border-white/[0.14] shrink-0 shadow-sm">
               <LinkHubCompactLogo forceTheme={theme.id} alt={theme.name} />
             </div>
-            <LinkHubLogo size="sm" forceTheme={theme.id} className="scale-[0.82] origin-left" />
+            <LinkHubLogo
+              size="sm"
+              forceTheme={theme.id}
+              forceEffects={showFestiveEffects}
+              className="scale-[0.82] origin-left"
+            />
           </div>
 
           <span
@@ -134,9 +154,13 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
     winterSnowEnabled,
     winterSnowIntensity,
     setWinterSnowState,
+    amberWinterEffectsEnabled,
+    setAmberWinterEffectsEnabled,
+    winterEffectsEnabled,
     flushSnowPreferences,
     replaySantaFlyby,
   } = useAppTheme();
+  const isWinterTheme = appTheme === 'winter';
   const sliderId = useId();
   const [selectedThemeId, setSelectedThemeId] = useState<AppThemeId>(appTheme);
 
@@ -236,7 +260,10 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                   : 'bg-[#15151a]/80 hover:bg-[#191920] border-white/[0.09] hover:border-white/[0.22]'
               }`}
             >
-              <ThemeMiniPreview theme={theme} />
+              <ThemeMiniPreview
+                theme={theme}
+                showFestiveEffects={isWinter ? true : amberWinterEffectsEnabled}
+              />
 
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-2">
@@ -330,56 +357,117 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
         </button>
       </div>
 
-      {/* Winter Snowfall Effect Toggle + Replay Santa Flyby */}
+      {/* Festive Winter Effects Control Card (Supports both Winter Frost & Obsidian Amber) */}
       <div className="rounded-xl bg-[#15151a]/80 border border-white/[0.09] p-4 space-y-3.5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <span
-              className={`mt-0.5 inline-flex items-center justify-center shrink-0 transition-colors ${
-                winterSnowEnabled && appTheme === 'winter' ? 'text-[#38bdf8]' : 'text-zinc-500'
+        {/* Dedicated Toggle for Applying All Winter Effects on Obsidian Amber */}
+        {!isWinterTheme && (
+          <div className="flex items-center justify-between gap-4 pb-3.5 border-b border-white/[0.08]">
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                className={`mt-0.5 inline-flex items-center justify-center shrink-0 transition-colors ${
+                  amberWinterEffectsEnabled ? 'text-[#ff9000]' : 'text-zinc-500'
+                }`}
+              >
+                <HugeiconsIcon icon={SnowflakeIcon} size={20} strokeWidth={1.85} />
+              </span>
+              <div className="min-w-0">
+                <div className="font-title text-[13.5px] font-bold text-white leading-snug">
+                  Winter &amp; Holiday Effects
+                </div>
+                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                  Apply snowfall, card snow caps, fairy lights, Santa-hat logo, lock-screen Christmas vibes, and Santa flyby to Obsidian Amber.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              data-amber-winter-effects-toggle="true"
+              aria-checked={amberWinterEffectsEnabled}
+              aria-label="Enable winter and holiday effects on Obsidian Amber"
+              onClick={() => {
+                playRetroClick();
+                const next = !amberWinterEffectsEnabled;
+                setAmberWinterEffectsEnabled(next);
+                onShowToast?.(
+                  next
+                    ? 'Winter & holiday effects enabled on Obsidian Amber'
+                    : 'Winter & holiday effects disabled on Obsidian Amber',
+                  'success'
+                );
+              }}
+              className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 cursor-pointer shrink-0 ${
+                amberWinterEffectsEnabled
+                  ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.4)]'
+                  : 'bg-zinc-800 border border-white/[0.1]'
               }`}
             >
-              <HugeiconsIcon icon={SnowflakeIcon} size={20} strokeWidth={1.85} />
-            </span>
-            <div className="min-w-0">
-              <div className="font-title text-[13.5px] font-bold text-white leading-snug">
-                Winter Snowfall Animation
-              </div>
-              <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
-                Layered falling snow, crystal flakes, and a short Santa sleigh flyby while Winter Frost is active.
-              </p>
-            </div>
+              <div
+                className={`w-5 h-5 rounded-full transition-transform duration-200 ${
+                  amberWinterEffectsEnabled ? 'translate-x-5 bg-black' : 'translate-x-0 bg-zinc-400'
+                }`}
+              />
+            </button>
           </div>
+        )}
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={winterSnowEnabled}
-            aria-label="Winter Snowfall Animation"
-            onClick={() => {
-              playRetroClick();
-              const nextEnabled = !winterSnowEnabled;
-              const nextIntensity =
-                nextEnabled && winterSnowIntensity === 0
-                  ? DEFAULT_WINTER_SNOW_INTENSITY
-                  : winterSnowIntensity;
-              setWinterSnowState(nextEnabled, nextIntensity, { flush: true });
-            }}
-            className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 cursor-pointer shrink-0 ${
-              winterSnowEnabled
-                ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
-                : 'bg-zinc-800 border border-white/[0.1]'
-            }`}
-          >
-            <div
-              className={`w-5 h-5 rounded-full transition-transform duration-200 ${
-                winterSnowEnabled ? 'translate-x-5 bg-[#04101f]' : 'translate-x-0 bg-zinc-400'
+        {winterEffectsEnabled && (
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-0">
+              <span
+                className={`mt-0.5 inline-flex items-center justify-center shrink-0 transition-colors ${
+                  winterSnowEnabled
+                    ? isWinterTheme
+                      ? 'text-[#38bdf8]'
+                      : 'text-[#ff9000]'
+                    : 'text-zinc-500'
+                }`}
+              >
+                <HugeiconsIcon icon={SnowflakeIcon} size={20} strokeWidth={1.85} />
+              </span>
+              <div className="min-w-0">
+                <div className="font-title text-[13.5px] font-bold text-white leading-snug">
+                  Snowfall Animation
+                </div>
+                <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+                  {isWinterTheme
+                    ? 'Layered falling snow, crystal flakes, and a short Santa sleigh flyby while Winter Frost is active.'
+                    : 'Control falling snow intensity and crystals on top of Obsidian Amber.'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={winterSnowEnabled}
+              aria-label="Snowfall Animation"
+              onClick={() => {
+                playRetroClick();
+                const nextEnabled = !winterSnowEnabled;
+                const nextIntensity =
+                  nextEnabled && winterSnowIntensity === 0
+                    ? DEFAULT_WINTER_SNOW_INTENSITY
+                    : winterSnowIntensity;
+                setWinterSnowState(nextEnabled, nextIntensity, { flush: true });
+              }}
+              className={`w-11 h-6 rounded-full p-0.5 transition-colors duration-200 cursor-pointer shrink-0 ${
+                winterSnowEnabled
+                  ? 'bg-[#ff9000] shadow-[0_0_12px_rgba(255,144,0,0.35)]'
+                  : 'bg-zinc-800 border border-white/[0.1]'
               }`}
-            />
-          </button>
-        </div>
+            >
+              <div
+                className={`w-5 h-5 rounded-full transition-transform duration-200 ${
+                  winterSnowEnabled ? 'translate-x-5 bg-[#04101f]' : 'translate-x-0 bg-zinc-400'
+                }`}
+              />
+            </button>
+          </div>
+        )}
 
-        {appTheme === 'winter' && (
+        {winterEffectsEnabled && (
           <div className="pt-3.5 border-t border-white/[0.08] space-y-3">
             <div className="flex items-center justify-between gap-3">
               <label
@@ -390,7 +478,9 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
               </label>
               <span
                 data-snow-intensity-readout="true"
-                className="text-xs font-semibold tabular-nums text-[#7dd3fc]"
+                className={`text-xs font-semibold tabular-nums ${
+                  isWinterTheme ? 'text-[#7dd3fc]' : 'text-[#fbbf24]'
+                }`}
               >
                 {winterSnowEnabled && winterSnowIntensity > 0
                   ? `${getWinterSnowIntensityLabel(winterSnowIntensity)} · ${winterSnowIntensity}%`
@@ -417,7 +507,9 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                 onTouchEnd={() => flushSnowPreferences()}
                 onKeyUp={() => flushSnowPreferences()}
                 onBlur={() => flushSnowPreferences()}
-                className="winter-snow-slider w-full cursor-pointer"
+                className={`winter-snow-slider w-full cursor-pointer ${
+                  isWinterTheme ? '' : 'winter-snow-slider-amber'
+                }`}
                 style={
                   {
                     '--slider-fill': `${winterSnowEnabled ? winterSnowIntensity : 0}%`,
@@ -445,7 +537,9 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                       }}
                       className={`px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
                         active
-                          ? 'text-[#7dd3fc] font-semibold'
+                          ? isWinterTheme
+                            ? 'text-[#7dd3fc] font-semibold'
+                            : 'text-[#fbbf24] font-semibold'
                           : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -458,7 +552,7 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
           </div>
         )}
 
-        {appTheme === 'winter' && (
+        {winterEffectsEnabled && (
           <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
             <span className="text-xs text-zinc-400">
               Want to see Santa and his reindeer glide across the sky again?
@@ -470,7 +564,11 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
                 playRetroBeep();
                 replaySantaFlyby();
               }}
-              className="h-8 px-3.5 rounded-lg bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border border-[#38bdf8]/40 text-[#7dd3fc] text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0"
+              className={`h-8 px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 border ${
+                isWinterTheme
+                  ? 'bg-[#38bdf8]/15 hover:bg-[#38bdf8]/25 border-[#38bdf8]/40 text-[#7dd3fc]'
+                  : 'bg-[#ff9000]/16 hover:bg-[#ff9000]/26 border-[#ff9000]/45 text-[#fbbf24]'
+              }`}
             >
               Replay Santa Flyby
             </button>

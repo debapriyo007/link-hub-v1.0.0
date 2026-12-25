@@ -38,6 +38,7 @@ import {
 } from '../utils/vaultLogic.ts';
 import { compressAvatarFile, getUserInitials } from '../utils/avatarUtils.ts';
 import { playRetroClick } from '../utils/sound.ts';
+import { NavbarFairyLights } from './NavbarFairyLights.tsx';
 import {
   SIDEBAR_COMPACT_WIDTH,
   SIDEBAR_DEFAULT_WIDTH,
@@ -1024,7 +1025,9 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                 <LinkHubCompactLogo alt="LinkHub" />
               </button>
             </div>
-            <div className="mx-2.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0" />
+            <div className="relative mx-2.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0">
+              <NavbarFairyLights variant="sidebar-compact" />
+            </div>
           </>
         ) : (
           <>
@@ -1078,7 +1081,9 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                 </button>
               )}
             </div>
-            <div className="mx-3.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0" />
+            <div className="relative mx-3.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0">
+              <NavbarFairyLights variant="sidebar" />
+            </div>
           </>
         )}
 

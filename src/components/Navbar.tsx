@@ -38,6 +38,7 @@ import {
 import { playRetroClick } from '../utils/sound.ts';
 import { LinkHubLogo } from './LinkHubLogo.tsx';
 import { CategoryIcon } from './CategoryIcon.tsx';
+import { NavbarFairyLights } from './NavbarFairyLights.tsx';
 
 interface NavbarProps {
   onAddLink: () => void;
@@ -777,18 +778,21 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
               {mobileToolsOpen && renderToolsDropdown(() => setMobileToolsOpen(false))}
             </div>
           </div>
+
+          <NavbarFairyLights variant="mobile" className="-bottom-[13px]" />
         </div>
 
         {/* ===================================================================
             TABLET & DESKTOP TOP BAR (md+): Crisp Square at Top -> Top-to-Bottom Animated Pill on Scroll
            =================================================================== */}
         <div
-          className={`hidden md:flex items-center justify-between gap-4 mx-auto w-full transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative hidden md:flex items-center justify-between gap-4 mx-auto w-full transition-[max-width,border-radius,padding,background-color,border-color,box-shadow] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isScrolled
-              ? 'navbar-morph-to-pill max-w-[940px] px-5 py-2.5 rounded-[32px] bg-white/85 dark:bg-[#121216]/76 backdrop-blur-2xl backdrop-saturate-150 border border-zinc-200 dark:border-white/[0.16] shadow-[0_12px_32px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]'
-              : `${hasScrollMorphed ? 'navbar-morph-to-square ' : ''}max-w-[1380px] px-4 py-2.5 rounded-[8px] bg-white/85 dark:bg-[#101013]/78 backdrop-blur-md border border-zinc-200/90 dark:border-white/[0.08] shadow-[0_4px_14px_rgba(15,23,42,0.04)] dark:shadow-none`
+              ? 'navbar-morph-to-pill max-w-[940px] px-5 py-2.5 rounded-[32px] bg-white/90 dark:bg-[#121216]/88 backdrop-blur-lg border border-zinc-200 dark:border-white/[0.16] shadow-[0_12px_32px_rgba(15,23,42,0.12)] dark:shadow-[0_16px_44px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.1)]'
+              : `${hasScrollMorphed ? 'navbar-morph-to-square ' : ''}max-w-[1380px] px-4 py-2.5 rounded-[8px] bg-white/90 dark:bg-[#101013]/88 backdrop-blur-sm border border-zinc-200/90 dark:border-white/[0.08] shadow-[0_4px_14px_rgba(15,23,42,0.04)] dark:shadow-none`
           }`}
         >
+          <NavbarFairyLights variant="desktop" className={isScrolled ? 'px-7' : 'px-3'} />
           {/* Left: Tablet Menu Trigger + Morphing Search Input */}
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             {onOpenMobileSidebar && (

@@ -27,6 +27,7 @@ import {
   validateBookmarkImageUrl,
 } from '../../utils/thumbnailUtils.ts';
 import { playRetroClick } from '../../utils/sound.ts';
+import { CardSnowCap } from '../CardSnowCap.tsx';
 
 interface MobileBookmarkCardProps {
   link: LinkItem;
@@ -59,9 +60,38 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
     const [faviconReady, setFaviconReady] = useState(false);
     const [isTinyFavicon, setIsTinyFavicon] = useState(false);
     const [imageStatus, setImageStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+    const [iceBroken, setIceBroken] = useState(false);
+    const [breakKey, setBreakKey] = useState(0);
+    const iceReformTimerRef = useRef<number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const faviconImgRef = useRef<HTMLImageElement>(null);
     const bannerImgRef = useRef<HTMLImageElement>(null);
+
+    const clearIceTimer = () => {
+      if (iceReformTimerRef.current !== null) {
+        window.clearTimeout(iceReformTimerRef.current);
+        iceReformTimerRef.current = null;
+      }
+    };
+
+    const triggerIceBreak = (autoReformAfterMs = 3200) => {
+      clearIceTimer();
+      setIceBroken((prev) => {
+        if (!prev) {
+          setBreakKey((k) => k + 1);
+        }
+        return true;
+      });
+      if (autoReformAfterMs > 0) {
+        iceReformTimerRef.current = window.setTimeout(() => {
+          setIceBroken(false);
+        }, autoReformAfterMs);
+      }
+    };
+
+    useEffect(() => {
+      return () => clearIceTimer();
+    }, []);
 
     const domain = extractDomain(link.url);
     const monogram = useMemo(() => getDomainMonogram(domain), [domain]);
@@ -366,10 +396,21 @@ export const MobileBookmarkCard: React.FC<MobileBookmarkCardProps> = React.memo(
     return (
       <article
         data-testid={showImageHeader ? 'bookmark-image-card' : 'bookmark-standard-card'}
-        className={`relative flex flex-col rounded-[16px] bg-white border border-zinc-200/90 shadow-xs dark:shadow-none dark:bg-[#141418] dark:border-white/[0.09] transition-colors active:border-[#FF9500]/55 min-w-0 ${
+        onMouseEnter={() => triggerIceBreak(0)}
+        onMouseLeave={() => {
+          clearIceTimer();
+          if (iceBroken) {
+            iceReformTimerRef.current = window.setTimeout(() => {
+              setIceBroken(false);
+            }, 2600);
+          }
+        }}
+        onPointerDown={() => triggerIceBreak(3200)}
+        className={`relative flex flex-col rounded-[16px] overflow-visible bg-white border border-zinc-200/90 shadow-xs dark:shadow-none dark:bg-[#141418] dark:border-white/[0.09] transition-colors active:border-[#FF9500]/55 min-w-0 ${
           menuOpen ? 'z-30' : 'z-0'
         }`}
       >
+        <CardSnowCap isBroken={iceBroken} breakKey={breakKey} variant="mobile" seed={link.id} />
         {showImageHeader ? (
           /* TOP IMAGE BANNER: Edge-to-edge clipped backdrop + unclipped overlaid controls */
           <div className="relative h-[168px] min-[375px]:h-[176px] w-full shrink-0">

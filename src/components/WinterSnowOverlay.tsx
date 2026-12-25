@@ -21,8 +21,8 @@ function seeded(index: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 96 }, (_, i) => {
-  const layer = i < 24 ? 'fg' : i < 66 ? 'mid' : 'bg';
+const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 48 }, (_, i) => {
+  const layer = i < 12 ? 'fg' : i < 32 ? 'mid' : 'bg';
   const r1 = seeded(i, 1);
   const r2 = seeded(i, 2);
   const r3 = seeded(i, 3);
@@ -31,45 +31,43 @@ const SNOWFLAKES: readonly SnowflakeSpec[] = Array.from({ length: 96 }, (_, i) =
 
   if (layer === 'fg') {
     return {
-      left: Number(((i / 24) * 96 + r1 * 4).toFixed(2)),
-      size: Number((4.0 + r2 * 2.2).toFixed(2)),
-      duration: Number((9.5 + r3 * 4.5).toFixed(2)),
+      left: Number(((i / 12) * 96 + r1 * 4).toFixed(2)),
+      size: Number((3.8 + r2 * 2.0).toFixed(2)),
+      duration: Number((10 + r3 * 4.5).toFixed(2)),
       delay: Number((-r4 * 14).toFixed(2)),
-      drift: Math.round(sign * (24 + r1 * 24)),
-      opacity: Number((0.68 + r2 * 0.24).toFixed(2)),
-      blur: r3 > 0.65 ? 0.35 : 0,
+      drift: Math.round(sign * (22 + r1 * 22)),
+      opacity: Number((0.62 + r2 * 0.24).toFixed(2)),
+      blur: 0,
     };
   }
   if (layer === 'mid') {
     return {
-      left: Number((((i - 24) / 42) * 98 + r1 * 2.5).toFixed(2)),
-      size: Number((2.4 + r2 * 1.6).toFixed(2)),
-      duration: Number((13.5 + r3 * 6.5).toFixed(2)),
+      left: Number((((i - 12) / 20) * 98 + r1 * 2.5).toFixed(2)),
+      size: Number((2.4 + r2 * 1.4).toFixed(2)),
+      duration: Number((14 + r3 * 6.0).toFixed(2)),
       delay: Number((-r4 * 20).toFixed(2)),
-      drift: Math.round(sign * (16 + r1 * 20)),
-      opacity: Number((0.44 + r2 * 0.28).toFixed(2)),
-      blur: r3 > 0.72 ? 0.3 : 0,
+      drift: Math.round(sign * (14 + r1 * 18)),
+      opacity: Number((0.42 + r2 * 0.24).toFixed(2)),
+      blur: 0,
     };
   }
   return {
-    left: Number((((i - 66) / 30) * 98 + r1 * 3).toFixed(2)),
-    size: Number((1.5 + r2 * 1.3).toFixed(2)),
-    duration: Number((20 + r3 * 11).toFixed(2)),
-    delay: Number((-r4 * 28).toFixed(2)),
-    drift: Math.round(sign * (12 + r1 * 16)),
-    opacity: Number((0.24 + r2 * 0.2).toFixed(2)),
-    blur: 0.75,
+    left: Number((((i - 32) / 16) * 98 + r1 * 3).toFixed(2)),
+    size: Number((1.5 + r2 * 1.1).toFixed(2)),
+    duration: Number((20 + r3 * 10).toFixed(2)),
+    delay: Number((-r4 * 26).toFixed(2)),
+    drift: Math.round(sign * (10 + r1 * 14)),
+    opacity: Number((0.24 + r2 * 0.18).toFixed(2)),
+    blur: 0,
   };
 });
 
 const CRYSTAL_FLAKES = [
-  { left: 6, size: 14, duration: 22, delay: -4, drift: 32, opacity: 0.42 },
-  { left: 24, size: 11, duration: 26, delay: -12, drift: -28, opacity: 0.34 },
-  { left: 48, size: 13, duration: 24, delay: -8, drift: 26, opacity: 0.3 },
-  { left: 72, size: 15, duration: 21, delay: -15, drift: -34, opacity: 0.38 },
-  { left: 89, size: 12, duration: 25, delay: -2, drift: 24, opacity: 0.4 },
-  { left: 36, size: 12, duration: 23, delay: -10, drift: 22, opacity: 0.34 },
-  { left: 61, size: 14, duration: 27, delay: -18, drift: -26, opacity: 0.36 },
+  { left: 8, size: 13, duration: 22, delay: -4, drift: 28, opacity: 0.38 },
+  { left: 28, size: 11, duration: 26, delay: -12, drift: -24, opacity: 0.32 },
+  { left: 52, size: 13, duration: 24, delay: -8, drift: 24, opacity: 0.3 },
+  { left: 74, size: 14, duration: 21, delay: -15, drift: -30, opacity: 0.36 },
+  { left: 90, size: 12, duration: 25, delay: -2, drift: 22, opacity: 0.36 },
 ] as const;
 
 const CrystalSnowflakeSvg: React.FC<{ size: number }> = ({ size }) => (
@@ -90,7 +88,8 @@ const CrystalSnowflakeSvg: React.FC<{ size: number }> = ({ size }) => (
 );
 
 export const WinterSnowOverlay: React.FC = React.memo(() => {
-  const { appTheme, winterSnowEnabled, winterSnowIntensity, santaFlybyNonce } = useAppTheme();
+  const { appTheme, winterEffectsEnabled, winterSnowEnabled, winterSnowIntensity, santaFlybyNonce } =
+    useAppTheme();
   const [showSanta, setShowSanta] = useState(false);
 
   const handleSantaComplete = useCallback(() => {
@@ -101,7 +100,7 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
 
   // Play a single 3D Santa & sleigh flyby with tumbling gift drops ONLY when explicitly triggered
   useEffect(() => {
-    if (appTheme !== 'winter' || santaFlybyNonce <= 0) {
+    if (!winterEffectsEnabled || santaFlybyNonce <= 0) {
       setShowSanta(false);
       return;
     }
@@ -127,16 +126,16 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
       window.clearTimeout(startTimer);
       window.clearTimeout(cleanupTimer);
     };
-  }, [appTheme, santaFlybyNonce]);
+  }, [winterEffectsEnabled, santaFlybyNonce]);
 
-  if (appTheme !== 'winter') {
+  if (!winterEffectsEnabled) {
     return null;
   }
 
   const ratio = Math.max(0, Math.min(1, winterSnowIntensity / 100));
   const bgFlakeCount = Math.round(SNOWFLAKES.length * ratio);
   const crystalCount = Math.round(CRYSTAL_FLAKES.length * ratio);
-  const fgFlakeCount = Math.round(28 * ratio);
+  const fgFlakeCount = Math.round(12 * ratio);
   const showSnow = winterSnowEnabled && bgFlakeCount > 0;
 
   return (
@@ -149,8 +148,18 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
             data-snow-count={bgFlakeCount}
             className="winter-snow-overlay fixed inset-0 pointer-events-none z-[5] overflow-hidden select-none"
           >
-            {/* Subtle arctic frost aurora wash at top corners */}
-            <div className="winter-aurora-band absolute inset-x-0 top-0 h-[44vh] pointer-events-none" />
+            {/* Subtle seasonal top glow wash tailored to Winter Frost vs Obsidian Amber */}
+            <div
+              className="winter-aurora-band absolute inset-x-0 top-0 h-[44vh] pointer-events-none"
+              style={
+                appTheme === 'winter'
+                  ? undefined
+                  : {
+                      background:
+                        'radial-gradient(ellipse 52% 85% at 18% 0%, rgba(255, 144, 0, 0.12) 0%, transparent 70%), radial-gradient(ellipse 46% 78% at 78% 0%, rgba(251, 191, 36, 0.08) 0%, transparent 68%)',
+                    }
+              }
+            />
 
             {/* Lush 3-layer GPU-composited snowfall particles scaled by user intensity */}
             {SNOWFLAKES.slice(0, bgFlakeCount).map((flake, idx) => (

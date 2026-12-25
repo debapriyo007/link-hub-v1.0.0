@@ -27,6 +27,7 @@ import {
   validateBookmarkImageUrl,
 } from '../utils/thumbnailUtils.ts';
 import { Card, CardBody, CardFooter } from './ui/Card.tsx';
+import { CardSnowCap } from './CardSnowCap.tsx';
 
 interface LinkCardProps {
   link: LinkItem;
@@ -62,9 +63,47 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     const [faviconReady, setFaviconReady] = useState(false);
     const [isTinyFavicon, setIsTinyFavicon] = useState(false);
     const [imageStatus, setImageStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+    const [iceBroken, setIceBroken] = useState(false);
+    const [breakKey, setBreakKey] = useState(0);
+    const iceReformTimerRef = useRef<number | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const gridFaviconImgRef = useRef<HTMLImageElement>(null);
     const bannerImgRef = useRef<HTMLImageElement>(null);
+
+    const clearIceTimer = () => {
+      if (iceReformTimerRef.current !== null) {
+        window.clearTimeout(iceReformTimerRef.current);
+        iceReformTimerRef.current = null;
+      }
+    };
+
+    const triggerIceBreak = (autoReformAfterMs?: number) => {
+      clearIceTimer();
+      setIceBroken((prev) => {
+        if (!prev) {
+          setBreakKey((k) => k + 1);
+        }
+        return true;
+      });
+      if (autoReformAfterMs) {
+        iceReformTimerRef.current = window.setTimeout(() => {
+          setIceBroken(false);
+        }, autoReformAfterMs);
+      }
+    };
+
+    const handleCardMouseLeave = () => {
+      clearIceTimer();
+      if (iceBroken) {
+        iceReformTimerRef.current = window.setTimeout(() => {
+          setIceBroken(false);
+        }, 2600);
+      }
+    };
+
+    useEffect(() => {
+      return () => clearIceTimer();
+    }, []);
 
     const domain = extractDomain(link.url);
     const monogram = useMemo(() => getDomainMonogram(domain), [domain]);
@@ -377,7 +416,13 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     // =========================================================================
     if (viewMode === 'list') {
       return (
-        <div className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#121215]/78 backdrop-blur-md border border-zinc-200 dark:border-white/[0.08] hover:border-[#ff9000]/60 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-none rounded-lg transition-all duration-150">
+        <div
+          onMouseEnter={() => triggerIceBreak()}
+          onMouseLeave={handleCardMouseLeave}
+          onPointerDown={() => triggerIceBreak(3200)}
+          className="group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.08] hover:border-[#ff9000]/60 shadow-[0_2px_10px_rgba(15,23,42,0.04)] dark:shadow-none rounded-lg transition-colors duration-150 overflow-visible"
+        >
+          <CardSnowCap isBroken={iceBroken} breakKey={breakKey} variant="list" seed={link.id} />
           <div className="flex items-center gap-3.5 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-md bg-zinc-50 border border-zinc-200/80 dark:border-transparent dark:bg-white/[0.96] flex items-center justify-center p-1.5 shrink-0 overflow-hidden">
               {activeFaviconSrc ? (
@@ -486,10 +531,14 @@ export const LinkCard: React.FC<LinkCardProps> = React.memo(
     return (
       <Card
         data-testid={showImageHeader ? 'bookmark-image-card' : 'bookmark-standard-card'}
-        className={`group relative flex flex-col justify-between overflow-visible bg-white dark:bg-[#121215] backdrop-blur-md border border-zinc-200 dark:border-white/[0.11] hover:border-[#ff9000]/65 shadow-[0_6px_20px_rgba(15,23,42,0.055)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] dark:shadow-none dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-all duration-150 ${
+        onMouseEnter={() => triggerIceBreak()}
+        onMouseLeave={handleCardMouseLeave}
+        onPointerDown={() => triggerIceBreak(3200)}
+        className={`group relative flex flex-col justify-between overflow-visible bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/[0.11] hover:border-[#ff9000]/65 shadow-[0_6px_20px_rgba(15,23,42,0.055)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.1)] dark:shadow-none dark:hover:shadow-[0_14px_34px_rgba(0,0,0,0.65)] rounded-lg transition-shadow duration-150 ${
           menuOpen ? 'z-30' : 'z-0'
         }`}
       >
+        <CardSnowCap isBroken={iceBroken} breakKey={breakKey} variant="card" seed={link.id} />
         {showImageHeader ? (
           /* Image Banner Header: clipped backdrop + unclipped top-left favicon & top-right action bar */
           <div className="relative h-[160px] lg:h-[168px] w-full shrink-0">

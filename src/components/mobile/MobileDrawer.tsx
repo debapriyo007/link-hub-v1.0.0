@@ -15,6 +15,7 @@ import { formatCategoryName } from '../../utils/vaultLogic.ts';
 import { playRetroClick } from '../../utils/sound.ts';
 import { LinkHubLogo } from '../LinkHubLogo.tsx';
 import { CategoryIcon } from '../CategoryIcon.tsx';
+import { NavbarFairyLights } from '../NavbarFairyLights.tsx';
 
 export const LINKHUB_APP_VERSION = '2.0.0';
 
@@ -133,7 +134,8 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
         }`}
       >
         {/* Top Drawer Header with Animated Cross Button */}
-        <div className="px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3.5 border-b border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0E0F15] flex items-center justify-between gap-2 shrink-0">
+        <div className="relative px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3.5 border-b border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0E0F15] flex items-center justify-between gap-2 shrink-0">
+          <NavbarFairyLights variant="sidebar" />
           <LinkHubLogo size="md" />
 
           <button

@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AMBER_WINTER_EFFECTS_STORAGE_KEY,
   APP_THEME_MODE_STORAGE_KEY,
   APP_THEME_STORAGE_KEY,
   AppThemeId,
@@ -9,11 +10,13 @@ import {
   DEFAULT_WINTER_SNOW_INTENSITY,
   clampWinterSnowIntensity,
   getSeasonalDefaultTheme,
+  getStoredAmberWinterEffects,
   getStoredAppTheme,
   getStoredAppThemeMode,
   getStoredWinterSnow,
   getStoredWinterSnowIntensity,
   resolveEffectiveAppTheme,
+  saveAmberWinterEffects,
   saveAppTheme,
   saveAppThemeMode,
   saveWinterSnow,
@@ -54,6 +57,11 @@ interface AppThemeContextValue {
     intensity: number,
     options?: SnowPreferenceUpdateOptions
   ) => void;
+  /** Whether festive winter effects (snow, card snow caps, fairy lights, Santa hat, Santa flyby) are enabled on Obsidian Amber */
+  amberWinterEffectsEnabled: boolean;
+  setAmberWinterEffectsEnabled: (enabled: boolean) => void;
+  /** Derived convenience flag: true when Winter Frost is active OR when festive winter effects are enabled on Obsidian Amber */
+  winterEffectsEnabled: boolean;
   flushSnowPreferences: () => void;
   hydrateSnowPreferences: (prefs: { enabled?: boolean; intensity?: number }) => void;
   registerSnowPreferencesSaver: (saver: SnowPreferencesSaver | null) => void;
@@ -73,6 +81,9 @@ const DEFAULT_CONTEXT_VALUE: AppThemeContextValue = {
   winterSnowIntensity: DEFAULT_WINTER_SNOW_INTENSITY,
   setWinterSnowIntensity: () => {},
   setWinterSnowState: () => {},
+  amberWinterEffectsEnabled: false,
+  setAmberWinterEffectsEnabled: () => {},
+  winterEffectsEnabled: getSeasonalDefaultTheme() === 'winter',
   flushSnowPreferences: () => {},
   hydrateSnowPreferences: () => {},
   registerSnowPreferencesSaver: () => {},
@@ -109,6 +120,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [winterSnowIntensity, setWinterSnowIntensityState] = useState<number>(() =>
     getStoredWinterSnowIntensity()
   );
+  const [amberWinterEffectsEnabled, setAmberWinterEffectsState] = useState<boolean>(() =>
+    getStoredAmberWinterEffects()
+  );
   const [santaFlybyNonce, setSantaFlybyNonce] = useState<number>(0);
 
   const winterSnowEnabledRef = useRef<boolean>(winterSnowEnabled);
@@ -123,6 +137,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Re-evaluate whenever seasonalTheme updates across month boundaries
     [themeMode, manualTheme, seasonalTheme]
   );
+
+  const winterEffectsEnabled = appTheme === 'winter' || amberWinterEffectsEnabled;
 
   // Sync attribute on mount and whenever effective theme changes
   useEffect(() => {
@@ -160,6 +176,8 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setWinterSnowEnabledState(getStoredWinterSnow());
       } else if (event.key === WINTER_SNOW_INTENSITY_STORAGE_KEY) {
         setWinterSnowIntensityState(getStoredWinterSnowIntensity());
+      } else if (event.key === AMBER_WINTER_EFFECTS_STORAGE_KEY) {
+        setAmberWinterEffectsState(getStoredAmberWinterEffects());
       }
     };
     window.addEventListener('storage', handleStorage);
@@ -320,6 +338,14 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSantaFlybyNonce(0);
   }, []);
 
+  const setAmberWinterEffectsEnabled = useCallback((enabled: boolean) => {
+    saveAmberWinterEffects(enabled);
+    setAmberWinterEffectsState(enabled);
+    if (!enabled) {
+      setSantaFlybyNonce(0);
+    }
+  }, []);
+
   const value = useMemo(
     () => ({
       appTheme,
@@ -332,6 +358,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       winterSnowIntensity,
       setWinterSnowIntensity,
       setWinterSnowState,
+      amberWinterEffectsEnabled,
+      setAmberWinterEffectsEnabled,
+      winterEffectsEnabled,
       flushSnowPreferences,
       hydrateSnowPreferences,
       registerSnowPreferencesSaver,
@@ -350,6 +379,9 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       winterSnowIntensity,
       setWinterSnowIntensity,
       setWinterSnowState,
+      amberWinterEffectsEnabled,
+      setAmberWinterEffectsEnabled,
+      winterEffectsEnabled,
       flushSnowPreferences,
       hydrateSnowPreferences,
       registerSnowPreferencesSaver,

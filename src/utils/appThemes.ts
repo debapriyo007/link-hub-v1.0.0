@@ -185,3 +185,23 @@ export function saveWinterSnowIntensity(intensity: number): void {
     // Ignore storage quota or privacy mode errors
   }
 }
+
+export const AMBER_WINTER_EFFECTS_STORAGE_KEY = 'linkhub_amber_winter_effects';
+
+export function getStoredAmberWinterEffects(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(AMBER_WINTER_EFFECTS_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveAmberWinterEffects(enabled: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(AMBER_WINTER_EFFECTS_STORAGE_KEY, String(enabled));
+  } catch {
+    // Ignore storage quota or privacy mode errors
+  }
+}

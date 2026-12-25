@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense, lazy } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Upload,
@@ -129,7 +129,6 @@ import { LinkHubLogo } from './components/LinkHubLogo.tsx';
 import { useAppTheme } from './components/AppThemeProvider.tsx';
 import { LoginPage } from './components/LoginPage.tsx';
 import { EmailVerificationScreen } from './components/EmailVerificationScreen.tsx';
-import { ProfileSettingsPage } from './components/ProfileSettingsPage.tsx';
 import { MobileAppShell } from './components/mobile/MobileAppShell.tsx';
 import {
   EMPTY_NOTIFICATION_STATE,
@@ -145,19 +144,49 @@ import {
   type NotificationFeedState,
 } from './utils/notificationState.ts';
 
-// Modals
-import { AddLinkModal } from './components/modals/AddLinkModal.tsx';
-import { PinModal } from './components/modals/PinModal.tsx';
+// Eager Lock Screen for instant tab-lock protection; lazy-load secondary modals & settings for faster startup
 import { LockedScreen } from './components/modals/LockedScreen.tsx';
-import { ImportModal } from './components/modals/ImportModal.tsx';
-import { ExportModal } from './components/modals/ExportModal.tsx';
-import { CategoryModal } from './components/modals/CategoryModal.tsx';
-import { AboutModal } from './components/modals/AboutModal.tsx';
-import { IncognitoModal } from './components/modals/IncognitoModal.tsx';
-import { ShareQrModal } from './components/modals/ShareQrModal.tsx';
-import { ScanQrModal } from './components/modals/ScanQrModal.tsx';
-import { CommandSearchModal } from './components/modals/CommandSearchModal.tsx';
-import { PrivateCategoryPinModal } from './components/modals/PrivateCategoryPinModal.tsx';
+
+const ProfileSettingsPage = lazy(() =>
+  import('./components/ProfileSettingsPage.tsx').then((m) => ({ default: m.ProfileSettingsPage }))
+);
+const AddLinkModal = lazy(() =>
+  import('./components/modals/AddLinkModal.tsx').then((m) => ({ default: m.AddLinkModal }))
+);
+const PinModal = lazy(() =>
+  import('./components/modals/PinModal.tsx').then((m) => ({ default: m.PinModal }))
+);
+const ImportModal = lazy(() =>
+  import('./components/modals/ImportModal.tsx').then((m) => ({ default: m.ImportModal }))
+);
+const ExportModal = lazy(() =>
+  import('./components/modals/ExportModal.tsx').then((m) => ({ default: m.ExportModal }))
+);
+const CategoryModal = lazy(() =>
+  import('./components/modals/CategoryModal.tsx').then((m) => ({ default: m.CategoryModal }))
+);
+const AboutModal = lazy(() =>
+  import('./components/modals/AboutModal.tsx').then((m) => ({ default: m.AboutModal }))
+);
+const IncognitoModal = lazy(() =>
+  import('./components/modals/IncognitoModal.tsx').then((m) => ({ default: m.IncognitoModal }))
+);
+const ShareQrModal = lazy(() =>
+  import('./components/modals/ShareQrModal.tsx').then((m) => ({ default: m.ShareQrModal }))
+);
+const ScanQrModal = lazy(() =>
+  import('./components/modals/ScanQrModal.tsx').then((m) => ({ default: m.ScanQrModal }))
+);
+const CommandSearchModal = lazy(() =>
+  import('./components/modals/CommandSearchModal.tsx').then((m) => ({
+    default: m.CommandSearchModal,
+  }))
+);
+const PrivateCategoryPinModal = lazy(() =>
+  import('./components/modals/PrivateCategoryPinModal.tsx').then((m) => ({
+    default: m.PrivateCategoryPinModal,
+  }))
+);
 
 const XBrandIcon: React.FC<{ size?: number }> = ({ size = 13 }) => (
   <svg
@@ -182,6 +211,7 @@ declare global {
 export default function App() {
   const {
     appTheme,
+    winterEffectsEnabled,
     replaySantaFlyby,
     stopSantaFlyby,
     hydrateSnowPreferences,
@@ -3099,20 +3129,22 @@ export default function App() {
         />
 
         {isScanQrOpen && (
-          <ScanQrModal
-            isOpen={isScanQrOpen}
-            onClose={() => {
-              setIsScanQrOpen(false);
-              setPendingShareToken(null);
-            }}
-            categories={categories}
-            links={links}
-            activeCategorySlug={activeCategory}
-            initialBundle={pendingSharedBundle}
-            initialShareToken={pendingShareToken}
-            isAuthenticated={false}
-            onSaveSharedCategoryLinks={handleSaveSharedCategoryLinks}
-          />
+          <Suspense fallback={null}>
+            <ScanQrModal
+              isOpen={isScanQrOpen}
+              onClose={() => {
+                setIsScanQrOpen(false);
+                setPendingShareToken(null);
+              }}
+              categories={categories}
+              links={links}
+              activeCategorySlug={activeCategory}
+              initialBundle={pendingSharedBundle}
+              initialShareToken={pendingShareToken}
+              isAuthenticated={false}
+              onSaveSharedCategoryLinks={handleSaveSharedCategoryLinks}
+            />
+          </Suspense>
         )}
 
         <Toast
@@ -3131,7 +3163,7 @@ export default function App() {
     const unlockAndCelebrate = () => {
       setIsSettingsOpen(false);
       setIsLocked(false);
-      if (appTheme === 'winter') {
+      if (winterEffectsEnabled) {
         replaySantaFlyby();
       }
     };
@@ -4035,7 +4067,8 @@ export default function App() {
         onResume={resumeToast}
       />
 
-      {/* Conditionally Mounted Modals for Zero Idle Render Overhead */}
+      {/* Conditionally Mounted Lazy Modals for Faster Initial Load & Zero Idle Render Overhead */}
+      <Suspense fallback={null}>
       {isAddModalOpen && (
         <AddLinkModal
           isOpen={isAddModalOpen}
@@ -4324,6 +4357,7 @@ export default function App() {
           }}
         />
       )}
+      </Suspense>
     </div>
   );
 }
