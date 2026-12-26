@@ -342,8 +342,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
     onShowToast?.('Sign out and re-authenticate to reset an unconfigured recovery PIN.', 'error');
   };
 
-  const { appTheme, winterEffectsEnabled } = useAppTheme();
-  const isWinter = appTheme === 'winter';
+  const { winterEffectsEnabled } = useAppTheme();
   const hasFestiveEffects = winterEffectsEnabled;
   const [lockIceBroken, setLockIceBroken] = useState(false);
   const [lockBreakKey, setLockBreakKey] = useState(0);
@@ -379,11 +378,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
       data-lock-screen="true"
       data-lock-revealed={isRevealing ? 'true' : 'false'}
       data-lock-cycle={enterCycle}
-      className={`fixed inset-0 z-50 text-zinc-900 dark:text-white select-none overflow-y-auto overflow-x-hidden overscroll-contain font-sans transition-colors ${
-        isWinter
-          ? 'bg-[#040a14]'
-          : 'bg-[#F4F4F6] md:bg-[#EAEAEF] dark:bg-[#08090D] dark:md:bg-[#0a0a0d]'
-      }`}
+      className="fixed inset-0 z-50 text-zinc-900 dark:text-white select-none overflow-y-auto overflow-x-hidden overscroll-contain font-sans transition-colors bg-[#F4F4F6] md:bg-[#EAEAEF] dark:bg-[#08090D] dark:md:bg-[#0a0a0d]"
     >
       {/* Festive Christmas Lock Screen Atmosphere (static radial glow + 14 GPU flakes + smooth fairy string) */}
       {hasFestiveEffects && (
@@ -395,9 +390,8 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
           <div
             className="absolute inset-0"
             style={{
-              background: isWinter
-                ? 'radial-gradient(ellipse 68% 42% at 50% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 72%), radial-gradient(ellipse 46% 36% at 14% 8%, rgba(244, 63, 94, 0.08) 0%, transparent 70%), radial-gradient(ellipse 44% 36% at 86% 12%, rgba(251, 191, 36, 0.08) 0%, transparent 70%)'
-                : 'radial-gradient(ellipse 68% 42% at 50% 0%, rgba(255, 144, 0, 0.14) 0%, transparent 72%), radial-gradient(ellipse 46% 36% at 14% 8%, rgba(244, 63, 94, 0.08) 0%, transparent 70%), radial-gradient(ellipse 44% 36% at 86% 12%, rgba(251, 191, 36, 0.09) 0%, transparent 70%)',
+              background:
+                'radial-gradient(ellipse 68% 42% at 50% 0%, rgba(255, 144, 0, 0.14) 0%, transparent 72%), radial-gradient(ellipse 46% 36% at 14% 8%, rgba(244, 63, 94, 0.08) 0%, transparent 70%), radial-gradient(ellipse 44% 36% at 86% 12%, rgba(251, 191, 36, 0.09) 0%, transparent 70%)',
             }}
           />
           {LOCK_SNOW_FLAKES.slice(0, 14).map((f, idx) => (
@@ -444,11 +438,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
             }, 2600);
           }}
           onPointerDown={() => triggerLockIceBreak(3200)}
-          className={`w-full my-auto rounded-lg flex flex-col items-center text-center relative z-10 overflow-visible transition-colors ${
-            isWinter
-              ? 'bg-[#091426]/95 border border-[#bae6fd]/20 shadow-[0_24px_64px_rgba(2,8,20,0.86)]'
-              : 'bg-white border border-black/[0.08] shadow-[0_24px_60px_rgba(15,23,42,0.1)] dark:bg-[#121215] dark:border-white/[0.08] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)]'
-          } ${
+          className={`w-full my-auto rounded-lg flex flex-col items-center text-center relative z-10 overflow-visible transition-colors bg-white border border-black/[0.08] shadow-[0_24px_60px_rgba(15,23,42,0.1)] dark:bg-[#121215] dark:border-white/[0.08] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)] ${
             !hasPin && mode === 'unlock'
               ? 'max-w-[360px] px-6 py-8'
               : 'max-w-[360px] sm:max-w-[344px] px-5 py-7 sm:px-5 sm:py-6'
@@ -460,11 +450,7 @@ export const LockedScreen: React.FC<LockedScreenProps> = ({
           <div className={!hasPin && mode === 'unlock' ? 'mb-5 flex flex-col items-center gap-1.5' : 'mb-4 flex flex-col items-center gap-1.5'}>
             <LinkHubLogo size="md" />
             {hasFestiveEffects && (
-              <span
-                className={`text-[10.5px] font-semibold tracking-[0.14em] uppercase ${
-                  isWinter ? 'text-[#bae6fd]/85' : 'text-[#fbbf24]/85'
-                }`}
-              >
+              <span className="text-[10.5px] font-semibold tracking-[0.14em] uppercase text-[#fbbf24]/85">
                 Merry Christmas
               </span>
             )}

@@ -16,18 +16,13 @@
           root.classList.remove('light');
           root.removeAttribute('data-theme');
           root.removeAttribute('data-theme-mode');
-          var savedMode = localStorage.getItem('linkhub_app_theme_mode');
-          var savedAppTheme = localStorage.getItem('linkhub_app_theme');
-          var month = new Date().getMonth();
-          var seasonalTheme = (month === 11 || month === 0 || month === 1) ? 'winter' : 'default';
-          var activeAppTheme = savedMode === 'manual'
-            ? (savedAppTheme === 'winter' ? 'winter' : 'default')
-            : seasonalTheme;
-          root.setAttribute('data-app-theme', activeAppTheme);
+          localStorage.setItem('linkhub_app_theme', 'default');
+          localStorage.setItem('linkhub_app_theme_mode', 'manual');
+          root.setAttribute('data-app-theme', 'default');
           root.style.colorScheme = 'dark';
           var metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) {
-            metaTheme.setAttribute('content', activeAppTheme === 'winter' ? '#040a14' : '#08090D');
+            metaTheme.setAttribute('content', '#08090D');
           }
         } catch (e) {}
       })();

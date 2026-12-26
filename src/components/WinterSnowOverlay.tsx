@@ -88,7 +88,7 @@ const CrystalSnowflakeSvg: React.FC<{ size: number }> = ({ size }) => (
 );
 
 export const WinterSnowOverlay: React.FC = React.memo(() => {
-  const { appTheme, winterEffectsEnabled, winterSnowEnabled, winterSnowIntensity, santaFlybyNonce } =
+  const { winterEffectsEnabled, winterSnowEnabled, winterSnowIntensity, santaFlybyNonce } =
     useAppTheme();
   const [showSanta, setShowSanta] = useState(false);
 
@@ -148,17 +148,13 @@ export const WinterSnowOverlay: React.FC = React.memo(() => {
             data-snow-count={bgFlakeCount}
             className="winter-snow-overlay fixed inset-0 pointer-events-none z-[5] overflow-hidden select-none"
           >
-            {/* Subtle seasonal top glow wash tailored to Winter Frost vs Obsidian Amber */}
+            {/* Subtle warm holiday top glow wash tailored to Obsidian Amber */}
             <div
               className="winter-aurora-band absolute inset-x-0 top-0 h-[44vh] pointer-events-none"
-              style={
-                appTheme === 'winter'
-                  ? undefined
-                  : {
-                      background:
-                        'radial-gradient(ellipse 52% 85% at 18% 0%, rgba(255, 144, 0, 0.12) 0%, transparent 70%), radial-gradient(ellipse 46% 78% at 78% 0%, rgba(251, 191, 36, 0.08) 0%, transparent 68%)',
-                    }
-              }
+              style={{
+                background:
+                  'radial-gradient(ellipse 52% 85% at 18% 0%, rgba(255, 144, 0, 0.12) 0%, transparent 70%), radial-gradient(ellipse 46% 78% at 78% 0%, rgba(251, 191, 36, 0.08) 0%, transparent 68%)',
+              }}
             />
 
             {/* Lush 3-layer GPU-composited snowfall particles scaled by user intensity */}

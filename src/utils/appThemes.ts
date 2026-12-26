@@ -1,4 +1,4 @@
-export type AppThemeId = 'default' | 'winter';
+export type AppThemeId = 'default';
 export type AppThemeMode = 'auto' | 'manual';
 
 export interface AppThemeDefinition {
@@ -28,8 +28,9 @@ export const APP_THEMES: readonly AppThemeDefinition[] = [
   {
     id: 'default',
     name: 'Obsidian Amber',
-    tagline: 'Standard (Mar–Nov)',
-    description: 'Deep obsidian surfaces paired with crisp LinkHub amber accents and high-contrast clarity.',
+    tagline: 'Signature dark theme',
+    description:
+      'Deep obsidian surfaces paired with crisp LinkHub amber accents, high-contrast clarity, and optional seasonal holiday effects.',
     accentHex: '#ff9000',
     accentSecondaryHex: '#ffa31a',
     surfaceHex: '#18181b',
@@ -37,20 +38,6 @@ export const APP_THEMES: readonly AppThemeDefinition[] = [
     foregroundOnAccent: '#000000',
     hasSnowfall: false,
     previewSwatches: ['#0a0a0c', '#18181b', '#ff9000', '#ffa31a'],
-  },
-  {
-    id: 'winter',
-    name: 'Winter Frost',
-    tagline: 'Seasonal (Dec–Feb)',
-    description: 'Arctic midnight navy with glacial cyan glow, festive Santa-hat branding, and falling snow.',
-    seasonBadge: 'Seasonal',
-    accentHex: '#38bdf8',
-    accentSecondaryHex: '#7dd3fc',
-    surfaceHex: '#0c1626',
-    backgroundHex: '#040a14',
-    foregroundOnAccent: '#04101f',
-    hasSnowfall: true,
-    previewSwatches: ['#040a14', '#0c1626', '#38bdf8', '#bae6fd'],
   },
 ] as const;
 
@@ -67,19 +54,16 @@ export function isWinterSeasonMonth(date: Date = new Date()): boolean {
   return WINTER_SEASON_MONTHS.includes(month);
 }
 
-export function getSeasonalDefaultTheme(date: Date = new Date()): AppThemeId {
-  return isWinterSeasonMonth(date) ? 'winter' : 'default';
+export function getSeasonalDefaultTheme(_date: Date = new Date()): AppThemeId {
+  return DEFAULT_APP_THEME;
 }
 
 export function resolveEffectiveAppTheme(
-  mode: AppThemeMode,
-  manualTheme: AppThemeId,
-  date: Date = new Date()
+  _mode: AppThemeMode,
+  _manualTheme: AppThemeId,
+  _date: Date = new Date()
 ): AppThemeId {
-  if (mode === 'auto') {
-    return getSeasonalDefaultTheme(date);
-  }
-  return resolveAppTheme(manualTheme);
+  return DEFAULT_APP_THEME;
 }
 
 export function getAppThemeDefinition(id: AppThemeId): AppThemeDefinition {
@@ -87,14 +71,7 @@ export function getAppThemeDefinition(id: AppThemeId): AppThemeDefinition {
 }
 
 export function getStoredAppThemeMode(): AppThemeMode {
-  if (typeof window === 'undefined') return 'auto';
-  try {
-    const raw = window.localStorage.getItem(APP_THEME_MODE_STORAGE_KEY);
-    if (raw === 'manual' || raw === 'auto') return raw;
-    return 'auto';
-  } catch {
-    return 'auto';
-  }
+  return 'manual';
 }
 
 export function saveAppThemeMode(mode: AppThemeMode): void {
@@ -107,7 +84,7 @@ export function saveAppThemeMode(mode: AppThemeMode): void {
 }
 
 export function getStoredAppTheme(): AppThemeId {
-  if (typeof window === 'undefined') return getSeasonalDefaultTheme();
+  if (typeof window === 'undefined') return DEFAULT_APP_THEME;
   try {
     return resolveAppTheme(window.localStorage.getItem(APP_THEME_STORAGE_KEY));
   } catch {

@@ -1,17 +1,14 @@
 import React, { useId, useState } from 'react';
 import linkHubLogo256 from '../assets/LinkHub_logo_256.png';
 import linkHubLogoAsset from '../assets/LinkHub_80946acb.png';
-import winterLogoImg from '../assets/images/linkhub_winter_santa_logo_1798008265860.jpg';
 import { useAppTheme } from './AppThemeProvider.tsx';
-
-export { winterLogoImg as LINKHUB_WINTER_LOGO };
 
 interface LinkHubLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
   withTagline?: boolean;
   /** Optional override for theme previews in Settings -> Themes */
-  forceTheme?: 'default' | 'winter';
+  forceTheme?: 'default';
   /** Optional override for showing the 3D Santa hat in theme previews */
   forceEffects?: boolean;
 }
@@ -195,9 +192,8 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
   forceTheme,
   forceEffects,
 }) => {
-  const { appTheme, winterEffectsEnabled } = useAppTheme();
-  const isWinter = (forceTheme ?? appTheme) === 'winter';
-  const showSantaHat = forceEffects ?? (forceTheme ? forceTheme === 'winter' : winterEffectsEnabled);
+  const { winterEffectsEnabled } = useAppTheme();
+  const showSantaHat = forceEffects ?? winterEffectsEnabled;
 
   const sizeConfig = {
     sm: {
@@ -235,25 +231,15 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
       <div
         className={`font-title relative inline-flex items-center font-bold tracking-[-0.02em] leading-none ${sizeConfig.fontSize}`}
       >
-        <span
-          className={`font-bold leading-none transition-colors duration-300 ${
-            isWinter
-              ? 'text-[#f0f9ff] drop-shadow-[0_0_12px_rgba(125,211,252,0.22)]'
-              : 'text-zinc-950 dark:text-white'
-          }`}
-        >
+        <span className="font-bold leading-none transition-colors duration-300 text-zinc-950 dark:text-white">
           Link
         </span>
         <span
           className={`relative font-bold leading-none inline-flex items-center justify-center transition-all duration-300 ${sizeConfig.badgePad} ${
-            isWinter
-              ? 'bg-gradient-to-br from-[#7dd3fc] via-[#38bdf8] to-[#0ea5e9] text-[#04101f] shadow-[0_0_16px_rgba(56,189,248,0.38)] ring-1 ring-white/30'
-              : forceTheme === 'default'
-                ? ''
-                : 'bg-[#ff9000] text-black'
+            forceTheme === 'default' ? '' : 'bg-[#ff9000] text-black'
           }`}
           style={
-            !isWinter && forceTheme === 'default'
+            forceTheme === 'default'
               ? { backgroundColor: '#ff9000', color: '#000000' }
               : undefined
           }
@@ -269,11 +255,9 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
       </div>
       {withTagline && (
         <span
-          className={`${sizeConfig.tag} font-semibold tracking-wider uppercase mt-1 transition-colors duration-300 ${
-            isWinter ? 'text-[#7dd3fc]/80' : 'text-zinc-500 dark:text-zinc-400'
-          }`}
+          className={`${sizeConfig.tag} font-semibold tracking-wider uppercase mt-1 transition-colors duration-300 text-zinc-500 dark:text-zinc-400`}
         >
-          {isWinter ? 'Winter Vault' : 'Private Vault'}
+          Private Vault
         </span>
       )}
     </div>
@@ -281,17 +265,10 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
 };
 
 export const LinkHubMark: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const { appTheme } = useAppTheme();
-  const isWinter = appTheme === 'winter';
-
   return (
     <span
       aria-hidden="true"
-      className={`w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors ${
-        isWinter
-          ? 'bg-gradient-to-br from-[#7dd3fc] via-[#38bdf8] to-[#0ea5e9] text-[#04101f] shadow-[0_0_16px_rgba(56,189,248,0.35)]'
-          : 'bg-[#ff9000] text-[#09090b]'
-      } ${className}`}
+      className={`w-9 h-9 rounded-lg inline-flex items-center justify-center shrink-0 transition-colors bg-[#ff9000] text-[#09090b] ${className}`}
     >
       <svg
         width="20"
@@ -330,7 +307,11 @@ export interface LinkHubCompactLogoProps {
   className?: string;
   alt?: string;
   /** Optional override for theme previews in Settings -> Themes */
-  forceTheme?: 'default' | 'winter';
+  forceTheme?: 'default';
+  /** Optional override for showing the 3D Santa hat on the compact Lh mark */
+  forceEffects?: boolean;
+  /** Scales the perched Santa cap proportionally for sidebar vs mini preview */
+  hatSize?: 'sm' | 'md';
 }
 
 // Fallback sources: bundled optimized asset -> bundled original asset -> GitHub raw links -> relative public links
@@ -347,47 +328,15 @@ export const LINKHUB_LOGO_CANDIDATES: string[] = [
 export const LinkHubCompactLogo: React.FC<LinkHubCompactLogoProps> = ({
   className = '',
   alt = 'LinkHub',
-  forceTheme,
+  forceEffects,
+  hatSize = 'md',
 }) => {
-  const { appTheme } = useAppTheme();
-  const isWinter = (forceTheme ?? appTheme) === 'winter';
+  const { winterEffectsEnabled } = useAppTheme();
+  const showSantaHat = forceEffects ?? winterEffectsEnabled;
 
   const [sourceIdx, setSourceIdx] = useState(0);
   const [hasFailedAll, setHasFailedAll] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [winterLoaded, setWinterLoaded] = useState(false);
-
-  if (isWinter) {
-    return (
-      <div
-        data-logo-theme="winter"
-        className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-[#06101f] select-none ${className}`}
-      >
-        <div
-          aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center p-1 font-title font-bold transition-opacity duration-200 ${
-            winterLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
-          }`}
-        >
-          <span className="text-[17px] font-extrabold text-[#f0f9ff] leading-none tracking-tight pr-0.5">
-            L
-          </span>
-          <span className="w-5 h-5 rounded-[4.5px] bg-gradient-to-br from-[#7dd3fc] to-[#0ea5e9] text-[#04101f] font-extrabold text-[13px] inline-flex items-center justify-center leading-none">
-            h
-          </span>
-        </div>
-        <img
-          src={winterLogoImg}
-          alt={`${alt} Winter Christmas Edition`}
-          draggable={false}
-          onLoad={() => setWinterLoaded(true)}
-          className={`w-full h-full object-cover object-center scale-[1.34] select-none pointer-events-none transition-opacity duration-300 ${
-            winterLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      </div>
-    );
-  }
 
   const activeSrc = LINKHUB_LOGO_CANDIDATES[sourceIdx] || '';
 
@@ -399,37 +348,54 @@ export const LinkHubCompactLogo: React.FC<LinkHubCompactLogoProps> = ({
     }
   };
 
+  const hatConfig =
+    hatSize === 'sm'
+      ? { width: 20, pos: '-top-[9px] -right-[7px] rotate-[16deg]' }
+      : { width: 28, pos: '-top-[12px] -right-[10px] rotate-[16deg]' };
+
   return (
     <div
       data-logo-theme="default"
-      className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-[#141417] select-none ${className}`}
+      data-compact-santa-hat={showSantaHat ? 'true' : 'false'}
+      className={`relative w-full h-full overflow-visible select-none ${className}`}
     >
-      {/* 1. Instant Vector Fallback: Displays immediately while loading or if images fail */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 flex items-center justify-center p-1 font-title font-bold transition-opacity duration-200 ${
-          isLoaded && !hasFailedAll ? 'opacity-0 pointer-events-none' : 'opacity-100'
-        }`}
-      >
-        <span className="text-[17px] font-extrabold text-white leading-none tracking-tight pr-0.5">
-          L
-        </span>
-        <span className="w-5 h-5 rounded-[4.5px] bg-[#ff9000] text-black font-extrabold text-[13px] inline-flex items-center justify-center leading-none">
-          h
-        </span>
+      {/* Clipped inner frame for uploaded Lh logo + instant vector fallback */}
+      <div className="relative w-full h-full rounded-[inherit] flex items-center justify-center overflow-hidden bg-[#141417]">
+        {/* 1. Instant Vector Fallback: Displays immediately while loading or if images fail */}
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 flex items-center justify-center p-1 font-title font-bold transition-opacity duration-200 ${
+            isLoaded && !hasFailedAll ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <span className="text-[17px] font-extrabold text-white leading-none tracking-tight pr-0.5">
+            L
+          </span>
+          <span className="w-5 h-5 rounded-[4.5px] bg-[#ff9000] text-black font-extrabold text-[13px] inline-flex items-center justify-center leading-none">
+            h
+          </span>
+        </div>
+
+        {/* 2. High-fidelity Uploaded Image with Auto-fallback */}
+        {!hasFailedAll && (
+          <img
+            src={activeSrc}
+            alt={alt}
+            draggable={false}
+            onLoad={() => setIsLoaded(true)}
+            onError={handleImageError}
+            className={`w-full h-full object-cover object-center scale-[1.48] select-none pointer-events-none transition-opacity duration-200 ${
+              isLoaded ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
       </div>
 
-      {/* 2. High-fidelity Uploaded Image with Auto-fallback */}
-      {!hasFailedAll && (
-        <img
-          src={activeSrc}
-          alt={alt}
-          draggable={false}
-          onLoad={() => setIsLoaded(true)}
-          onError={handleImageError}
-          className={`w-full h-full object-cover object-center scale-[1.48] select-none pointer-events-none transition-opacity duration-200 ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
+      {/* 3. Unclipped 3D Santa Cap perched on the top-right corner when holiday effects are ON */}
+      {showSantaHat && (
+        <MiniSantaHatSvg
+          width={hatConfig.width}
+          className={`absolute z-20 ${hatConfig.pos} drop-shadow-[0_3px_5px_rgba(0,0,0,0.82)]`}
         />
       )}
     </div>

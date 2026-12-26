@@ -1010,7 +1010,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
         {/* Brand Header Row — Full Wordmark When Expanded, Uploaded Lh Mark When Shrunk */}
         {compact ? (
           <>
-            <div className="flex items-center justify-center shrink-0 h-16 px-2.5">
+            <div className="flex items-center justify-center shrink-0 h-16 pt-1 px-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -1018,11 +1018,11 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   onSelectNavSection('dashboard');
                   if (isDrawer) onCloseMobile();
                 }}
-                className="w-[42px] h-[42px] rounded-lg bg-[#141417] border border-zinc-300 dark:border-white/[0.12] hover:border-[#ff9000]/60 shadow-md dark:shadow-[0_6px_18px_rgba(0,0,0,0.48)] overflow-hidden flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
+                className="relative w-[42px] h-[42px] rounded-lg bg-[#141417] border border-zinc-300 dark:border-white/[0.12] hover:border-[#ff9000]/60 shadow-md dark:shadow-[0_6px_18px_rgba(0,0,0,0.48)] overflow-visible flex items-center justify-center transition-all duration-150 hover:scale-[1.03] active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
                 aria-label="LinkHub Dashboard"
                 title="LinkHub — Dashboard"
               >
-                <LinkHubCompactLogo alt="LinkHub" />
+                <LinkHubCompactLogo alt="LinkHub" className="rounded-[7px]" hatSize="md" />
               </button>
             </div>
             <div className="relative mx-2.5 border-t border-zinc-200 dark:border-white/[0.08] shrink-0">

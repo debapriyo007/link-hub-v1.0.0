@@ -299,7 +299,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = React.mem
       {
         id: 'themes',
         label: 'Themes',
-        subtitle: 'Switch between visual palettes and seasonal themes.',
+        subtitle: 'Customize holiday effects and snowfall animation.',
         icon: PaintBoardIcon,
       },
       {

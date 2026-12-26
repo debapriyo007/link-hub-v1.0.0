@@ -71,9 +71,9 @@ interface AppThemeContextValue {
 }
 
 const DEFAULT_CONTEXT_VALUE: AppThemeContextValue = {
-  appTheme: getSeasonalDefaultTheme(),
-  themeMode: 'auto',
-  seasonalTheme: getSeasonalDefaultTheme(),
+  appTheme: 'default',
+  themeMode: 'manual',
+  seasonalTheme: 'default',
   setAppTheme: () => {},
   setAutoSeasonalTheme: () => {},
   winterSnowEnabled: true,
@@ -83,7 +83,7 @@ const DEFAULT_CONTEXT_VALUE: AppThemeContextValue = {
   setWinterSnowState: () => {},
   amberWinterEffectsEnabled: false,
   setAmberWinterEffectsEnabled: () => {},
-  winterEffectsEnabled: getSeasonalDefaultTheme() === 'winter',
+  winterEffectsEnabled: false,
   flushSnowPreferences: () => {},
   hydrateSnowPreferences: () => {},
   registerSnowPreferencesSaver: () => {},
@@ -104,7 +104,7 @@ function applyThemeToDocument(themeId: AppThemeId): void {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', themeId === 'winter' ? '#040a14' : '#08090D');
+    metaTheme.setAttribute('content', '#08090D');
   }
 }
 
@@ -138,7 +138,7 @@ export const AppThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [themeMode, manualTheme, seasonalTheme]
   );
 
-  const winterEffectsEnabled = appTheme === 'winter' || amberWinterEffectsEnabled;
+  const winterEffectsEnabled = amberWinterEffectsEnabled;
 
   // Sync attribute on mount and whenever effective theme changes
   useEffect(() => {
