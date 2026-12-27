@@ -10,6 +10,7 @@ import {
   getWinterSnowIntensityLabel,
   isValidAppTheme,
   isWinterSeasonMonth,
+  resolveAmberWinterEffects,
   resolveAppTheme,
   resolveEffectiveAppTheme,
 } from './appThemes.ts';
@@ -68,4 +69,18 @@ test('clamps snowfall intensity and returns human-readable labels', () => {
   assert.equal(getWinterSnowIntensityLabel(45), 'Gentle');
   assert.equal(getWinterSnowIntensityLabel(75), 'Lush');
   assert.equal(getWinterSnowIntensityLabel(100), 'Blizzard');
+});
+
+test('defaults winter & holiday effects ON in winter season and respects explicit user toggle', () => {
+  const dec = new Date(2026, 11, 27);
+  const jun = new Date(2027, 5, 15);
+
+  assert.equal(resolveAmberWinterEffects(null, dec), true);
+  assert.equal(resolveAmberWinterEffects(undefined, dec), true);
+  assert.equal(resolveAmberWinterEffects('false', dec), false);
+  assert.equal(resolveAmberWinterEffects('true', dec), true);
+
+  assert.equal(resolveAmberWinterEffects(null, jun), false);
+  assert.equal(resolveAmberWinterEffects('true', jun), true);
+  assert.equal(resolveAmberWinterEffects('false', jun), false);
 });

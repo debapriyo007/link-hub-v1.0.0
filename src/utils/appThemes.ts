@@ -165,12 +165,24 @@ export function saveWinterSnowIntensity(intensity: number): void {
 
 export const AMBER_WINTER_EFFECTS_STORAGE_KEY = 'linkhub_amber_winter_effects';
 
-export function getStoredAmberWinterEffects(): boolean {
-  if (typeof window === 'undefined') return false;
+export function resolveAmberWinterEffects(
+  storedValue: string | null | undefined,
+  date: Date = new Date()
+): boolean {
+  if (storedValue === 'true') return true;
+  if (storedValue === 'false') return false;
+  return isWinterSeasonMonth(date);
+}
+
+export function getStoredAmberWinterEffects(date: Date = new Date()): boolean {
+  if (typeof window === 'undefined') return isWinterSeasonMonth(date);
   try {
-    return window.localStorage.getItem(AMBER_WINTER_EFFECTS_STORAGE_KEY) === 'true';
+    return resolveAmberWinterEffects(
+      window.localStorage.getItem(AMBER_WINTER_EFFECTS_STORAGE_KEY),
+      date
+    );
   } catch {
-    return false;
+    return isWinterSeasonMonth(date);
   }
 }
 

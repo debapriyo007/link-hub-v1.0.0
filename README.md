@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source alt="LinkHub — Private, Smart Bookmark Vault" srcset="docs/assets/readme-banner.jpg">
-    <img alt="LinkHub — Private, Smart Bookmark Vault" src="docs/assets/readme-banner.jpg" width="100%">
+    <source alt="LinkHub — Private, Smart Bookmark Vault" srcset="docs/assets/readme-banner.png">
+    <img alt="LinkHub — Private, Smart Bookmark Vault" src="docs/assets/readme-banner.png" width="100%">
   </picture>
 </p>
 
@@ -163,8 +163,7 @@ npm run test:emulator  # Run Firestore emulator integration tests
 LinkHub keeps sensitive API keys strictly on the server and isolates each user's bookmarks behind Firebase Authentication and Firestore security rules.
 
 - Maintainer & reviewer: [debapriyo007](https://github.com/debapriyo007)
-- Vulnerability reporting: see [SECURITY.md](./SECURITY.md)
-- Email: `debapriyo00@gmail.com`
+- Vulnerability reporting: email `debapriyo00@gmail.com` or open a private security advisory on GitHub
 
 ---
 

@@ -413,7 +413,7 @@ export const ThemeGalleryPanel: React.FC<ThemeGalleryPanelProps> = ({
 
       {/* Footer Note */}
       <p className="text-[11.5px] text-zinc-500 px-0.5 leading-relaxed">
-        Your holiday effects and snowfall preferences are saved automatically and can be toggled on or off anytime.
+        Winter &amp; holiday effects turn on automatically during the winter season (Dec–Feb) and stay saved to your preference whenever you toggle them on or off.
       </p>
     </div>
   );

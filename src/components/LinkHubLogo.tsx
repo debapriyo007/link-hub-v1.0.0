@@ -200,29 +200,29 @@ export const LinkHubLogo: React.FC<LinkHubLogoProps> = ({
       fontSize: 'text-[19px]',
       badgePad: 'px-[5px] py-[1.5px] rounded-[4px] ml-[2px]',
       tag: 'text-[9px]',
-      hatWidth: 32,
-      hatPos: '-top-[15px] -right-[12px] rotate-[14deg]',
+      hatWidth: 26,
+      hatPos: '-top-[10px] -right-[12px] rotate-[20deg]',
     },
     md: {
       fontSize: 'text-[22px] sm:text-[25px]',
       badgePad: 'px-[6px] py-[2px] rounded-[5px] ml-[2.5px]',
       tag: 'text-[10px]',
-      hatWidth: 42,
-      hatPos: '-top-[17px] -right-[16px] rotate-[14deg]',
+      hatWidth: 34,
+      hatPos: '-top-[14px] -right-[16px] rotate-[20deg]',
     },
     lg: {
       fontSize: 'text-[30px] sm:text-[34px]',
       badgePad: 'px-[8px] py-[2.5px] rounded-[6px] ml-[3px]',
       tag: 'text-xs',
-      hatWidth: 52,
-      hatPos: '-top-[24px] -right-[20px] rotate-[14deg]',
+      hatWidth: 44,
+      hatPos: '-top-[18px] -right-[20px] rotate-[20deg]',
     },
     xl: {
       fontSize: 'text-[38px] sm:text-[46px]',
       badgePad: 'px-[10px] py-[3px] rounded-[7px] ml-[4px]',
       tag: 'text-sm',
-      hatWidth: 64,
-      hatPos: '-top-[30px] -right-[25px] rotate-[14deg]',
+      hatWidth: 56,
+      hatPos: '-top-[23px] -right-[25px] rotate-[20deg]',
     },
   }[size];
 
@@ -357,6 +357,7 @@ export const LinkHubCompactLogo: React.FC<LinkHubCompactLogoProps> = ({
     <div
       data-logo-theme="default"
       data-compact-santa-hat={showSantaHat ? 'true' : 'false'}
+      data-hat-size={hatSize}
       className={`relative w-full h-full overflow-visible select-none ${className}`}
     >
       {/* Clipped inner frame for uploaded Lh logo + instant vector fallback */}
