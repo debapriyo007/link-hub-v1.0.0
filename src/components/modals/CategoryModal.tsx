@@ -573,7 +573,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
           </div>
         </ModalBody>
 
-        <ModalFooter className="flex items-center justify-between w-full sm:px-6">
+        <ModalFooter className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between w-full">
           {category && onDelete ? (
             <button
               type="button"
@@ -582,23 +582,25 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                 onDelete(category);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold transition-colors cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/20 active:scale-[0.97] border border-red-500/25 hover:border-red-500/40 text-red-600 dark:text-red-400 text-[13px] font-semibold transition-all cursor-pointer"
             >
-              <PiTrashDuotone size={14} />
+              <PiTrashDuotone size={15} />
               <span>Delete</span>
             </button>
           ) : (
-            <div />
+            <div className="hidden sm:block" />
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
             <Button
               type="button"
-              variant="flat"
+              variant="bordered"
               color="default"
-              size="sm"
+              size="md"
+              radius="xl"
               disabled={isSubmitting}
               onClick={onClose}
+              className="flex-1 sm:flex-initial min-w-[96px]"
             >
               Cancel
             </Button>
@@ -606,8 +608,10 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               type="submit"
               color="primary"
               variant="solid"
-              size="sm"
+              size="md"
+              radius="xl"
               isLoading={isSubmitting}
+              className="flex-1 sm:flex-initial min-w-[148px] whitespace-nowrap"
             >
               {category
                 ? isSubmitting

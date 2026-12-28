@@ -69,7 +69,14 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
       </ModalBody>
 
       <ModalFooter>
-        <Button color="primary" variant="solid" size="sm" className="w-full font-bold" onClick={onClose}>
+        <Button
+          color="primary"
+          variant="solid"
+          size="md"
+          radius="xl"
+          className="w-full"
+          onClick={onClose}
+        >
           Got it
         </Button>
       </ModalFooter>

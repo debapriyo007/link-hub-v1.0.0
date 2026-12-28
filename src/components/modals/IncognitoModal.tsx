@@ -270,7 +270,14 @@ export const IncognitoModal: React.FC<IncognitoModalProps> = ({
       </ModalBody>
 
       <ModalFooter>
-        <Button variant="flat" color="default" size="sm" onClick={onClose}>
+        <Button
+          variant="bordered"
+          color="default"
+          size="md"
+          radius="xl"
+          className="w-full sm:w-auto min-w-[116px]"
+          onClick={onClose}
+        >
           Close
         </Button>
       </ModalFooter>

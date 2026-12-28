@@ -27,27 +27,28 @@ export const Button: React.FC<ButtonProps> = ({
 }) => {
   // Size classes
   const sizeClasses = {
-    sm: isIconOnly ? 'w-8 h-8 p-0 text-xs' : 'px-3 py-1.5 text-xs gap-1.5',
-    md: isIconOnly ? 'w-10 h-10 p-0 text-sm' : 'px-4 py-2 text-sm gap-2',
-    lg: isIconOnly ? 'w-12 h-12 p-0 text-base' : 'px-6 py-2.5 text-base gap-2.5',
+    sm: isIconOnly ? 'w-8 h-8 p-0 text-xs' : 'h-8 px-3.5 text-xs gap-1.5',
+    md: isIconOnly ? 'w-10 h-10 p-0 text-sm' : 'h-10 px-5 text-[13px] font-semibold gap-2',
+    lg: isIconOnly ? 'w-12 h-12 p-0 text-base' : 'h-11 px-6 text-sm font-semibold gap-2.5',
   }[size];
 
   // Radius classes
   const radiusClasses = {
     full: 'rounded-full',
-    xl: 'rounded-lg',
+    xl: 'rounded-xl',
     lg: 'rounded-lg',
     md: 'rounded-md',
     none: 'rounded-none',
   }[radius];
 
-  // Variant & Color combinations matching HeroUI
+  // Variant & Color combinations matching Obsidian Amber design system
   let colorVariantClasses = '';
 
   if (variant === 'solid') {
     switch (color) {
       case 'primary':
-        colorVariantClasses = 'bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e07f00] text-black font-bold shadow-sm shadow-[#ff9000]/25';
+        colorVariantClasses =
+          'bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e07f00] text-zinc-950 font-bold tracking-[0.01em] shadow-[0_1px_0_rgba(255,255,255,0.22)_inset,0_6px_18px_-6px_rgba(255,144,0,0.48)] hover:shadow-[0_1px_0_rgba(255,255,255,0.28)_inset,0_8px_22px_-6px_rgba(255,144,0,0.62)]';
         break;
       case 'secondary':
         colorVariantClasses = 'bg-zinc-200 hover:bg-zinc-300 text-zinc-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-white';
@@ -56,7 +57,7 @@ export const Button: React.FC<ButtonProps> = ({
         colorVariantClasses = 'bg-[#17c964] hover:bg-[#13a853] text-white shadow-sm';
         break;
       case 'warning':
-        colorVariantClasses = 'bg-[#ff9000] hover:bg-[#ffa31a] text-black shadow-sm';
+        colorVariantClasses = 'bg-[#ff9000] hover:bg-[#ffa31a] text-zinc-950 font-bold shadow-sm';
         break;
       case 'danger':
         colorVariantClasses = 'bg-[#ef4444] hover:bg-[#dc2626] text-white shadow-sm';
@@ -90,10 +91,11 @@ export const Button: React.FC<ButtonProps> = ({
         colorVariantClasses = 'border border-[#ff9000] hover:bg-[#ff9000]/10 text-[#b45309] dark:text-[#ff9000] font-semibold';
         break;
       case 'danger':
-        colorVariantClasses = 'border border-[#ef4444] hover:bg-[#ef4444]/10 text-[#dc2626] dark:text-[#ef4444]';
+        colorVariantClasses = 'border border-[#ef4444]/40 bg-red-500/10 hover:bg-red-500/20 text-[#dc2626] dark:text-[#f87171] font-semibold';
         break;
       default:
-        colorVariantClasses = 'border border-zinc-300 hover:bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:hover:bg-zinc-800/60 dark:text-zinc-300';
+        colorVariantClasses =
+          'border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.09] dark:hover:border-white/[0.2] dark:hover:text-white';
     }
   } else if (variant === 'light') {
     switch (color) {

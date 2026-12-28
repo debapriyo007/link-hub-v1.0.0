@@ -186,16 +186,25 @@ export const ImportModal: React.FC<ImportModalProps> = ({
         {error && <p className="text-xs text-red-400 font-medium">{error}</p>}
       </ModalBody>
 
-      <ModalFooter>
-        <Button size="sm" variant="flat" color="default" onClick={onClose}>
+      <ModalFooter className="flex-nowrap">
+        <Button
+          size="md"
+          radius="xl"
+          variant="bordered"
+          color="default"
+          onClick={onClose}
+          className="flex-1 sm:flex-initial min-w-[96px]"
+        >
           Cancel
         </Button>
         <Button
-          size="sm"
+          size="md"
+          radius="xl"
           color="primary"
           variant="solid"
           onClick={handleConfirmImport}
           disabled={!content.trim() || importCount === 0}
+          className="flex-1 sm:flex-initial min-w-[120px] whitespace-nowrap"
         >
           {importCount ? `Import (${importCount})` : 'Import'}
         </Button>

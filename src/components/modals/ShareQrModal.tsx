@@ -315,19 +315,19 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyShortCode}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e07f00] text-zinc-950 font-bold text-[11px] shadow-[0_1px_0_rgba(255,255,255,0.2)_inset] transition-all cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {copiedCode ? <Check size={12} /> : <Copy size={12} />}
-                <span>{copiedCode ? 'Copied' : 'Copy Code'}</span>
+                <span>{copiedCode ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={handleCopyShareUrl}
-              className="w-full py-1.5 px-3 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full h-9 px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.12] hover:border-white/[0.2] text-xs font-semibold text-zinc-200 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer"
             >
-              {copiedUrl ? <Check size={12} className="text-[#ff9000]" /> : <Copy size={12} />}
+              {copiedUrl ? <Check size={13} className="text-[#ff9000]" /> : <Copy size={13} />}
               <span>{copiedUrl ? 'Share URL Copied' : 'Copy Share URL'}</span>
             </button>
 
@@ -359,17 +359,16 @@ export const ShareQrModal: React.FC<ShareQrModalProps> = ({
         </div>
       </ModalBody>
 
-      <ModalFooter className="flex justify-between items-center w-full">
-        <Button size="sm" variant="flat" color="default" onClick={onClose}>
-          Close
-        </Button>
+      <ModalFooter className="justify-end w-full">
         <Button
-          size="sm"
+          size="md"
+          radius="xl"
           color="primary"
           variant="solid"
           onClick={handleDownloadQr}
           disabled={categoryLinks.length === 0}
-          startContent={<Download size={13} />}
+          className="w-full sm:w-auto px-5 whitespace-nowrap"
+          startContent={<Download size={15} />}
         >
           Download QR PNG
         </Button>

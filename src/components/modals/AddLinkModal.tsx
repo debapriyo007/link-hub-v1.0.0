@@ -653,10 +653,12 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
                 <Button
                   type="button"
                   size="sm"
-                  variant="flat"
+                  radius="xl"
+                  variant="bordered"
                   color="primary"
                   onClick={() => handleAddTag()}
                   disabled={!currentTag.trim()}
+                  className="!h-9 px-4 text-[13px] shrink-0"
                 >
                   Add
                 </Button>
@@ -686,11 +688,26 @@ export const AddLinkModal: React.FC<AddLinkModalProps> = ({
           </div>
         </ModalBody>
 
-        <ModalFooter>
-          <Button type="button" size="sm" variant="flat" color="default" onClick={onClose}>
+        <ModalFooter className="flex-nowrap">
+          <Button
+            type="button"
+            size="md"
+            radius="xl"
+            variant="bordered"
+            color="default"
+            onClick={onClose}
+            className="flex-1 sm:flex-initial min-w-[96px]"
+          >
             Cancel
           </Button>
-          <Button type="submit" size="sm" color="primary" variant="solid">
+          <Button
+            type="submit"
+            size="md"
+            radius="xl"
+            color="primary"
+            variant="solid"
+            className="flex-1 sm:flex-initial min-w-[140px] whitespace-nowrap"
+          >
             {initialLink ? 'Update Bookmark' : 'Save to Vault'}
           </Button>
         </ModalFooter>

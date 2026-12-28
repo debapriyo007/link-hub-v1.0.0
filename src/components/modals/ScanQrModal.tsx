@@ -357,9 +357,9 @@ export const ScanQrModal: React.FC<ScanQrModalProps> = ({
                   setActiveTab('code');
                   setError('');
                 }}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'code'
-                    ? 'bg-[#ff9000] text-black font-bold shadow-xs'
+                    ? 'bg-[#ff9000] text-zinc-950 font-bold shadow-xs'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -372,9 +372,9 @@ export const ScanQrModal: React.FC<ScanQrModalProps> = ({
                   setActiveTab('upload');
                   setError('');
                 }}
-                className={`py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   activeTab === 'upload'
-                    ? 'bg-[#ff9000] text-black font-bold shadow-xs'
+                    ? 'bg-[#ff9000] text-zinc-950 font-bold shadow-xs'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -419,8 +419,8 @@ export const ScanQrModal: React.FC<ScanQrModalProps> = ({
                 <p className="text-[11px] text-zinc-400 mb-3 max-w-[240px]">
                   Select a shared LINKHUB QR image to preview and import its links.
                 </p>
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#ff9000] hover:bg-[#ffa31a] text-black font-bold text-xs transition-all">
-                  <Upload size={12} />
+                <label className="cursor-pointer inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#ff9000] hover:bg-[#ffa31a] active:bg-[#e07f00] text-zinc-950 font-bold text-xs shadow-[0_1px_0_rgba(255,255,255,0.2)_inset] transition-all">
+                  <Upload size={13} />
                   <span>Choose Image</span>
                   <input
                     type="file"
@@ -558,17 +558,26 @@ export const ScanQrModal: React.FC<ScanQrModalProps> = ({
         )}
       </ModalBody>
 
-      <ModalFooter className="flex items-center justify-end gap-2 w-full">
-        <Button variant="flat" color="default" size="sm" onClick={onClose}>
+      <ModalFooter className="flex flex-nowrap items-center justify-end w-full">
+        <Button
+          variant="bordered"
+          color="default"
+          size="md"
+          radius="xl"
+          onClick={onClose}
+          className="flex-1 sm:flex-initial min-w-[96px]"
+        >
           Cancel
         </Button>
         {!decodedBundle && (passwordRequiredForToken || activeTab === 'code') && (
           <Button
             color="primary"
             variant="solid"
-            size="sm"
+            size="md"
+            radius="xl"
             onClick={() => void handleCodeSubmit()}
             disabled={loadingShare}
+            className="flex-1 sm:flex-initial min-w-[128px] whitespace-nowrap"
           >
             {loadingShare
               ? 'Loading...'
@@ -581,9 +590,11 @@ export const ScanQrModal: React.FC<ScanQrModalProps> = ({
           <Button
             color="primary"
             variant="solid"
-            size="sm"
+            size="md"
+            radius="xl"
             onClick={handleConfirmImport}
             disabled={selectedLinkIndices.length === 0}
+            className="flex-1 sm:flex-initial whitespace-nowrap"
           >
             {isAuthenticated
               ? `Save ${selectedLinkIndices.length} Link${selectedLinkIndices.length === 1 ? '' : 's'}`

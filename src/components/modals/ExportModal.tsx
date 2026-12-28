@@ -149,20 +149,37 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
       </ModalBody>
 
-      <ModalFooter className="flex justify-between items-center w-full">
+      <ModalFooter className="flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center w-full">
         <Button
-          size="sm"
-          variant="light"
+          size="md"
+          radius="xl"
+          variant="bordered"
+          color="default"
           onClick={handleCopyClipboard}
-          startContent={copied ? <Check size={12} /> : <Copy size={12} />}
+          className="w-full sm:w-auto"
+          startContent={copied ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
         >
           {copied ? 'Copied' : 'Copy'}
         </Button>
-        <div className="flex gap-2">
-          <Button size="sm" variant="flat" color="default" onClick={onClose}>
+        <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+          <Button
+            size="md"
+            radius="xl"
+            variant="bordered"
+            color="default"
+            onClick={onClose}
+            className="flex-1 sm:flex-initial min-w-[92px]"
+          >
             Cancel
           </Button>
-          <Button size="sm" color="primary" variant="solid" onClick={handleDownload}>
+          <Button
+            size="md"
+            radius="xl"
+            color="primary"
+            variant="solid"
+            onClick={handleDownload}
+            className="flex-1 sm:flex-initial min-w-[116px] whitespace-nowrap"
+          >
             Download
           </Button>
         </div>

@@ -3802,18 +3802,20 @@ export default function App() {
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Button
-                  variant="flat"
+                  variant="bordered"
                   color="default"
-                  size="sm"
+                  size="md"
+                  radius="xl"
                   onClick={() => setIsImportOpen(true)}
-                  startContent={<Upload size={13} />}
+                  startContent={<Upload size={14} />}
                 >
                   Import Bookmarks
                 </Button>
                 <Button
                   color="primary"
                   variant="solid"
-                  size="sm"
+                  size="md"
+                  radius="xl"
                   onClick={() => {
                     setEditingLink(null);
                     setIsAddModalOpen(true);

@@ -98,7 +98,7 @@ export const ModalFooter: React.FC<{
   const justifyClass = className.includes('justify-') ? '' : 'justify-end';
   return (
     <div
-      className={`px-4 sm:px-5 py-3 border-t border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0c0d10]/85 flex items-center flex-wrap ${justifyClass} gap-2.5 shrink-0 ${className}`}
+      className={`px-4 sm:px-6 py-3.5 sm:py-4 border-t border-zinc-200 bg-zinc-50 dark:border-white/[0.07] dark:bg-[#0c0d10]/85 flex items-center flex-wrap ${justifyClass} gap-2.5 sm:gap-3 shrink-0 ${className}`}
     >
       {children}
     </div>
