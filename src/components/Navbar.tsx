@@ -11,7 +11,6 @@ import {
 import {
   PiMagnifyingGlassBold,
   PiFadersHorizontalDuotone,
-  PiCaretDownBold,
   PiCommandBold,
   PiGlobeHemisphereWestDuotone,
   PiArrowUpRightBold,
@@ -279,13 +278,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
             alt={fullName}
             referrerPolicy="no-referrer"
             onError={() => setAvatarFailed(true)}
-            className="w-7 h-7 rounded-full object-cover border border-white/15 shrink-0"
+            className="w-full h-full object-cover"
           />
         );
       }
       return (
-        <span className="w-7 h-7 rounded-full bg-[#ff9000] text-black flex items-center justify-center shrink-0">
-          <PiUserDuotone size={15} />
+        <span className="w-full h-full bg-[#ff9000] text-zinc-950 flex items-center justify-center">
+          <PiUserDuotone size={17} />
         </span>
       );
     };
@@ -702,19 +701,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   }}
                   aria-haspopup="menu"
                   aria-expanded={profileMenuOpen}
-                  aria-label={`Account menu (${initials})`}
-                  className="h-9.5 pl-1.5 pr-3 rounded-full bg-[#141418] hover:bg-[#1c1c22] border border-white/[0.14] flex items-center gap-2 shrink-0 cursor-pointer transition-colors"
+                  aria-label={`Account menu (${fullName})`}
+                  className={`relative w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0d] ${
+                    profileMenuOpen
+                      ? 'ring-2 ring-[#ff9000]'
+                      : 'ring-1 ring-white/20 hover:ring-white/40'
+                  }`}
                 >
                   {renderMobileProfileIcon()}
-                  <span className="text-[12px] font-bold tracking-wider uppercase text-zinc-100">
-                    {initials}
-                  </span>
-                  <PiCaretDownBold
-                    size={11}
-                    className={`text-zinc-400 transition-transform duration-200 ${
-                      profileMenuOpen ? 'rotate-180 text-[#ff9000]' : ''
-                    }`}
-                  />
                 </button>
 
                 {profileMenuOpen && renderProfilePopover(() => setProfileMenuOpen(false))}

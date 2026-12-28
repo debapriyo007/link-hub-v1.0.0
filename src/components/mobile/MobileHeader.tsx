@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { PiUserDuotone, PiCaretDownBold } from 'react-icons/pi';
+import { PiUserDuotone } from 'react-icons/pi';
 import {
   RightToLeftListDashIcon,
   Search01Icon,
@@ -14,7 +14,7 @@ import {
   Cancel01Icon,
 } from '@hugeicons/core-free-icons';
 import { LinkItem, UserProfile } from '../../types.ts';
-import { getUserInitials, compressAvatarFile } from '../../utils/avatarUtils.ts';
+import { compressAvatarFile } from '../../utils/avatarUtils.ts';
 import { formatMobileRecentTime } from '../../utils/mobileHelpers.ts';
 import { extractDomain } from '../../utils/vaultLogic.ts';
 import { playRetroClick } from '../../utils/sound.ts';
@@ -137,7 +137,6 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
 
     const resolvedName =
       `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.displayName;
-    const initials = getUserInitials(resolvedName, user.email);
 
     const handleAvatarSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
@@ -290,8 +289,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               )}
             </button>
 
-            {/* Profile Account Button */}
-            <div className="relative pl-0.5" ref={profileRef}>
+            {/* Profile Account Button (Photo Only on Mobile) */}
+            <div className="relative pl-1" ref={profileRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -299,9 +298,14 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                   setNotificationsOpen(false);
                   setProfileOpen((prev) => !prev);
                 }}
-                aria-label={`Account menu (${initials})`}
+                aria-haspopup="menu"
+                aria-label={`Account menu${resolvedName ? ` (${resolvedName})` : ''}`}
                 aria-expanded={profileOpen}
-                className="h-10 pl-1.5 pr-2.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 dark:bg-[#141418] dark:hover:bg-[#1c1c22] dark:border-white/[0.14] flex items-center gap-2 shrink-0 active:scale-95 transition-all cursor-pointer shadow-xs dark:shadow-none"
+                className={`relative w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F4F6] dark:focus-visible:ring-offset-[#08090D] ${
+                  profileOpen
+                    ? 'ring-2 ring-[#ff9000]'
+                    : 'ring-1 ring-zinc-300 hover:ring-zinc-400 dark:ring-white/20 dark:hover:ring-white/40'
+                }`}
               >
                 {user.photoURL && !avatarFailed ? (
                   <img
@@ -309,22 +313,13 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                     alt={resolvedName || 'Profile'}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarFailed(true)}
-                    className="w-7 h-7 rounded-md object-cover border border-zinc-200 dark:border-white/15 shrink-0"
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="w-7 h-7 rounded-md bg-[#ff9000] text-black flex items-center justify-center shrink-0">
-                    <PiUserDuotone size={15} />
+                  <span className="w-full h-full bg-[#ff9000] text-zinc-950 flex items-center justify-center">
+                    <PiUserDuotone size={17} />
                   </span>
                 )}
-                <span className="text-[12px] font-bold tracking-wider uppercase text-zinc-900 dark:text-zinc-100">
-                  {initials}
-                </span>
-                <PiCaretDownBold
-                  size={11}
-                  className={`text-zinc-500 dark:text-zinc-400 transition-transform duration-200 ${
-                    profileOpen ? 'rotate-180 text-[#ff9000]' : ''
-                  }`}
-                />
               </button>
 
               {profileOpen && (

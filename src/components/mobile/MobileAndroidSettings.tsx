@@ -274,11 +274,11 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
                   <img
                     src={photoURL}
                     alt={fullName}
-                    className="w-16 h-16 rounded-full object-cover border border-white/[0.14]"
+                    className="w-16 h-16 rounded-xl object-cover border border-white/[0.14]"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="w-16 h-16 rounded-full bg-[#FF9500] text-black flex items-center justify-center font-title font-bold text-xl">
+                  <div className="w-16 h-16 rounded-xl bg-[#FF9500] text-black flex items-center justify-center font-title font-bold text-xl">
                     {initials}
                   </div>
                 )}
@@ -627,11 +627,11 @@ export const MobileAndroidSettings: React.FC<MobileAndroidSettingsProps> = ({
                 <img
                   src={photoURL}
                   alt={fullName}
-                  className="w-13 h-13 rounded-full object-cover border border-white/[0.14] shrink-0"
+                  className="w-13 h-13 rounded-xl object-cover border border-white/[0.14] shrink-0"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <div className="w-13 h-13 rounded-full bg-[#FF9500] text-black flex items-center justify-center font-title font-bold text-base shrink-0">
+                <div className="w-13 h-13 rounded-xl bg-[#FF9500] text-black flex items-center justify-center font-title font-bold text-base shrink-0">
                   {initials}
                 </div>
               )}
