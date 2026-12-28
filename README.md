@@ -21,31 +21,66 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/dashboard-main.png" alt="LinkHub — Main Dashboard" width="100%">
+  <img src="docs/assets/dashboard-main.png" alt="LinkHub — Main Dashboard with collapsible sidebar, categories, and bookmark cards" width="100%">
 </p>
 
-LinkHub features a refined **Obsidian Amber** dark interface with a collapsible sidebar, hover actions, and optional seasonal **Winter & Holiday Effects** (snowfall, card snow caps, fairy lights, Santa-hat logos, and a 3D Santa sleigh flyby):
+LinkHub features a refined **Obsidian Amber** dark interface with a collapsible sidebar, rich thumbnail previews, instant `Cmd+K` search, and curated starter bookmarks for students and developers:
 
 <p align="center">
-  <img src="docs/assets/dashboard-main.png" alt="Expanded sidebar view" width="49%">
-  <img src="docs/assets/dashboard-compact.png" alt="Collapsed sidebar with compact Lh mark and hover actions" width="49%">
+  <img src="docs/assets/dashboard-footer.png" alt="LinkHub — Dashboard cards, pagination controls, and footer" width="100%">
 </p>
 
-| | |
-|:---:|:---:|
-| ![Spotlight command palette search](docs/assets/spotlight-search.png) | ![Add bookmark with AI metadata autofill](docs/assets/add-bookmark.png) |
-| Spotlight command palette (`Cmd+K`) | Add bookmark with AI autofill |
-| ![Share bookmark via QR code](docs/assets/share-qr.png) | ![6-digit Security PIN lock screen](docs/assets/security-pin.png) |
-| Share bookmark via QR code | 6-digit Security PIN lock screen |
-| ![Settings — Account and profile details](docs/assets/settings-account.png) | ![Settings — Obsidian Amber theme and holiday effects](docs/assets/settings-themes.png) |
-| Account & profile settings | Obsidian Amber & holiday effects controls |
-| ![Sign in screen with email and Google OAuth](docs/assets/login-screen.png) | ![Collapsed sidebar with category quick actions](docs/assets/dashboard-compact.png) |
-| Sign in with Email or Google | Collapsed sidebar & category quick actions |
+### Core Workflows
 
-Take LinkHub anywhere with a responsive mobile interface and bottom quick-add bar:
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/add-bookmark.png" alt="Add Bookmark modal with AI metadata autofill and tags" width="100%"><br>
+      <sub><strong>Add Bookmark</strong> — AI metadata autofill, category &amp; tags</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/new-category.png" alt="New Category modal with 225+ icon picker, accent colors, and privacy lock" width="100%"><br>
+      <sub><strong>New Category</strong> — 225+ icons, accent colors &amp; encryption lock</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/share-qr.png" alt="Share Category via QR Code modal with copyable share code and PNG download" width="100%"><br>
+      <sub><strong>Share via QR</strong> — Scannable QR code, short code &amp; PNG export</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/security-pin.png" alt="6-digit Security PIN lock screen" width="100%"><br>
+      <sub><strong>Security PIN</strong> — 6-digit vault lock screen</sub>
+    </td>
+  </tr>
+</table>
+
+### Account &amp; Authentication
+
+<table align="center">
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/settings-account.png" alt="Settings — Account and profile photo management" width="100%"><br>
+      <sub><strong>Settings</strong> — Account, profile photo &amp; preferences</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/login-screen.png" alt="Sign in screen with Email and Google OAuth" width="100%"><br>
+      <sub><strong>Sign In</strong> — Email/Password &amp; Google OAuth</sub>
+    </td>
+  </tr>
+</table>
+
+### Mobile Experience
+
+Take LinkHub anywhere with a responsive mobile layout, rounded photo-only avatar, slide-out navigation drawer, and bottom quick-add bar:
 
 <p align="center">
-  <img src="docs/assets/mobile-app.png" alt="LinkHub mobile responsive interface" width="300">
+  <img src="docs/assets/mobile-home.png" alt="LinkHub mobile home view with category bar, cards, and bottom navigation" width="280">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/assets/mobile-drawer.png" alt="LinkHub mobile navigation drawer" width="280">
+</p>
+<p align="center">
+  <sub><strong>Mobile Home &amp; Navigation Drawer</strong> — Touch-friendly categories, quick add &amp; slide-out menu</sub>
 </p>
 
 ## Platforms & Deployment
