@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { PiUserDuotone } from 'react-icons/pi';
 import {
-  RightToLeftListDashIcon,
   Search01Icon,
   Notification02Icon,
   Settings02Icon,
@@ -204,7 +203,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
         />
 
         <div className="flex items-center justify-between gap-2 min-h-[42px]">
-          {/* Left: Animated Hamburger <-> Cross Hugeicon + Original LinkHub Logo */}
+          {/* Left: Modern Staggered Morphing Hamburger Button + Original LinkHub Logo */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -216,29 +215,30 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               }}
               aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMenuOpen}
-              className="w-10 h-10 -ml-1.5 rounded-lg text-zinc-800 hover:bg-zinc-900/[0.06] dark:text-white dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0"
+              className="group relative w-10 h-10 -ml-1.5 rounded-lg hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all duration-200 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
             >
-              <span className="relative w-6 h-6 flex items-center justify-center">
+              <span aria-hidden="true" className="relative w-[20px] h-[14px] flex flex-col justify-between items-start">
                 <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`block h-[2px] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isMenuOpen
-                      ? 'rotate-90 scale-50 opacity-0'
-                      : 'rotate-0 scale-100 opacity-100'
+                      ? 'w-[20px] translate-y-[6px] rotate-45 bg-[#d97706] dark:bg-[#FF9500]'
+                      : 'w-[20px] bg-zinc-800 dark:bg-white group-hover:bg-[#d97706] dark:group-hover:bg-[#FF9500]'
                   }`}
-                >
-                  <HugeiconsIcon icon={RightToLeftListDashIcon} size={22} strokeWidth={2.5} />
-                </span>
+                />
                 <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 flex items-center justify-center text-[#FF9500] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`block h-[2px] rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isMenuOpen
-                      ? 'rotate-0 scale-100 opacity-100'
-                      : '-rotate-90 scale-50 opacity-0'
+                      ? 'w-0 opacity-0 -translate-x-1 bg-[#d97706] dark:bg-[#FF9500]'
+                      : 'w-[13px] opacity-100 bg-zinc-800 dark:bg-white/85 group-hover:w-[20px] group-hover:bg-[#d97706] dark:group-hover:bg-[#FF9500]'
                   }`}
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} size={22} strokeWidth={2.2} />
-                </span>
+                />
+                <span
+                  className={`block h-[2px] rounded-full origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isMenuOpen
+                      ? 'w-[20px] -translate-y-[6px] -rotate-45 bg-[#d97706] dark:bg-[#FF9500]'
+                      : 'w-[16px] bg-zinc-800 dark:bg-white group-hover:w-[20px] group-hover:bg-[#d97706] dark:group-hover:bg-[#FF9500]'
+                  }`}
+                />
               </span>
             </button>
 
@@ -247,8 +247,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
             </div>
           </div>
 
-          {/* Right: Search Icon, Recent Notifications Bell, Account Menu */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right: Square Search Icon, Square Notifications Bell, Rounded Account Avatar */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -258,9 +258,9 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 onOpenSearch();
               }}
               aria-label="Search bookmarks"
-              className="w-10 h-10 rounded-lg text-zinc-700 hover:text-[#d97706] hover:bg-zinc-900/[0.06] dark:text-white/95 dark:hover:text-[#FF9500] dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-lg border border-zinc-200/90 bg-white/80 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-700 hover:text-[#d97706] dark:border-white/[0.15] dark:bg-white/[0.04] dark:hover:bg-white/[0.09] dark:hover:border-white/[0.26] dark:text-white/95 dark:hover:text-[#FF9500] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000]"
             >
-              <HugeiconsIcon icon={Search01Icon} size={20} strokeWidth={2} />
+              <HugeiconsIcon icon={Search01Icon} size={18} strokeWidth={2} />
             </button>
 
             {/* Notification Bell: Synchronized Recent Bookmarks Notification Center */}
@@ -274,23 +274,23 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
               }}
               aria-label="Recent notifications"
               aria-expanded={notificationsOpen}
-              className={`relative w-10 h-10 rounded-lg hover:bg-zinc-900/[0.06] dark:hover:bg-white/[0.06] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+              className={`relative w-9 h-9 rounded-lg border active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] ${
                 notificationsOpen
-                  ? 'text-[#d97706] bg-zinc-900/[0.07] dark:text-[#FF9500] dark:bg-white/[0.07]'
-                  : 'text-zinc-700 hover:text-[#d97706] dark:text-white/95 dark:hover:text-[#FF9500]'
+                  ? 'border-[#d97706]/50 bg-[#ff9000]/12 text-[#d97706] dark:border-[#FF9500]/55 dark:bg-[#FF9500]/12 dark:text-[#FF9500]'
+                  : 'border-zinc-200/90 bg-white/80 hover:bg-zinc-100 hover:border-zinc-300 text-zinc-700 hover:text-[#d97706] dark:border-white/[0.15] dark:bg-white/[0.04] dark:hover:bg-white/[0.09] dark:hover:border-white/[0.26] dark:text-white/95 dark:hover:text-[#FF9500]'
               }`}
             >
-              <HugeiconsIcon icon={Notification02Icon} size={20} strokeWidth={2} />
+              <HugeiconsIcon icon={Notification02Icon} size={18} strokeWidth={2} />
               {unreadCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-[#F4F4F6] dark:ring-[#08090D]"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF453A] ring-2 ring-white dark:ring-[#12131A]"
                 />
               )}
             </button>
 
             {/* Profile Account Button (Photo Only on Mobile) */}
-            <div className="relative pl-1" ref={profileRef}>
+            <div className="relative" ref={profileRef}>
               <button
                 type="button"
                 onClick={() => {
@@ -301,7 +301,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = React.memo(
                 aria-haspopup="menu"
                 aria-label={`Account menu${resolvedName ? ` (${resolvedName})` : ''}`}
                 aria-expanded={profileOpen}
-                className={`relative w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F4F6] dark:focus-visible:ring-offset-[#08090D] ${
+                className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F4F6] dark:focus-visible:ring-offset-[#08090D] ${
                   profileOpen
                     ? 'ring-2 ring-[#ff9000]'
                     : 'ring-1 ring-zinc-300 hover:ring-zinc-400 dark:ring-white/20 dark:hover:ring-white/40'

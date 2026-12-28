@@ -6,14 +6,12 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
-import { FolderOpen } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   AddCircleIcon,
   Home08Icon,
   QrCodeIcon,
   PanelRightOpenIcon,
-  FavouriteIcon,
 } from '@hugeicons/core-free-icons';
 import {
   PiPlusBold,
@@ -27,7 +25,12 @@ import {
   PiSignOutDuotone,
   PiCameraDuotone,
   PiSlidersHorizontalDuotone,
+  PiFolderOpenBold,
+  PiFolderOpenFill,
+  PiHeartBold,
+  PiHeartFill,
   PiClockCounterClockwiseBold,
+  PiClockCounterClockwiseFill,
 } from 'react-icons/pi';
 import { Category, LinkItem, UserProfile } from '../types.ts';
 import { CategorySubfolder } from '../utils/dashboardMetrics.ts';
@@ -53,39 +56,69 @@ import { CategoryIcon } from './CategoryIcon.tsx';
 
 export type SidebarNavSection = 'dashboard' | 'all' | 'starred' | 'recent';
 
-const DashboardHomeIcon: React.FC<{ size?: number; className?: string }> = ({
+const DashboardHomeIcon: React.FC<{ size?: number; className?: string; active?: boolean }> = ({
   size = 18,
   className,
+  active = false,
 }) => (
-  <HugeiconsIcon
-    icon={Home08Icon}
-    size={size}
-    strokeWidth={1.9}
-    className={className}
-  />
+  <span className={`relative inline-flex items-center justify-center shrink-0 ${className || ''}`}>
+    {active && (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+      >
+        <path
+          d="M4 8.99957L8.13497 4.97135C9.98167 3.3235 10.905 2.49957 12 2.49957C13.095 2.49957 14.0183 3.3235 15.865 4.97135L20 8.99957V14.5004C20 17.8002 20 19.4501 18.9749 20.4753C17.9497 21.5004 16.2998 21.5004 13 21.5004H11C7.70017 21.5004 6.05025 21.5004 5.02513 20.4753C4 19.4501 4 17.8002 4 14.5004V8.99957Z"
+          fill="currentColor"
+          fillOpacity={0.32}
+        />
+      </svg>
+    )}
+    <HugeiconsIcon
+      icon={Home08Icon}
+      size={size}
+      strokeWidth={1.9}
+      className="relative"
+    />
+  </span>
 );
 
-const SidebarFavoriteIcon: React.FC<{ size?: number; className?: string }> = ({
+const SidebarAllLinksIcon: React.FC<{ size?: number; className?: string; active?: boolean }> = ({
   size = 18,
   className,
-}) => (
-  <HugeiconsIcon
-    icon={FavouriteIcon}
-    size={size}
-    strokeWidth={1.9}
-    className={`[&_path]:fill-current ${className || ''}`}
-  />
-);
+  active = false,
+}) =>
+  active ? (
+    <PiFolderOpenFill size={size} className={className} />
+  ) : (
+    <PiFolderOpenBold size={size} className={className} />
+  );
 
-const SidebarRecentIcon: React.FC<{ size?: number; className?: string }> = ({
+const SidebarFavoriteIcon: React.FC<{ size?: number; className?: string; active?: boolean }> = ({
   size = 18,
   className,
-}) => (
-  <PiClockCounterClockwiseBold
-    size={size}
-    className={className}
-  />
-);
+  active = false,
+}) =>
+  active ? (
+    <PiHeartFill size={size} className={className} />
+  ) : (
+    <PiHeartBold size={size} className={className} />
+  );
+
+const SidebarRecentIcon: React.FC<{ size?: number; className?: string; active?: boolean }> = ({
+  size = 18,
+  className,
+  active = false,
+}) =>
+  active ? (
+    <PiClockCounterClockwiseFill size={size} className={className} />
+  ) : (
+    <PiClockCounterClockwiseBold size={size} className={className} />
+  );
 
 const SidebarLinkFavicon: React.FC<{ link: LinkItem }> = React.memo(({ link }) => {
   const [attempt, setAttempt] = useState(0);
@@ -347,12 +380,12 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                 label: 'Dashboard',
                 icon: DashboardHomeIcon,
                 count: undefined as number | undefined,
-                iconClass: 'text-[#ff9000]',
+                iconClass: 'text-zinc-500 dark:text-zinc-300',
               },
               {
                 id: 'all' as SidebarNavSection,
                 label: 'All Links',
-                icon: FolderOpen,
+                icon: SidebarAllLinksIcon,
                 count: totalLinksCount,
                 iconClass: 'text-zinc-500 dark:text-zinc-300',
               },
@@ -361,7 +394,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                 label: 'Favorites',
                 icon: SidebarFavoriteIcon,
                 count: starredCount,
-                iconClass: 'text-[#ff9000]',
+                iconClass: 'text-zinc-500 dark:text-zinc-300',
               },
               {
                 id: 'recent' as SidebarNavSection,
@@ -404,6 +437,7 @@ const SidebarNavPanel: React.FC<SidebarNavPanelProps> = React.memo(
                   <span className="flex items-center gap-3 min-w-0">
                     <Icon
                       size={compact ? 19 : 18}
+                      active={isActive}
                       className={isActive ? 'text-[#d97706] dark:text-[#ff9000] shrink-0' : `${item.iconClass} shrink-0`}
                     />
                     {!compact && <span className="text-[13px] truncate">{item.label}</span>}

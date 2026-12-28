@@ -702,7 +702,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(
                   aria-haspopup="menu"
                   aria-expanded={profileMenuOpen}
                   aria-label={`Account menu (${fullName})`}
-                  className={`relative w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0d] ${
+                  className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff9000] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0d] ${
                     profileMenuOpen
                       ? 'ring-2 ring-[#ff9000]'
                       : 'ring-1 ring-white/20 hover:ring-white/40'
